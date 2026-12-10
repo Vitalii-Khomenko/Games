@@ -1,0 +1,169 @@
+<!-- Piece artwork: original geometric set for this project (STYLE_GUIDE.md §6). Colours come from CSS. -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="pc-base" viewBox="0 0 100 100"><path class="pb" d="M22 89 H78 L73 78 H27 Z"/><path class="pa" d="M33 84 H67"/></symbol>
+    <symbol id="pc-p" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M37 78 L43 55 H57 L63 78 Z"/>
+      <path class="pb" d="M33 56 H67 L62 47 H38 Z"/>
+      <circle class="pb" cx="50" cy="31" r="14"/>
+      <circle class="pe" cx="50" cy="31" r="5"/>
+    </symbol>
+    <symbol id="pc-r" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M32 78 L36 45 H64 L68 78 Z"/>
+      <path class="pb" d="M27 46 V17 H38 V26 H45 V17 H55 V26 H62 V17 H73 V46 Z"/>
+      <path class="pa" d="M42 58 H58"/>
+      <path class="pa" d="M45 67 H55"/>
+    </symbol>
+    <symbol id="pc-n" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M29 78 L33 63 L47 52 L32 55 L22 46 L37 27 L41 12 L50 21 L62 24 L72 39 L74 58 L71 78 Z"/>
+      <circle class="pe" cx="42" cy="34" r="3.6"/>
+      <path class="pa" d="M55 28 L64 41 L65 63"/>
+    </symbol>
+    <symbol id="pc-b" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M36 78 L41 62 H59 L64 78 Z"/>
+      <path class="pb" d="M50 18 L67 37 L64 54 L58 63 H42 L36 54 L33 37 Z"/>
+      <circle class="pb" cx="50" cy="13" r="6"/>
+      <path class="pa" d="M45 32 L58 46"/>
+      <circle class="pe" cx="50" cy="13" r="2.4"/>
+    </symbol>
+    <symbol id="pc-q" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M34 78 L38 57 H62 L66 78 Z"/>
+      <path class="pb" d="M37 58 L25 31 L38 42 L43 24 L50 38 L57 24 L62 42 L75 31 L63 58 Z"/>
+      <circle class="pb" cx="25" cy="28" r="4.5"/>
+      <circle class="pb" cx="43" cy="21" r="4.5"/>
+      <circle class="pb" cx="57" cy="21" r="4.5"/>
+      <circle class="pb" cx="75" cy="28" r="4.5"/>
+      <circle class="pe" cx="50" cy="49" r="4"/>
+      <path class="pa" d="M42 68 H58"/>
+    </symbol>
+    <symbol id="pc-k" viewBox="0 0 100 100">
+      <use href="#pc-base"/>
+      <path class="pb" d="M34 78 L38 56 H62 L66 78 Z"/>
+      <path class="pb" d="M38 57 L28 39 L41 31 H59 L72 39 L62 57 Z"/>
+      <path class="pb" d="M46 5 H54 V12 H61 V20 H54 V31 H46 V20 H39 V12 H46 Z"/>
+      <path class="pa" d="M41 45 H59"/>
+      <path class="pa" d="M42 68 H58"/>
+      <rect class="pe" x="47.5" y="13.5" width="5" height="5" rx="1"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting up the board…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Board">
+      <div class="player" id="playerTop">
+        <span class="player-mark" aria-hidden="true"></span>
+        <span class="player-name"></span>
+        <span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="taken"></span>
+        <span class="balance"></span>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="board" role="group" aria-label="Chess board"></div>
+        <div id="resultBadge" class="result-badge" hidden>
+          <span class="result-title"></span>
+          <span class="result-line"></span>
+        </div>
+      </div>
+
+      <div class="player" id="playerBottom">
+        <span class="player-mark" aria-hidden="true"></span>
+        <span class="player-name"></span>
+        <span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="taken"></span>
+        <span class="balance"></span>
+      </div>
+
+      <div class="actions grid-4" role="toolbar" aria-label="Game actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="hintBtn" class="button" type="button">Hint</button>
+        <button id="flipBtn" class="button" type="button">Flip</button>
+        <button id="newQuickBtn" class="button" type="button">New</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+        </header>
+        <div class="field-row">
+          <span class="label" id="modeLabel">Opponent</span>
+          <div id="mode" class="segmented" role="radiogroup" aria-labelledby="modeLabel">
+            <button type="button" role="radio" aria-checked="true" data-value="engine">Engine</button>
+            <button type="button" role="radio" aria-checked="false" data-value="local">2 players</button>
+          </div>
+        </div>
+        <div class="field-row" id="sideRow">
+          <span class="label" id="sideLabel">You play</span>
+          <div id="side" class="segmented" role="radiogroup" aria-labelledby="sideLabel">
+            <button type="button" role="radio" aria-checked="true" data-value="w">White</button>
+            <button type="button" role="radio" aria-checked="false" data-value="b">Black</button>
+            <button type="button" role="radio" aria-checked="false" data-value="random">Random</button>
+          </div>
+        </div>
+        <div class="field-row" id="levelRow">
+          <span class="label" id="levelLabel">Engine level · <span id="levelName">Club</span></span>
+          <div id="level" class="segmented" role="radiogroup" aria-labelledby="levelLabel">
+            <button type="button" role="radio" aria-checked="false" data-value="1">1</button>
+            <button type="button" role="radio" aria-checked="false" data-value="2">2</button>
+            <button type="button" role="radio" aria-checked="true" data-value="3">3</button>
+            <button type="button" role="radio" aria-checked="false" data-value="4">4</button>
+            <button type="button" role="radio" aria-checked="false" data-value="5">5</button>
+          </div>
+        </div>
+        <button id="newBtn" class="button primary" type="button">Start new game</button>
+        <p class="helper">The level applies at once. Opponent and colour apply to the next game.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepMoves">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepMoves">Moves</h2>
+          <span id="moveCount" class="chip push">0</span>
+        </header>
+        <ol id="moveList" class="move-list" aria-label="Move list"></ol>
+        <p id="movesEmpty" class="helper">No moves yet.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepFile">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepFile">Save &amp; load</h2>
+        </header>
+        <div class="actions file-actions">
+          <button id="saveFileBtn" class="button" type="button">Save game file</button>
+          <button id="openFileBtn" class="button" type="button">Open game file</button>
+          <button id="copyPgnBtn" class="button small ghost" type="button">Copy PGN</button>
+        </div>
+        <input id="openFile" class="visually-hidden" type="file" accept=".pgn,.fen,.txt,application/x-chess-pgn,application/vnd.chess-pgn,text/plain" tabindex="-1" aria-hidden="true">
+        <p class="helper">Saves a <strong>.pgn</strong> file — the standard chess format — with your opponent, colour and level. Open it later, here or on another device, to continue; you can also drop a file on the board. PGN and FEN from other chess programs open too.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">04</span>
+          <h2 id="stepOptions">Options</h2>
+          <span id="engineInfo" class="chip push" title="Last engine search">engine idle</span>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Show legal moves<input id="optLegal" type="checkbox" checked></label>
+        <label class="switch">Board coordinates<input id="optCoords" type="checkbox" checked></label>
+        <label class="switch">Turn the board for each player (2 players)<input id="optAutoFlip" type="checkbox"></label>
+        <p class="helper keys">Tap a piece and then a square, or drag it. Keyboard: <kbd>Tab</kbd> to the board, arrows, <kbd>Enter</kbd>. <kbd>U</kbd> undo, <kbd>F</kbd> flip.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

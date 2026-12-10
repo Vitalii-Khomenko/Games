@@ -1,0 +1,6 @@
+# Generated / local
+node_modules/
+private/
+.DS_Store
+*.log
+*.tmp

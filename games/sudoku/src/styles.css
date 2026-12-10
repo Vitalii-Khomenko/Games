@@ -1,0 +1,77 @@
+/* Sudoku: the 9×9 board with pencil notes. */
+.game-sudoku { --stage-width: 560px; }
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  border: 2px solid var(--accent-line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel-2);
+  container-type: inline-size;
+}
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: calc(100cqi / 9 * 0.56);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s;
+}
+.cell:nth-child(9n) { border-right: 0; }
+.cell:nth-child(n+73) { border-bottom: 0; }
+.cell.edge-r { border-right: 2px solid var(--accent-line); }
+.cell.edge-b { border-bottom: 2px solid var(--accent-line); }
+.cell.given { color: var(--text); font-weight: 700; }
+.cell.peer { background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.cell.same { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.cell.selected { background: color-mix(in srgb, var(--accent) 30%, var(--panel)); box-shadow: inset 0 0 0 2px var(--accent); z-index: 1; }
+.cell.clash .v { text-decoration: underline wavy var(--err); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.cell.wrong { color: var(--err); background: color-mix(in srgb, var(--err) 14%, var(--panel)); }
+.cell.wrong.selected { box-shadow: inset 0 0 0 2px var(--err); }
+.cell.hinted .v { text-decoration: underline dotted; text-underline-offset: 0.18em; }
+.cell.solved { color: var(--text); }
+.cell.solved.user, .cell.solved.hinted { color: var(--ok); }
+.v { grid-area: 1 / 1; }
+.notes {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+  pointer-events: none;
+}
+.n { display: grid; place-items: center; font-size: calc(100cqi / 9 * 0.24); font-weight: 600; color: var(--muted); }
+.n.match { color: var(--accent); font-weight: 800; }
+.board.notes-mode .cell.selected { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--accent-soft); }
+.board.notes-mode .cell.selected::after {
+  content: "✎";
+  position: absolute;
+  right: 3px;
+  top: 1px;
+  font-size: calc(100cqi / 9 * 0.2);
+  color: var(--accent);
+}
+.keypad .key.done { color: var(--muted); border-style: dashed; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+/* Short desktop screens: the board, keypad and actions stay in view. */
+@media (min-width: 901px) {
+  .game-sudoku { --stage-width: min(560px, max(400px, calc(100svh - 370px))); }
+}

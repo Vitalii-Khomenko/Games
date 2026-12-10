@@ -1,0 +1,74 @@
+/* Crossnumber: the sum grid. */
+.game-crossnumber { --stage-width: 560px; }
+.board {
+  --n: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  container-type: inline-size;
+}
+.cell, .sum, .corner {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.cell {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  font-size: calc(100cqi / var(--n) * 0.42);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s, color 0.12s;
+}
+.cell.given { background: transparent; border-color: var(--border); color: var(--muted); cursor: default; }
+.cell.open { color: var(--accent); }
+.cell.peer:not(.given) { background: color-mix(in srgb, var(--accent) 6%, var(--panel-2)); }
+.cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.cell.given.selected { border-color: var(--border-strong); box-shadow: none; }
+.cell.hinted { color: var(--text); text-decoration: underline dotted var(--accent); text-underline-offset: 0.2em; }
+.cell.wrong { color: var(--err); border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--panel-2)); }
+.cell.solved.open { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.cell:hover:not(.given) { border-color: var(--accent); }
+
+.sum {
+  position: relative;
+  border: 1px dashed var(--border-strong);
+  color: var(--text);
+  background: transparent;
+  align-content: center;
+  gap: 2px;
+}
+.sum-target { font-size: calc(100cqi / var(--n) * 0.32); font-weight: 700; }
+.sum-now { min-height: 1em; font-size: calc(100cqi / var(--n) * 0.15); color: var(--muted); }
+.sum.ok { border-style: solid; border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ok) 20%, transparent); }
+.sum.ok .sum-now { color: var(--ok); }
+.sum.over, .sum.bad { border-style: solid; border-color: var(--err); color: var(--err); background: color-mix(in srgb, var(--err) 8%, transparent); }
+.sum.over .sum-now, .sum.bad .sum-now { color: var(--err); }
+.corner { color: var(--accent); font-size: calc(100cqi / var(--n) * 0.36); opacity: 0.7; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px dashed var(--border-strong); }
+.swatch.ok { border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 25%, transparent); }
+.swatch.bad { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 25%, transparent); }
+.keys { line-height: 1.9; }
+
+
+@media (max-width: 560px) {
+  .board { gap: 4px; }
+  .cell, .sum, .corner { border-radius: 8px; }
+}
+
+/* Short desktop screens: the grid, keypad and actions stay in view. */
+@media (min-width: 901px) {
+  .game-crossnumber { --stage-width: min(560px, max(400px, calc(100svh - 360px))); }
+}

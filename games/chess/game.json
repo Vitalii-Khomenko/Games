@@ -1,0 +1,21 @@
+{
+  "name": "chess",
+  "title": "Chess",
+  "version": "5.0.0",
+  "order": 1,
+  "summary": "Play chess against a built-in engine with five levels, or against a friend on one device. Full rules, hints, sounds, and game files you can save and open later.",
+  "tagline": "Engine chess",
+  "glyph": "♞",
+  "accent": "cyan",
+  "tags": [
+    "Strategy",
+    "vs engine",
+    "2 players"
+  ],
+  "csp": {
+    "worker-src": [
+      "blob:"
+    ]
+  },
+  "icon": "M22 89 H78 L73 78 H27 Z M29 78 L33 63 L47 52 L32 55 L22 46 L37 27 L41 12 L50 21 L62 24 L72 39 L74 58 L71 78 Z"
+}

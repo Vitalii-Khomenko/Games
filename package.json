@@ -1,0 +1,21 @@
+{
+  "name": "games",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline single-file browser games: chess, chess clock, sudoku, crossnumber. No dependencies, no network.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "verify": "node scripts/build.mjs --check",
+    "test": "node scripts/test.mjs",
+    "test:unit": "node scripts/test.mjs unit",
+    "test:e2e": "node scripts/test.mjs e2e",
+    "check": "node scripts/build.mjs && node scripts/test.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
+    "new-game": "node scripts/new-game.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

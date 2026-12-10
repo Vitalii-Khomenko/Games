@@ -1,0 +1,35 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Loading…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudMoves">0</span><span class="hud-label">Moves</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTime">0:00</span><span class="hud-label">Time</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="board" role="group" aria-label="Board"></div>
+      </div>
+
+      <div class="actions grid-4" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="newBtn" class="button primary" type="button">New</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <p class="helper">Tap a light: it and its four neighbours flip. Switch every light off. (Replace this sample with your game.)</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

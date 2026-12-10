@@ -1,0 +1,43 @@
+# Notes for coding agents
+
+Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first: it is the contract for the look, the page rules and new games.
+
+## Ground rules
+
+- **Edit sources, then build.** Never edit `apps/*.html` or `index.html` by hand. Change files under
+  `games/<name>/src`, `hub/` or `shared/`, then run `npm run build`. Built files are committed.
+- **Run `npm run check` before you finish.** It builds and runs unit tests, page-rule tests and end-to-end
+  tests in Chromium and Firefox (missing browsers are skipped; say so in your report).
+- **English only** in UI text, code comments and docs.
+- **No dependencies, no network.** No npm packages, CDNs, web fonts or `fetch`. The CSP blocks them anyway.
+- **No `innerHTML`, `eval`, `new Function`, inline handlers or `style=""`.** Use `createNode()` / `textContent`
+  and classes. Setting `element.style.*` from script is allowed (Chess drag ghost).
+- **Unique top-level names.** The build concatenates `shared/kit.js`, `shared/game.js`, `core.js` and `app.js`;
+  a name declared twice fails the build.
+- **Rules in `core.js`, DOM in `app.js`.** `core.js` must import nothing from the DOM so unit tests can load it.
+- **Keep saved data compatible.** Storage keys are `games.theme`, `games.<name>.save` (with `active`),
+  `games.<name>.settings`, `games.<name>.best`. Validate what you read; bump the game version and note any
+  change of format in its `CHANGELOG.md`.
+- **Synthetic data only** in tests and screenshots: the repository is public.
+- **Versioning.** Semantic versions in `game.json`; every user-visible change gets a `CHANGELOG.md` entry.
+
+## Where things are
+
+| Task | Files |
+| --- | --- |
+| Change the shared look | `shared/game.css` (tokens §2, components §5 of the style guide) |
+| Shared helpers | `shared/kit.js` (pure), `shared/game.js` (DOM, storage, dialog, sounds) |
+| Page head, CSP, top bar, footer, hub cards | `scripts/build.mjs` |
+| Test harness (browsers) | `shared/test-kit.mjs`, `scripts/test.mjs` |
+| Chess engine and rules | `games/chess/src/core.js` (`chessKernel`, also run in a Worker via `toString()`) |
+| Screenshots | `scripts/screenshots.mjs` (one scene per game) |
+| New game | `npm run new-game -- <name>`, template in `templates/game-starter` |
+
+## Gotchas
+
+- `chessKernel` in `games/chess/src/core.js` must stay self-contained (no outer references): the worker is
+  built from its source text.
+- E2E pages are opened from `file://`; every page sets `data-ready="true"` on `<html>` when its script has
+  run, and tests wait for it.
+- `vibrate()` and `playTones()` stay silent until the user has interacted with the page; tests that dispatch
+  synthetic events therefore produce no audio errors.

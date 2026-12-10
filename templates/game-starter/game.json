@@ -1,0 +1,11 @@
+{
+  "name": "__NAME__",
+  "title": "__TITLE__",
+  "version": "0.1.0",
+  "order": __ORDER__,
+  "summary": "One or two sentences for the hub card: what the player does and what makes it fun.",
+  "tagline": "Short tagline",
+  "glyph": "◆",
+  "accent": "__ACCENT__",
+  "tags": ["Puzzle", "1 player"]
+}

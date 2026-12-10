@@ -1,0 +1,1566 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="magenta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-PLHgf/UACm7ebrXU/aejMXnFjahJkH8ETl5vA/RYAQ0='; style-src 'sha256-YhHinHBRVhe0S+EZYpqIEwV3QEtS62OB1xQNPyOM1HQ='; worker-src 'none'">
+<meta name="description" content="Fill the grid with digits 1–9 so every row and column adds up to its target. Four sizes, live sums, one solution per puzzle.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Crossnumber">
+<meta name="format-detection" content="telephone=no">
+<title>Crossnumber · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23f472b6%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Ctext%20x%3D%2732%27%20y%3D%2745%27%20font-size%3D%2734%27%20font-family%3D%27system-ui%2Csans-serif%27%20font-weight%3D%27700%27%20text-anchor%3D%27middle%27%20fill%3D%27%23f472b6%27%3E%CE%A3%3C%2Ftext%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Crossnumber: the sum grid. */
+.game-crossnumber { --stage-width: 560px; }
+.board {
+  --n: 5;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  container-type: inline-size;
+}
+.cell, .sum, .corner {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.cell {
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  font-size: calc(100cqi / var(--n) * 0.42);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s, background-color 0.12s, box-shadow 0.12s, color 0.12s;
+}
+.cell.given { background: transparent; border-color: var(--border); color: var(--muted); cursor: default; }
+.cell.open { color: var(--accent); }
+.cell.peer:not(.given) { background: color-mix(in srgb, var(--accent) 6%, var(--panel-2)); }
+.cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.cell.given.selected { border-color: var(--border-strong); box-shadow: none; }
+.cell.hinted { color: var(--text); text-decoration: underline dotted var(--accent); text-underline-offset: 0.2em; }
+.cell.wrong { color: var(--err); border-color: var(--err); background: color-mix(in srgb, var(--err) 10%, var(--panel-2)); }
+.cell.solved.open { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 50%, var(--border)); }
+.cell:hover:not(.given) { border-color: var(--accent); }
+
+.sum {
+  position: relative;
+  border: 1px dashed var(--border-strong);
+  color: var(--text);
+  background: transparent;
+  align-content: center;
+  gap: 2px;
+}
+.sum-target { font-size: calc(100cqi / var(--n) * 0.32); font-weight: 700; }
+.sum-now { min-height: 1em; font-size: calc(100cqi / var(--n) * 0.15); color: var(--muted); }
+.sum.ok { border-style: solid; border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--ok) 20%, transparent); }
+.sum.ok .sum-now { color: var(--ok); }
+.sum.over, .sum.bad { border-style: solid; border-color: var(--err); color: var(--err); background: color-mix(in srgb, var(--err) 8%, transparent); }
+.sum.over .sum-now, .sum.bad .sum-now { color: var(--err); }
+.corner { color: var(--accent); font-size: calc(100cqi / var(--n) * 0.36); opacity: 0.7; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px dashed var(--border-strong); }
+.swatch.ok { border: 1px solid var(--ok); background: color-mix(in srgb, var(--ok) 25%, transparent); }
+.swatch.bad { border: 1px solid var(--err); background: color-mix(in srgb, var(--err) 25%, transparent); }
+.keys { line-height: 1.9; }
+
+
+@media (max-width: 560px) {
+  .board { gap: 4px; }
+  .cell, .sum, .corner { border-radius: 8px; }
+}
+
+/* Short desktop screens: the grid, keypad and actions stay in view. */
+@media (min-width: 901px) {
+  .game-crossnumber { --stage-width: min(560px, max(400px, calc(100svh - 360px))); }
+}
+</style>
+</head>
+<body class="game game-crossnumber">
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">Σ</span>
+    <div class="brand-text">
+      <h1>Crossnumber</h1>
+      <p class="brand-sub">Sum logic puzzle</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Preparing a puzzle…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Puzzle">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudLevel">—</span><span class="hud-label">Level</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTime">0:00</span><span class="hud-label">Time</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLeft">—</span><span class="hud-label">Cells left</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudBest">—</span><span class="hud-label">Best</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="board" aria-label="Crossnumber grid"></div>
+      </div>
+
+      <div id="keypad" class="keypad" role="group" aria-label="Digits">
+        <button class="key" type="button" data-key="1">1</button>
+        <button class="key" type="button" data-key="2">2</button>
+        <button class="key" type="button" data-key="3">3</button>
+        <button class="key" type="button" data-key="4">4</button>
+        <button class="key" type="button" data-key="5">5</button>
+        <button class="key" type="button" data-key="6">6</button>
+        <button class="key" type="button" data-key="7">7</button>
+        <button class="key" type="button" data-key="8">8</button>
+        <button class="key" type="button" data-key="9">9</button>
+      </div>
+      <div class="actions grid-4" role="toolbar" aria-label="Actions">
+        <button id="eraseBtn" class="button" type="button">Erase</button>
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="hintBtn" class="button" type="button">Hint</button>
+        <button id="checkBtn" class="button" type="button">Check</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New puzzle</h2>
+          <span id="puzzleCode" class="chip push" title="Puzzle number"></span>
+        </header>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Level">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">3×3</button>
+          <button type="button" role="radio" aria-checked="true" data-value="medium">4×4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">5×5</button>
+          <button type="button" role="radio" aria-checked="false" data-value="expert">6×6</button>
+        </div>
+        <button id="newBtn" class="button primary" type="button">New puzzle</button>
+        <p class="helper">Easy · Medium · Hard · Expert. Every puzzle has exactly one solution.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Fill every empty cell with a digit from <b>1</b> to <b>9</b>. Digits may repeat.</li>
+          <li>Each row must add up to the target on its right, each column to the target below it.</li>
+          <li>Tap a cell, then a digit. <b>Check</b> marks wrong digits, <b>Hint</b> fills one cell.</li>
+        </ul>
+        <div class="legend" aria-label="Sum colours">
+          <span class="legend-item"><span class="swatch open" aria-hidden="true"></span>Open</span>
+          <span class="legend-item"><span class="swatch ok" aria-hidden="true"></span>Correct</span>
+          <span class="legend-item"><span class="swatch bad" aria-hidden="true"></span>Wrong / over</span>
+        </div>
+        <p class="helper keys">Keyboard: <kbd>1</kbd>–<kbd>9</kbd> enter, <kbd>⌫</kbd> erase, arrows move, <kbd>H</kbd> hint, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · crossnumber v3.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Crossnumber rules and generator (no DOM). A puzzle is a size × size grid of digits 1–9. Some cells are
+// given; the player fills the others so that every row and column adds up to its target sum. Every
+// generated puzzle has exactly one solution, so it can be solved by logic alone.
+
+const LEVELS = {
+  easy: { label: 'Easy', size: 3, hidden: 5 },
+  medium: { label: 'Medium', size: 4, hidden: 8 },
+  hard: { label: 'Hard', size: 5, hidden: 12 },
+  expert: { label: 'Expert', size: 6, hidden: 16 }
+};
+const LEVEL_IDS = Object.keys(LEVELS);
+
+const SEARCH_LIMIT = 200000;
+
+/**
+ * Counts solutions up to `limit`. cells: digits for given cells, 0 for open cells.
+ * Returns the count, or `limit` when the search gives up (treated as "not unique").
+ */
+function countSolutions(size, cells, rowSums, colSums, limit = 2) {
+  const open = [];
+  const rowLeft = [...rowSums];
+  const colLeft = [...colSums];
+  const rowOpen = new Array(size).fill(0);
+  const colOpen = new Array(size).fill(0);
+  for (let index = 0; index < size * size; index += 1) {
+    const row = Math.floor(index / size);
+    const col = index % size;
+    if (cells[index]) {
+      rowLeft[row] -= cells[index];
+      colLeft[col] -= cells[index];
+    } else {
+      open.push(index);
+      rowOpen[row] += 1;
+      colOpen[col] += 1;
+    }
+  }
+  const range = (left, count) => (count === 1 ? [left, left] : [left - 9 * (count - 1), left - (count - 1)]);
+  for (let line = 0; line < size; line += 1) {
+    if (rowOpen[line] === 0 && rowLeft[line] !== 0) return 0;
+    if (colOpen[line] === 0 && colLeft[line] !== 0) return 0;
+  }
+  const filled = new Uint8Array(size * size);
+  let found = 0;
+  let nodes = 0;
+
+  const solve = (remaining) => {
+    if (found >= limit) return;
+    if (++nodes > SEARCH_LIMIT) {
+      found = limit;
+      return;
+    }
+    if (remaining === 0) {
+      found += 1;
+      return;
+    }
+    // The open cell with the fewest candidates first.
+    let best = -1;
+    let bestLow = 0;
+    let bestHigh = 0;
+    for (const index of open) {
+      if (filled[index]) continue;
+      const row = Math.floor(index / size);
+      const col = index % size;
+      const [rowLow, rowHigh] = range(rowLeft[row], rowOpen[row]);
+      const [colLow, colHigh] = range(colLeft[col], colOpen[col]);
+      const low = Math.max(1, rowLow, colLow);
+      const high = Math.min(9, rowHigh, colHigh);
+      if (low > high) return;
+      if (best < 0 || high - low < bestHigh - bestLow) {
+        best = index;
+        bestLow = low;
+        bestHigh = high;
+        if (low === high) break;
+      }
+    }
+    const row = Math.floor(best / size);
+    const col = best % size;
+    filled[best] = 1;
+    rowOpen[row] -= 1;
+    colOpen[col] -= 1;
+    for (let value = bestLow; value <= bestHigh && found < limit; value += 1) {
+      rowLeft[row] -= value;
+      colLeft[col] -= value;
+      solve(remaining - 1);
+      rowLeft[row] += value;
+      colLeft[col] += value;
+    }
+    filled[best] = 0;
+    rowOpen[row] += 1;
+    colOpen[col] += 1;
+  };
+  solve(open.length);
+  return found;
+}
+
+function lineSums(size, values) {
+  const rows = new Array(size).fill(0);
+  const cols = new Array(size).fill(0);
+  values.forEach((value, index) => {
+    rows[Math.floor(index / size)] += value;
+    cols[index % size] += value;
+  });
+  return { rows, cols };
+}
+
+/**
+ * A puzzle for a level and a seed (same seed, same puzzle):
+ * { level, seed, size, solution, given (booleans), rowSums, colSums }.
+ */
+function generatePuzzle(levelId, seed) {
+  const level = LEVELS[levelId];
+  if (!level) throw new Error('Unknown level: ' + levelId);
+  const rng = createRng(seed);
+  const { size } = level;
+  let best = null;
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    const solution = Array.from({ length: size * size }, () => 1 + randomInt(rng, 9));
+    const { rows, cols } = lineSums(size, solution);
+    const cells = [...solution];
+    let hidden = 0;
+    for (const index of shuffle([...cells.keys()], rng)) {
+      if (hidden === level.hidden) break;
+      const value = cells[index];
+      cells[index] = 0;
+      if (countSolutions(size, cells, rows, cols) === 1) hidden += 1;
+      else cells[index] = value;
+    }
+    if (!best || hidden > best.hidden) best = { solution, cells, rows, cols, hidden };
+    if (hidden === level.hidden) break;
+  }
+  return {
+    level: levelId,
+    seed,
+    size,
+    solution: best.solution,
+    given: best.cells.map((value) => value !== 0),
+    rowSums: best.rows,
+    colSums: best.cols
+  };
+}
+
+/**
+ * Live state of every row and column for the player's entries (0 = empty; givens included).
+ * state: 'open' (not full, not over), 'ok' (full and right), 'over' (above target), 'bad' (full and wrong).
+ */
+function evaluate(puzzle, entries) {
+  const { size } = puzzle;
+  const line = (target, values) => {
+    const sum = values.reduce((total, value) => total + value, 0);
+    const complete = values.every((value) => value > 0);
+    const state = sum > target ? 'over' : complete ? (sum === target ? 'ok' : 'bad') : 'open';
+    return { sum, target, complete, state };
+  };
+  const rows = [];
+  const cols = [];
+  for (let i = 0; i < size; i += 1) {
+    rows.push(line(puzzle.rowSums[i], entries.slice(i * size, i * size + size)));
+    cols.push(line(puzzle.colSums[i], entries.filter((_, index) => index % size === i)));
+  }
+  const solved = rows.every((row) => row.state === 'ok') && cols.every((col) => col.state === 'ok');
+  const open = entries.filter((value) => value === 0).length;
+  return { rows, cols, solved, open };
+}
+
+/** Indices of filled, editable cells whose digit differs from the solution. */
+const wrongCells = (puzzle, entries) =>
+  entries.flatMap((value, index) => (!puzzle.given[index] && value && value !== puzzle.solution[index] ? [index] : []));
+
+/** Starting entries: givens filled, open cells 0. */
+const initialEntries = (puzzle) => puzzle.solution.map((value, index) => (puzzle.given[index] ? value : 0));
+
+// Crossnumber: DOM wiring. Rules and the generator live in core.js.
+
+const SAVE_KEY = 'games.crossnumber.save';
+const BEST_KEY = 'games.crossnumber.best';
+const $ = (id) => document.getElementById(id);
+
+const ui = {
+  board: $('board'),
+  levels: $('levels'),
+  keypad: $('keypad'),
+  time: $('hudTime'),
+  level: $('hudLevel'),
+  left: $('hudLeft'),
+  best: $('hudBest'),
+  code: $('puzzleCode')
+};
+
+const game = {
+  puzzle: null,
+  entries: [],
+  hints: new Set(),
+  marked: new Set(), // wrong cells shown by Check
+  history: [],
+  selected: -1,
+  solved: false
+};
+let cells = [];
+let rowSums = [];
+let colSums = [];
+
+const watch = createStopwatch((ms) => {
+  ui.time.textContent = formatClock(ms);
+});
+pauseWhenHidden(watch, () => game.puzzle && !game.solved);
+
+/* ---------- game state ---------- */
+
+function persist() {
+  if (!game.puzzle) return;
+  storageSet(SAVE_KEY, {
+    active: !game.solved,
+    level: game.puzzle.level,
+    seed: game.puzzle.seed,
+    entries: game.entries,
+    hints: [...game.hints],
+    elapsed: Math.round(watch.elapsed()),
+    solved: game.solved
+  });
+}
+
+function startPuzzle(level, seed = randomSeed(), saved = null) {
+  game.puzzle = generatePuzzle(level, seed);
+  game.entries = initialEntries(game.puzzle);
+  game.hints = new Set();
+  game.marked = new Set();
+  game.history = [];
+  game.solved = false;
+  if (saved && Array.isArray(saved.entries) && saved.entries.length === game.entries.length) {
+    game.entries = game.entries.map((value, index) => (game.puzzle.given[index] ? value : clampDigit(saved.entries[index])));
+    game.hints = new Set((saved.hints ?? []).filter((index) => !game.puzzle.given[index]));
+    game.solved = Boolean(saved.solved);
+  }
+  setSegmented(ui.levels, level);
+  buildBoard();
+  game.selected = game.puzzle.given.indexOf(false);
+  watch.reset(saved ? Math.max(0, Number(saved.elapsed) || 0) : 0);
+  render();
+  if (!game.solved) watch.start();
+  persist();
+  const info = LEVELS[level];
+  if (saved) setStatus(game.solved ? 'This puzzle is solved. Start a new one when you are ready.' : 'Welcome back — your ' + info.size + '×' + info.size + ' puzzle is restored.', game.solved ? 'success' : 'info');
+  else setStatus('New ' + info.label.toLowerCase() + ' puzzle: ' + info.size + '×' + info.size + ', ' + evaluate(game.puzzle, game.entries).open + ' empty cells. Make every row and column hit its target.', 'info');
+}
+
+const clampDigit = (value) => (Number.isInteger(value) && value >= 1 && value <= 9 ? value : 0);
+
+/* ---------- board ---------- */
+
+function buildBoard() {
+  const { size } = game.puzzle;
+  ui.board.replaceChildren();
+  ui.board.style.setProperty('--n', String(size + 1));
+  cells = [];
+  rowSums = [];
+  colSums = [];
+  for (let row = 0; row <= size; row += 1) {
+    for (let col = 0; col <= size; col += 1) {
+      if (row < size && col < size) {
+        const index = row * size + col;
+        const cell = createNode('button', 'cell');
+        cell.type = 'button';
+        cell.dataset.index = String(index);
+        cell.addEventListener('click', () => select(index));
+        cells.push(cell);
+        ui.board.append(cell);
+      } else if (row < size || col < size) {
+        const sum = createNode('div', 'sum');
+        sum.append(createNode('span', 'sum-target'), createNode('span', 'sum-now'));
+        (col === size ? rowSums : colSums).push(sum);
+        ui.board.append(sum);
+      } else {
+        ui.board.append(createNode('div', 'corner', 'Σ'));
+      }
+    }
+  }
+}
+
+function render() {
+  const { puzzle, entries } = game;
+  const { size } = puzzle;
+  const result = evaluate(puzzle, entries);
+  const selectedRow = game.selected >= 0 ? Math.floor(game.selected / size) : -1;
+  const selectedCol = game.selected >= 0 ? game.selected % size : -1;
+  cells.forEach((cell, index) => {
+    const value = entries[index];
+    const given = puzzle.given[index];
+    const row = Math.floor(index / size);
+    const col = index % size;
+    cell.textContent = value ? String(value) : '';
+    cell.className = 'cell' + (given ? ' given' : ' open') + (index === game.selected ? ' selected' : '') +
+      (row === selectedRow || col === selectedCol ? ' peer' : '') + (game.hints.has(index) ? ' hinted' : '') +
+      (game.marked.has(index) ? ' wrong' : '') + (game.solved ? ' solved' : '');
+    cell.setAttribute('aria-label', 'Row ' + (row + 1) + ', column ' + (col + 1) + ', ' + (value ? value : 'empty') + (given ? ', given' : ''));
+    cell.setAttribute('aria-pressed', String(index === game.selected));
+  });
+  const paint = (node, line, label) => {
+    node.className = 'sum ' + line.state;
+    node.children[0].textContent = String(line.target);
+    node.children[1].textContent = line.complete || line.sum > 0 ? 'Σ ' + line.sum : '';
+    node.setAttribute('aria-label', label + ' target ' + line.target + ', now ' + line.sum);
+  };
+  result.rows.forEach((line, i) => paint(rowSums[i], line, 'Row ' + (i + 1)));
+  result.cols.forEach((line, i) => paint(colSums[i], line, 'Column ' + (i + 1)));
+  const info = LEVELS[puzzle.level];
+  ui.level.textContent = info.size + '×' + info.size;
+  ui.left.textContent = String(result.open);
+  const best = storageGet(BEST_KEY, {})[puzzle.level];
+  ui.best.textContent = best ? formatClock(best) : '—';
+  ui.code.textContent = '#' + seedCode(puzzle.seed);
+  const editable = game.selected >= 0 && !puzzle.given[game.selected] && !game.solved;
+  for (const key of ui.keypad.querySelectorAll('.key')) key.disabled = !editable;
+  $('eraseBtn').disabled = !editable || !entries[game.selected];
+  $('undoBtn').disabled = !game.history.length || game.solved;
+  $('hintBtn').disabled = game.solved;
+  $('checkBtn').disabled = game.solved;
+  return result;
+}
+
+/* ---------- actions ---------- */
+
+function select(index) {
+  game.selected = index;
+  render();
+}
+
+function setCell(index, value, { hint = false } = {}) {
+  if (game.solved || index < 0 || game.puzzle.given[index]) return false;
+  const before = game.entries[index];
+  if (before === value && !hint) return false;
+  game.history.push({ index, value: before, hinted: game.hints.has(index) });
+  game.entries[index] = value;
+  game.marked.delete(index);
+  if (hint) game.hints.add(index);
+  else game.hints.delete(index);
+  const result = render();
+  persist();
+  if (result.solved) onSolved();
+  return true;
+}
+
+function enterDigit(digit) {
+  if (game.selected < 0 || game.puzzle.given[game.selected]) {
+    setStatus('Pick an empty cell first — given digits cannot be changed.', 'warning');
+    return;
+  }
+  if (setCell(game.selected, digit)) {
+    vibrate(8);
+    const result = evaluate(game.puzzle, game.entries);
+    if (!result.solved && result.open === 0) setStatus('The grid is full, but some sums are off. Red targets show where.', 'warning');
+    else if (!result.solved) setStatus(result.open + ' cell(s) left.', 'info');
+  }
+}
+
+function erase() {
+  if (game.selected >= 0 && game.entries[game.selected]) setCell(game.selected, 0);
+}
+
+function undo() {
+  const step = game.history.pop();
+  if (!step || game.solved) return;
+  game.entries[step.index] = step.value;
+  if (step.hinted) game.hints.add(step.index);
+  else game.hints.delete(step.index);
+  game.marked.delete(step.index);
+  game.selected = step.index;
+  render();
+  persist();
+  setStatus('Undone.', 'info');
+}
+
+function hint() {
+  if (game.solved) return;
+  const { puzzle, entries } = game;
+  const wrong = (index) => !puzzle.given[index] && entries[index] !== puzzle.solution[index];
+  const target = wrong(game.selected) ? game.selected : entries.findIndex((_, index) => wrong(index));
+  if (target < 0) return;
+  game.selected = target;
+  setCell(target, puzzle.solution[target], { hint: true });
+  if (!game.solved) setStatus('Hint: row ' + (Math.floor(target / puzzle.size) + 1) + ', column ' + (target % puzzle.size + 1) + ' is ' + puzzle.solution[target] + '.', 'info');
+}
+
+function check() {
+  const wrong = wrongCells(game.puzzle, game.entries);
+  game.marked = new Set(wrong);
+  const open = evaluate(game.puzzle, game.entries).open;
+  render();
+  if (wrong.length) setStatus(wrong.length + ' digit(s) are wrong — marked in red. ' + (open ? open + ' cell(s) still empty.' : ''), 'error');
+  else if (open) setStatus('No mistakes so far. ' + open + ' cell(s) left.', 'success');
+}
+
+async function onSolved() {
+  game.solved = true;
+  game.marked.clear();
+  watch.stop();
+  const time = watch.elapsed();
+  const level = game.puzzle.level;
+  const best = storageGet(BEST_KEY, {});
+  const record = !game.hints.size && (!best[level] || time < best[level]);
+  if (record) {
+    best[level] = Math.round(time);
+    storageSet(BEST_KEY, best);
+  }
+  render();
+  persist();
+  vibrate([30, 60, 30]);
+  setStatus('Solved in ' + formatClock(time) + (game.hints.size ? ' with ' + game.hints.size + ' hint(s).' : record ? ' — a new best time!' : '.'), 'success');
+  const again = await openDialog({
+    title: record ? 'New best time' : 'Solved',
+    text: 'Every row and column hits its target.',
+    details: [['Time', formatClock(time)], ['Level', LEVELS[level].label], ['Hints', String(game.hints.size)], ['Best', best[level] ? formatClock(best[level]) : '—']],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, { label: 'New puzzle', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (again) startPuzzle(getSegmented(ui.levels));
+}
+
+async function requestNew(level) {
+  const touched = game.puzzle && !game.solved && game.entries.some((value, index) => !game.puzzle.given[index] && value);
+  if (touched) {
+    const ok = await openDialog({
+      title: 'New puzzle?',
+      text: 'The current puzzle and its time are discarded.',
+      actions: [{ label: 'Keep playing', value: false, kind: 'ghost' }, { label: 'New puzzle', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) {
+      setSegmented(ui.levels, game.puzzle.level);
+      return;
+    }
+  }
+  startPuzzle(level);
+}
+
+function moveSelection(dx, dy) {
+  const { size } = game.puzzle;
+  const current = game.selected < 0 ? 0 : game.selected;
+  const row = (Math.floor(current / size) + dy + size) % size;
+  const col = ((current % size) + dx + size) % size;
+  select(row * size + col);
+  cells[game.selected]?.focus();
+}
+
+/* ---------- events ---------- */
+
+ui.keypad.addEventListener('click', (event) => {
+  const key = event.target.closest('[data-key]');
+  if (key) enterDigit(Number(key.dataset.key));
+});
+$('eraseBtn').addEventListener('click', erase);
+$('undoBtn').addEventListener('click', undo);
+$('hintBtn').addEventListener('click', hint);
+$('checkBtn').addEventListener('click', check);
+$('newBtn').addEventListener('click', () => requestNew(getSegmented(ui.levels)));
+bindSegmented(ui.levels, (level) => requestNew(level));
+
+document.addEventListener('keydown', (event) => {
+  if (!game.puzzle || dialogOpen() || event.altKey || event.metaKey) return;
+  if (event.ctrlKey) {
+    if (event.key === 'z' || event.key === 'Z') {
+      event.preventDefault();
+      undo();
+    }
+    return;
+  }
+  if (event.target.closest?.('.segmented')) return;
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (/^[1-9]$/.test(event.key)) enterDigit(Number(event.key));
+  else if (['Backspace', 'Delete', '0'].includes(event.key)) erase();
+  else if (arrows[event.key]) moveSelection(...arrows[event.key]);
+  else if (event.key === 'h' || event.key === 'H') hint();
+  else return;
+  event.preventDefault();
+});
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+/* ---------- start ---------- */
+
+const saved = storageGet(SAVE_KEY, null);
+let restored = false;
+if (saved && LEVELS[saved.level] && Number.isInteger(saved.seed)) {
+  try {
+    startPuzzle(saved.level, saved.seed >>> 0, saved);
+    restored = true;
+  } catch {
+    restored = false;
+  }
+}
+if (!restored) startPuzzle('medium');
+initPage();
+</script>
+</body>
+</html>

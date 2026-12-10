@@ -1,0 +1,29 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Built pages are up to date
+        run: npm run verify
+      - name: Unit and page-rule tests
+        run: npm run test:unit
+      - name: Install Firefox
+        uses: browser-actions/setup-firefox@v1
+      - name: End-to-end tests (Chrome and Firefox)
+        run: |
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          export FIREFOX_BIN="$(command -v firefox)"
+          npm run test:e2e

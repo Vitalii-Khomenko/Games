@@ -1,0 +1,84 @@
+<div class="shell" id="setupScreen">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Choose a time control, then press Start.</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Clock preview">
+      <div class="frame preview">
+        <div class="preview-side flip" id="previewTop">
+          <span class="label">Player 2</span>
+          <span class="preview-time" id="previewTime2">5:00</span>
+        </div>
+        <div class="preview-mid">
+          <span class="chip" id="previewControl">5+0</span>
+        </div>
+        <div class="preview-side" id="previewBottom">
+          <span class="label">Player 1</span>
+          <span class="preview-time" id="previewTime1">5:00</span>
+        </div>
+      </div>
+      <button id="startBtn" class="button primary start" type="button">Start clock <span class="key-hint" aria-hidden="true">Enter</span></button>
+      <button id="resumeBtn" class="button resume" type="button" hidden>Resume saved game</button>
+      <ol class="how">
+        <li>Put the phone between the players. Player 1 sits at the bottom.</li>
+        <li>The player who moves first taps <b>their own</b> side: their clock starts.</li>
+        <li>After each move, tap your side: your clock stops, the increment is added, the other clock runs.</li>
+      </ol>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepControl">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepControl">Time control</h2>
+        </header>
+        <div id="presets" class="segmented presets" role="radiogroup" aria-label="Preset"></div>
+        <div class="custom-grid">
+          <label class="field" for="minutes">Minutes per player
+            <input id="minutes" type="number" inputmode="numeric" min="1" max="180" step="1" value="5">
+          </label>
+          <label class="field" for="increment">Increment, seconds
+            <input id="increment" type="number" inputmode="numeric" min="0" max="60" step="1" value="0">
+          </label>
+        </div>
+        <p class="helper">Fischer increment: added to your clock after each of your moves.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Face to face (top side upside down)<input id="optFaceToFace" type="checkbox" checked></label>
+        <label class="switch">Vibrate on tap<input id="optVibrate" type="checkbox" checked></label>
+        <label class="switch">Sound (tick and flag beep)<input id="optSound" type="checkbox"></label>
+        <label class="switch">Keep the screen on<input id="optWake" type="checkbox" checked></label>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>
+
+<div class="clock" id="clockScreen" hidden>
+  <button id="side1" class="clock-side top" type="button" data-player="1" aria-label="Player 2 clock">
+    <span class="side-head"><span class="side-name">Player 2</span><span class="side-moves" id="moves1">Moves 0</span></span>
+    <span class="side-time" id="time1">5:00</span>
+    <span class="side-note" id="note1"></span>
+  </button>
+
+  <div class="clock-bar" role="toolbar" aria-label="Clock controls">
+    <button id="resetBtn" class="button small" type="button">Reset</button>
+    <button id="pauseBtn" class="button small toggle" type="button" aria-pressed="false">Pause</button>
+    <span class="bar-info" id="barInfo">5+0</span>
+    <button id="fullBtn" class="button small" type="button" aria-label="Full screen">Full</button>
+    <button id="setupBtn" class="button small" type="button">New</button>
+  </div>
+
+  <button id="side0" class="clock-side bottom" type="button" data-player="0" aria-label="Player 1 clock">
+    <span class="side-head"><span class="side-name">Player 1</span><span class="side-moves" id="moves0">Moves 0</span></span>
+    <span class="side-time" id="time0">5:00</span>
+    <span class="side-note" id="note0"></span>
+  </button>
+</div>

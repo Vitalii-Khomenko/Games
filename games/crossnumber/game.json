@@ -1,0 +1,11 @@
+{
+  "name": "crossnumber",
+  "title": "Crossnumber",
+  "version": "3.0.0",
+  "order": 4,
+  "summary": "Fill the grid with digits 1–9 so every row and column adds up to its target. Four sizes, live sums, one solution per puzzle.",
+  "tagline": "Sum logic puzzle",
+  "glyph": "Σ",
+  "accent": "magenta",
+  "tags": ["Puzzle", "Math", "1 player"]
+}

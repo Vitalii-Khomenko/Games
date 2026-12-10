@@ -1,0 +1,11 @@
+{
+  "name": "sudoku",
+  "title": "Sudoku",
+  "version": "3.0.0",
+  "order": 3,
+  "summary": "Classic 9×9 sudoku with four levels, pencil notes, hints, undo, mistake checking and a timer. Every puzzle has one solution.",
+  "tagline": "Logic grid 9×9",
+  "glyph": "▦",
+  "accent": "violet",
+  "tags": ["Puzzle", "Logic", "1 player"]
+}

@@ -1,0 +1,78 @@
+# Games
+
+Offline browser games in one consistent techno design — **Neon Grid**. Every game is a single HTML file that
+runs on a phone, a tablet or a desktop: no install, no account, no network, no tracking.
+
+**Play online:** <https://vitalii-khomenko.github.io/Games/> · or download any file from [`apps/`](apps) and open it.
+
+![The Games hub, dark theme](docs/hub-dark.png)
+
+## Games
+
+| | Game | What it is | Play |
+| --- | --- | --- | --- |
+| <img src="games/chess/docs/screenshot-mobile.png" width="120" alt="Chess on a phone"> | **[Chess](games/chess)** v5.0 | Against a built-in engine (5 levels, runs in a Web Worker) or a friend. Full rules, legal-move hints, sounds, undo, move list, save/open game files (PGN), original piece set. | [apps/chess.html](apps/chess.html) |
+| <img src="games/chess-timer/docs/screenshot-mobile.png" width="120" alt="Chess Clock on a phone"> | **[Chess Clock](games/chess-timer)** v2.0 | Full-screen two-player clock for a phone on the table: 12 presets, Fischer increment, face-to-face layout, pause, sound, vibration, keeps the screen awake. | [apps/chess-timer.html](apps/chess-timer.html) |
+| <img src="games/sudoku/docs/screenshot-mobile.png" width="120" alt="Sudoku on a phone"> | **[Sudoku](games/sudoku)** v3.0 | 9×9 with four levels, pencil notes, hints, undo, mistake checking, best times. Every puzzle has exactly one solution. | [apps/sudoku.html](apps/sudoku.html) |
+| <img src="games/crossnumber/docs/screenshot-mobile.png" width="120" alt="Crossnumber on a phone"> | **[Crossnumber](games/crossnumber)** v3.0 | Fill the grid with digits 1–9 so each row and column adds up to its sum. 3×3 to 6×6, live sums, hints, unique solutions. | [apps/crossnumber.html](apps/crossnumber.html) |
+
+Progress, settings and best times are saved in the browser (`localStorage`) on your device.
+
+## Install on a phone
+
+Open the hub or a game in the phone's browser and use **Share → Add to Home Screen** (iOS) or
+**⋮ → Add to Home screen** (Android). Because each game is one file, it also works when saved to the phone and
+opened from the files app — fully offline.
+
+## Repository layout
+
+```
+Games/
+├── index.html              ← the hub (built)
+├── apps/<game>.html        ← the games (built, self-contained)
+├── games/<game>/
+│   ├── game.json           ← manifest: title, version, accent, tags, summary
+│   ├── src/                ← template.html · styles.css · core.js (rules, pure) · app.js (DOM)
+│   ├── tests/              ← core.test.mjs (unit) · e2e.test.mjs (Chromium + Firefox)
+│   ├── docs/               ← screenshots
+│   └── README.md · TECHNICAL_SPECIFICATION.md · CHANGELOG.md · ROADMAP.md
+├── hub/                    ← sources of index.html
+├── shared/                 ← game.css (Neon Grid) · kit.js · game.js · test-kit.mjs
+├── templates/game-starter/ ← copied by npm run new-game
+├── scripts/                ← build · test · screenshots · new-game
+├── tests/                  ← page rules for every page · hub end-to-end test
+├── STYLE_GUIDE.md          ← design system and rules for new games
+└── AGENTS.md               ← notes for coding agents
+```
+
+## Develop
+
+Node.js 20 or newer. No dependencies to install.
+
+```sh
+npm run build        # sources → apps/*.html and index.html
+npm run check        # build + every test (unit, page rules, end-to-end)
+npm run test:unit    # fast tests only
+npm run test -- chess              # one game's tests
+npm run screenshots                # regenerate docs screenshots (needs Chromium)
+npm run new-game -- lights --title "Lights" --accent amber
+```
+
+End-to-end tests drive real browsers: Chromium (`CHROME_BIN`) over the DevTools protocol and Firefox
+(`FIREFOX_BIN`) over WebDriver BiDi. A browser that is not installed is skipped.
+
+Read [STYLE_GUIDE.md](STYLE_GUIDE.md) before changing the look or adding a game.
+
+## Security and privacy
+
+Each page carries a strict Content-Security-Policy (`default-src 'none'`, hashed inline script and style,
+`connect-src 'none'`), so it cannot load or send anything. No cookies, analytics or third-party code.
+
+## History
+
+This repository replaces four earlier repositories: `Chess-4.1`, `Chess-Timer`, `Sudoku-2.0` and
+`Cross-number-2.0`. Each game's `CHANGELOG.md` records what changed in the rewrite.
+
+## License
+
+[MIT](LICENSE) © 2025–2026 Vitalii Khomenko
