@@ -8,6 +8,10 @@ import { join } from 'node:path';
 import {
   LIGHT as CHECKERS_LIGHT, applyMove as checkersApply, chooseMove as checkersMove, createGame as checkersGame, status as checkersStatus
 } from '../games/checkers/src/core.js';
+import {
+  HEIGHT as BF_HEIGHT, WIDTH as BF_WIDTH, cellsOf as bfCells, createGame as bfGame, dropDistance as bfDrop, fits as bfFits, holdPiece as bfHold,
+  lock as bfLock, serialize as bfSerialize
+} from '../games/blockfall/src/core.js';
 import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/core.js';
 import { RED as DOTS_RED, chooseMove as dotsMove, createGame as dotsGame, play as dotsPlay, score as dotsScore } from '../games/dots/src/core.js';
 import { createBoard, fire, randomFleet, shipCells } from '../games/sea-battle/src/core.js';
@@ -82,6 +86,55 @@ function checkersSave() {
   };
 }
 
+/** Level 2 of Blockfall part-way through, placed by a simple bot (fewest holes, low and even stack, some noise). */
+function blockfallSave() {
+  const game = bfGame(2718, 1);
+  const noise = createRng(31);
+  const rate = (board) => {
+    let lines = 0;
+    const rows = [];
+    for (let y = 0; y < BF_HEIGHT; y += 1) {
+      const row = board.slice(y * BF_WIDTH, y * BF_WIDTH + BF_WIDTH);
+      if (row.every(Boolean)) lines += 1;
+      else rows.push(row);
+    }
+    while (rows.length < BF_HEIGHT) rows.unshift(new Int8Array(BF_WIDTH));
+    const heights = [];
+    let holes = 0;
+    for (let x = 0; x < BF_WIDTH; x += 1) {
+      let top = BF_HEIGHT;
+      for (let y = 0; y < BF_HEIGHT; y += 1) {
+        if (rows[y][x]) top = Math.min(top, y);
+        else if (top < y) holes += 1;
+      }
+      heights.push(BF_HEIGHT - top);
+    }
+    let bumps = 0;
+    for (let x = 1; x < BF_WIDTH; x += 1) bumps += Math.abs(heights[x] - heights[x - 1]);
+    return -0.51 * heights.reduce((a, b) => a + b, 0) + 0.76 * lines - 0.36 * holes - 0.18 * bumps;
+  };
+  for (let n = 0; n < 26; n += 1) {
+    let best = null;
+    for (let rot = 0; rot < 4; rot += 1) {
+      for (let x = -2; x < BF_WIDTH; x += 1) {
+        const piece = { ...game.piece, rot, x };
+        if (!bfFits(game.board, piece)) continue;
+        const landed = { ...piece, y: piece.y + bfDrop({ ...game, piece }) };
+        const board = Int8Array.from(game.board);
+        for (const [cx, cy] of bfCells(landed)) board[cy * BF_WIDTH + cx] = 1;
+        const value = rate(board) + (noise() - 0.5) * 2.5; // a human-looking stack, not a perfect one
+        if (!best || value > best.value) best = { value, piece: landed };
+      }
+    }
+    game.score += 2 * (best.piece.y - game.piece.y);
+    game.piece = best.piece;
+    bfLock(game);
+  }
+  bfHold(game);
+  game.holdUsed = false;
+  return { version: 1, active: true, game: bfSerialize(game) };
+}
+
 /** name → { save: [key, value] to load before the shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -104,6 +157,7 @@ const SCENES = {
   sudoku: { save: ['games.sudoku.save', sudokuSave()], run: '(() => { document.querySelector(\'#board [data-index="40"]\').click(); return true; })()' },
   dots: { save: ['games.dots.save', dotsSave()] },
   checkers: { save: ['games.checkers.save', checkersSave()] },
+  blockfall: { save: ['games.blockfall.save', blockfallSave()], run: '(() => { document.getElementById("overlayBtn").click(); return true; })()', wait: 250 },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };

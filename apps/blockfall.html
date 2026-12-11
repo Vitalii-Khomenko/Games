@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="indigo">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-4lcyIkh419l8jR8oh865rQw7X2FtVUeh5KeR4TeD1Gc='; style-src 'sha256-aAhegMhOizYssX8wS/F5dUXLU0xSCtUsg4c8t0wf2I4='; worker-src 'none'">
+<meta name="description" content="Falling blocks in five levels: each level drops a fixed number of pieces, faster each time. Place them all without filling the well. Hold, next pieces, touch controls.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Blockfall">
+<meta name="format-detection" content="telephone=no">
+<title>Blockfall · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23818cf8%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20transform%3D%27translate(12%2010)%20scale(.4)%27%20fill%3D%27%23818cf8%27%20d%3D%27M18%2064%20H38%20V84%20H18%20Z%20M40%2064%20H60%20V84%20H40%20Z%20M62%2064%20H82%20V84%20H62%20Z%20M40%2042%20H60%20V62%20H40%20Z%20M62%2010%20H82%20V30%20H62%20Z%20M62%2032%20H82%20V52%20H62%20Z%27%2F%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+[data-accent="teal"] { --accent-d: #2dd4bf; --accent-l: #0f766e; }
+[data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Blockfall: the well, the blocks, the Hold/Next tray, the overlay card and the touch pad. */
+.game-blockfall {
+  --stage-width: 560px;
+  --well-w: clamp(200px, calc((100svh - 330px) / 2), 340px);
+  --mini: 13px;
+  /* Block colours: the project's neon palette, one per piece; b8 is junk. */
+  --b1: #818cf8;
+  --b2: #2dd4bf;
+  --b3: #fbbf24;
+  --b4: #f472b6;
+  --b5: #22d3ee;
+  --b6: #a3e635;
+  --b7: #fb923c;
+  --b8: #64748b;
+  --well-bg: #070c16;
+  --well-line: rgb(148 163 184 / 7%);
+}
+:root[data-theme="light"] .game-blockfall {
+  --b1: #6366f1;
+  --b2: #14b8a6;
+  --b3: #f59e0b;
+  --b4: #ec4899;
+  --b5: #06b6d4;
+  --b6: #84cc16;
+  --b7: #f97316;
+  --b8: #94a3b8;
+  --well-bg: #e9eef6;
+  --well-line: rgb(15 23 42 / 7%);
+}
+
+.play-area {
+  display: grid;
+  grid-template-columns: var(--well-w) minmax(76px, 112px);
+  justify-content: center;
+  align-items: start;
+  gap: 14px;
+}
+
+/* ---------- the well ---------- */
+.well-frame { position: relative; padding: 6px; }
+.well {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 1px;
+  aspect-ratio: 1 / 2;
+  padding: 1px;
+  border-radius: 6px;
+  background-color: var(--well-bg);
+  background-image: linear-gradient(var(--well-line) 1px, transparent 1px), linear-gradient(90deg, var(--well-line) 1px, transparent 1px);
+  background-size: 10% 5%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.cell { border-radius: 3px; min-width: 0; }
+.cell[class*=" b"] {
+  --c: var(--b8);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--c) 70%, #fff) 0%, var(--c) 38%, color-mix(in srgb, var(--c) 72%, #000) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, #000), inset 2px 2px 0 color-mix(in srgb, var(--c) 40%, #fff);
+}
+.cell.b1, .mini-cell.b1 { --c: var(--b1); }
+.cell.b2, .mini-cell.b2 { --c: var(--b2); }
+.cell.b3, .mini-cell.b3 { --c: var(--b3); }
+.cell.b4, .mini-cell.b4 { --c: var(--b4); }
+.cell.b5, .mini-cell.b5 { --c: var(--b5); }
+.cell.b6, .mini-cell.b6 { --c: var(--b6); }
+.cell.b7, .mini-cell.b7 { --c: var(--b7); }
+.cell.b8 { --c: var(--b8); }
+:root[data-theme="dark"] .cell.live { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 55%, #000), 0 0 10px color-mix(in srgb, var(--c) 45%, transparent); }
+.cell.shade {
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 60%, transparent);
+}
+.cell.flash { animation: flash 0.22s ease-out forwards; }
+@keyframes flash {
+  40% { background: #fff; box-shadow: 0 0 14px #fff; }
+  100% { background: #fff; opacity: 0; transform: scaleY(0.3); }
+}
+
+/* ---------- the overlay card ---------- */
+.overlay {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(3px);
+  text-align: center;
+}
+.overlay[hidden] { display: none; }
+.overlay h2 { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
+.overlay-kicker { margin: 0; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.overlay-text { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.overlay .button { margin-top: 6px; min-width: 140px; }
+
+/* ---------- Hold / Next tray ---------- */
+.tray { display: flex; flex-direction: column; gap: 10px; }
+.tray-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.tray-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.mini { display: grid; place-items: center; min-height: calc(var(--mini) * 2 + 2px); }
+.next-list { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: calc(var(--mini) * 2 + 2px); }
+.mini-piece { display: grid; grid-auto-rows: var(--mini); gap: 1px; }
+.mini-piece.dim { opacity: 0.35; }
+.mini-cell { border-radius: 2px; }
+.mini-cell[class*=" b"] { background: var(--c); box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--c) 40%, #fff); }
+.meter { width: 100%; height: 6px; border-radius: 999px; background: var(--panel-2); overflow: hidden; }
+.meter-fill { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width 0.2s; }
+
+/* ---------- touch pad ---------- */
+.pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.pad-btn { min-height: 50px; font-size: 1.15rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pad-icon { width: 24px; height: 24px; }
+.pad-icon .arc { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.pad-icon .head { fill: currentColor; }
+.pad-btn[data-act="hold"], .pad-btn[data-act="pause"], .pad-btn[data-act="drop"] { font-size: 0.95rem; }
+
+/* ---------- panels ---------- */
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.levels-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.8rem; }
+.levels-table th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.levels-table td { padding: 4px 6px; border-bottom: 1px solid var(--border); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .game-blockfall { --well-w: clamp(180px, min(calc(100vw - 32px - 90px), calc((100svh - 300px) / 2)), 300px); --mini: 10px; }
+  .play-area { grid-template-columns: var(--well-w) minmax(64px, 80px); gap: 10px; }
+  .tray-box { padding: 8px 4px 10px; }
+  .pad { gap: 6px; }
+  .pad-btn { min-height: 48px; }
+}
+</style>
+</head>
+<body class="game game-blockfall">
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M18 64 H38 V84 H18 Z M40 64 H60 V84 H40 Z M62 64 H82 V84 H62 Z M40 42 H60 V62 H40 Z M62 10 H82 V30 H62 Z M62 32 H82 V52 H62 Z"/></svg></span>
+    <div class="brand-text">
+      <h1>Blockfall</h1>
+      <p class="brand-sub">Falling blocks · 5 levels</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting up the well…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudLevel">1/5</span><span class="hud-label">Level</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLeft">40</span><span class="hud-label">Pieces left</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLines">0</span><span class="hud-label">Lines</span></div>
+      </div>
+
+      <div class="play-area">
+        <div class="frame well-frame">
+          <div id="well" class="well" aria-label="Well, 10 columns by 20 rows" role="img"></div>
+          <div id="overlay" class="overlay">
+            <p id="overlayKicker" class="overlay-kicker">Level 1 of 5</p>
+            <h2 id="overlayTitle">Ready?</h2>
+            <p id="overlayText" class="overlay-text"></p>
+            <button id="overlayBtn" class="button primary" type="button">Start</button>
+          </div>
+        </div>
+        <div class="tray">
+          <div class="tray-box">
+            <span class="tray-label">Hold</span>
+            <div id="holdBox" class="mini" aria-label="Held piece"></div>
+          </div>
+          <div class="tray-box">
+            <span class="tray-label">Next</span>
+            <div id="nextBox" class="next-list" aria-label="Next pieces"></div>
+          </div>
+          <div class="tray-box level-meter" aria-hidden="true">
+            <span class="tray-label">Level</span>
+            <div class="meter"><span id="meterFill" class="meter-fill"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pad" class="pad" role="toolbar" aria-label="Controls">
+        <button class="button pad-btn" type="button" data-act="hold" aria-label="Hold">Hold</button>
+        <button class="button pad-btn" type="button" data-act="pause" aria-label="Pause" id="pauseBtn">Pause</button>
+        <button class="button pad-btn" type="button" data-act="ccw" aria-label="Rotate left"><svg class="pad-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="arc" d="M12 20 A7 7 0 1 0 5 13"/><path class="head" d="M1.5 12 H8.5 L5 16.5 Z"/></svg></button>
+        <button class="button pad-btn" type="button" data-act="cw" aria-label="Rotate right"><svg class="pad-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="arc" d="M12 20 A7 7 0 1 1 19 13"/><path class="head" d="M15.5 12 H22.5 L19 16.5 Z"/></svg></button>
+        <button class="button pad-btn" type="button" data-act="left" aria-label="Move left">◀</button>
+        <button class="button pad-btn" type="button" data-act="down" aria-label="Soft drop">▼</button>
+        <button class="button pad-btn" type="button" data-act="right" aria-label="Move right">▶</button>
+        <button class="button pad-btn primary" type="button" data-act="drop" aria-label="Hard drop">Drop</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Best score"></span>
+        </header>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Start at level">
+          <button type="button" role="radio" aria-checked="true" data-value="0">1</button>
+          <button type="button" role="radio" aria-checked="false" data-value="1">2</button>
+          <button type="button" role="radio" aria-checked="false" data-value="2">3</button>
+          <button type="button" role="radio" aria-checked="false" data-value="3">4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="4">5</button>
+        </div>
+        <p id="levelHelper" class="helper"></p>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Landing shadow<input id="optShadow" type="checkbox" checked></label>
+        <label class="switch">Swipe and tap on the well<input id="optGestures" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Pieces of four blocks fall into the well. Move and turn them; a full row of ten disappears.</li>
+          <li>Every level drops a <b>fixed number of pieces</b>. Place them all without filling the well to clear the level. Each level is faster.</li>
+          <li>Levels 3–5 start with rows of junk at the bottom, each with one gap.</li>
+          <li>Points: 1, 2, 3 or 4 rows at once score 100, 300, 500 or 800 × the level; a level cleared adds 1000 × the level.</li>
+        </ul>
+        <table class="levels-table">
+          <thead><tr><th>Level</th><th>Pieces</th><th>Fall</th><th>Junk</th></tr></thead>
+          <tbody id="levelsTable"></tbody>
+        </table>
+        <p class="helper keys"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> or <kbd>X</kbd> turn right · <kbd>Z</kbd> turn left · <kbd>↓</kbd> faster · <kbd>Space</kbd> drop · <kbd>C</kbd> hold · <kbd>P</kbd> or <kbd>Esc</kbd> pause. On the well: tap to turn, drag sideways to move, flick down to drop.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · blockfall v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Blockfall: pure rules for the falling-blocks game. Well, pieces, rotation, the seeded piece sequence,
+// line clears, scoring and the five levels with fixed piece quotas. No DOM; unit-tested in tests/core.test.mjs.
+
+const WIDTH = 10;
+const VISIBLE = 20;
+const HIDDEN = 2; // rows above the visible well where pieces may still be
+const HEIGHT = VISIBLE + HIDDEN;
+
+/**
+ * Each level drops a fixed number of pieces. Survive them all to clear the level. `ms` is the time per row
+ * of fall; `garbage` rows with one gap each are in the well when the level starts.
+ */
+const LEVELS = [
+  { pieces: 40, ms: 800, garbage: 0 },
+  { pieces: 50, ms: 600, garbage: 0 },
+  { pieces: 60, ms: 440, garbage: 2 },
+  { pieces: 70, ms: 310, garbage: 4 },
+  { pieces: 80, ms: 210, garbage: 6 }
+];
+const TOTAL_PIECES = LEVELS.reduce((sum, level) => sum + level.pieces, 0);
+
+/** The seven pieces of four blocks, as (x, y) cells in their box, spawn orientation. Value in the well = index + 1. */
+const PIECES = [
+  { name: 'I', size: 4, cells: [[0, 1], [1, 1], [2, 1], [3, 1]] },
+  { name: 'O', size: 2, cells: [[0, 0], [1, 0], [0, 1], [1, 1]] },
+  { name: 'T', size: 3, cells: [[1, 0], [0, 1], [1, 1], [2, 1]] },
+  { name: 'S', size: 3, cells: [[1, 0], [2, 0], [0, 1], [1, 1]] },
+  { name: 'Z', size: 3, cells: [[0, 0], [1, 0], [1, 1], [2, 1]] },
+  { name: 'J', size: 3, cells: [[0, 0], [0, 1], [1, 1], [2, 1]] },
+  { name: 'L', size: 3, cells: [[2, 0], [0, 1], [1, 1], [2, 1]] }
+];
+
+/** ROTATIONS[type][rot] = cells; rot 0–3 clockwise: (x, y) → (size − 1 − y, x). */
+const ROTATIONS = PIECES.map(({ size, cells }) => {
+  const states = [cells];
+  for (let r = 1; r < 4; r += 1) states.push(states[r - 1].map(([x, y]) => [size - 1 - y, x]));
+  return states;
+});
+
+/** Shifts tried, in order, when a rotation does not fit where it is (dy < 0 is up). */
+const KICKS = [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0], [0, 1]];
+
+/** Line-clear points, multiplied by the level number. */
+const LINE_POINTS = [0, 100, 300, 500, 800];
+const LEVEL_BONUS = 1000; // × level number, for clearing a level
+
+/** The type (0–6) of the n-th piece of a game: bags of all seven in a seeded random order. */
+function pieceAt(seed, n) {
+  const bag = Math.floor(n / 7);
+  const order = shuffle([0, 1, 2, 3, 4, 5, 6], createRng((seed ^ Math.imul(bag + 1, 0x9e3779b1)) >>> 0));
+  return order[n % 7];
+}
+
+const cellsOf = (piece) => ROTATIONS[piece.type][piece.rot].map(([x, y]) => [piece.x + x, piece.y + y]);
+
+function fits(board, piece) {
+  return cellsOf(piece).every(([x, y]) => x >= 0 && x < WIDTH && y >= 0 && y < HEIGHT && board[y * WIDTH + x] === 0);
+}
+
+/* ---------- a game ---------- */
+
+/** Garbage rows of a level: full rows with one gap each, from the level's own seed. */
+function fillGarbage(board, seed, level) {
+  const rows = LEVELS[level].garbage;
+  const rng = createRng((seed + level * 104729) >>> 0);
+  for (let row = HEIGHT - rows; row < HEIGHT; row += 1) {
+    const gap = Math.floor(rng() * WIDTH);
+    for (let x = 0; x < WIDTH; x += 1) board[row * WIDTH + x] = x === gap ? 0 : 8;
+  }
+}
+
+/**
+ * { seed, level (0–4), board, drawn (pieces taken from the sequence), placed (locked this level), piece, hold,
+ *   holdUsed, score, lines, levelLines, state: 'play' | 'levelDone' | 'won' | 'over' }
+ */
+function createGame(seed, level = 0) {
+  const game = {
+    seed: seed >>> 0,
+    level,
+    board: new Int8Array(WIDTH * HEIGHT),
+    drawn: 0,
+    placed: 0,
+    piece: null,
+    hold: -1,
+    holdUsed: false,
+    score: 0,
+    lines: 0,
+    levelLines: 0,
+    state: 'play'
+  };
+  startLevel(game, level);
+  return game;
+}
+
+/** Empties the well (plus the level's garbage) and starts `level`. Score and lines carry over. */
+function startLevel(game, level) {
+  game.level = level;
+  game.board.fill(0);
+  fillGarbage(game.board, game.seed, level);
+  game.placed = 0;
+  game.levelLines = 0;
+  game.hold = -1;
+  game.holdUsed = false;
+  game.state = 'play';
+  spawn(game, pieceAt(game.seed, game.drawn));
+  game.drawn += 1;
+}
+
+/** Pieces still to come in this level, counting the one in play. */
+const piecesLeft = (game) => LEVELS[game.level].pieces - game.placed;
+
+/** The next `count` piece types from the sequence, but never more than the level still has to drop. */
+function upcoming(game, count) {
+  const left = Math.max(0, piecesLeft(game) - 1);
+  const list = [];
+  for (let i = 0; i < Math.min(count, left); i += 1) list.push(pieceAt(game.seed, game.drawn + i));
+  return list;
+}
+
+/** Puts a new piece at the top; it is placed fully visible if it fits, else one row higher; else the game is over. */
+function spawn(game, type) {
+  const { size, cells } = PIECES[type];
+  const top = Math.min(...cells.map(([, y]) => y));
+  const piece = { type, rot: 0, x: Math.floor((WIDTH - size) / 2), y: HIDDEN - top };
+  if (!fits(game.board, piece)) piece.y -= 1;
+  game.piece = piece;
+  if (!fits(game.board, piece)) {
+    game.state = 'over';
+    return false;
+  }
+  return true;
+}
+
+function move(game, dx) {
+  if (game.state !== 'play') return false;
+  const next = { ...game.piece, x: game.piece.x + dx };
+  if (!fits(game.board, next)) return false;
+  game.piece = next;
+  return true;
+}
+
+/** Rotates by `dir` (1 clockwise, −1 counter-clockwise), shifting the piece if needed. */
+function rotate(game, dir) {
+  if (game.state !== 'play' || PIECES[game.piece.type].size === 2) return false;
+  const rot = (game.piece.rot + dir + 4) % 4;
+  for (const [dx, dy] of KICKS) {
+    const next = { ...game.piece, rot, x: game.piece.x + dx, y: game.piece.y + dy };
+    if (fits(game.board, next)) {
+      game.piece = next;
+      return true;
+    }
+  }
+  return false;
+}
+
+/** One row down; false when the piece rests on something. */
+function stepDown(game) {
+  if (game.state !== 'play') return false;
+  const next = { ...game.piece, y: game.piece.y + 1 };
+  if (!fits(game.board, next)) return false;
+  game.piece = next;
+  return true;
+}
+
+/** How far the piece can still fall. */
+function dropDistance(game) {
+  let distance = 0;
+  while (fits(game.board, { ...game.piece, y: game.piece.y + distance + 1 })) distance += 1;
+  return distance;
+}
+
+const ghostOf = (game) => ({ ...game.piece, y: game.piece.y + dropDistance(game) });
+
+/** Full rows of the board, top to bottom. */
+function fullRows(board) {
+  const rows = [];
+  for (let row = 0; row < HEIGHT; row += 1) {
+    let full = true;
+    for (let x = 0; x < WIDTH && full; x += 1) full = board[row * WIDTH + x] !== 0;
+    if (full) rows.push(row);
+  }
+  return rows;
+}
+
+function removeRows(board, rows) {
+  for (const row of rows) {
+    board.copyWithin(WIDTH, 0, row * WIDTH);
+    board.fill(0, 0, WIDTH);
+  }
+}
+
+/**
+ * Fixes the piece in the well, clears full rows, scores, and brings the next piece (or ends the level).
+ * Returns { rows (the cleared rows, top to bottom), points, levelDone, over }.
+ */
+function lock(game) {
+  if (game.state !== 'play') return { rows: [], points: 0, levelDone: false, over: false };
+  const cells = cellsOf(game.piece);
+  for (const [x, y] of cells) game.board[y * WIDTH + x] = game.piece.type + 1;
+  const rows = fullRows(game.board);
+  removeRows(game.board, rows);
+  const levelNumber = game.level + 1;
+  let points = LINE_POINTS[rows.length] * levelNumber;
+  game.lines += rows.length;
+  game.levelLines += rows.length;
+  game.placed += 1;
+  game.holdUsed = false;
+  // Locked entirely above the visible well: the stack has reached the top.
+  if (cells.every(([, y]) => y < HIDDEN) && !rows.length) {
+    game.state = 'over';
+    game.score += points;
+    return { rows, points, levelDone: false, over: true };
+  }
+  if (game.placed >= LEVELS[game.level].pieces) {
+    points += LEVEL_BONUS * levelNumber;
+    game.score += points;
+    game.state = game.level === LEVELS.length - 1 ? 'won' : 'levelDone';
+    game.piece = null;
+    return { rows, points, levelDone: true, over: false };
+  }
+  game.score += points;
+  spawn(game, pieceAt(game.seed, game.drawn));
+  game.drawn += 1;
+  return { rows, points, levelDone: false, over: game.state === 'over' };
+}
+
+/** Points for a drop: 1 per row of soft drop, 2 per row of hard drop. */
+function addDropPoints(game, rows, hard) {
+  game.score += rows * (hard ? 2 : 1);
+}
+
+/** Drops the piece to the bottom and locks it. */
+function hardDrop(game) {
+  const rows = dropDistance(game);
+  game.piece = { ...game.piece, y: game.piece.y + rows };
+  addDropPoints(game, rows, true);
+  return { distance: rows, ...lock(game) };
+}
+
+/** Swaps the piece in play with the held one (once per piece). */
+function holdPiece(game) {
+  if (game.state !== 'play' || game.holdUsed) return false;
+  const current = game.piece.type;
+  if (game.hold < 0) {
+    // The held piece leaves play: the next one comes from the sequence; it still counts once it is locked.
+    if (piecesLeft(game) <= 1) return false; // nothing left to bring in
+    game.hold = current;
+    spawn(game, pieceAt(game.seed, game.drawn));
+    game.drawn += 1;
+  } else {
+    const held = game.hold;
+    game.hold = current;
+    spawn(game, held);
+  }
+  game.holdUsed = true;
+  return true;
+}
+
+/** Advances from a cleared level to the next. */
+function nextLevel(game) {
+  if (game.state !== 'levelDone') return false;
+  startLevel(game, game.level + 1);
+  return true;
+}
+
+/* ---------- saving ---------- */
+
+/** A plain object for storage (the board as a string of digits). */
+function serialize(game) {
+  return {
+    seed: game.seed,
+    level: game.level,
+    board: Array.from(game.board).join(''),
+    drawn: game.drawn,
+    placed: game.placed,
+    piece: game.piece && { ...game.piece },
+    hold: game.hold,
+    holdUsed: game.holdUsed,
+    score: game.score,
+    lines: game.lines,
+    levelLines: game.levelLines,
+    state: game.state
+  };
+}
+
+const isCount = (value) => Number.isInteger(value) && value >= 0;
+
+/** The game from `serialize()`, or null if anything is out of range. */
+function deserialize(data) {
+  if (!data || typeof data !== 'object') return null;
+  const { seed, level, board, drawn, placed, piece, hold, holdUsed, score, lines, levelLines, state } = data;
+  if (!isCount(seed) || seed > 0xffffffff || !Number.isInteger(level) || level < 0 || level >= LEVELS.length) return null;
+  if (typeof board !== 'string' || board.length !== WIDTH * HEIGHT || !/^[0-8]+$/.test(board)) return null;
+  if (![drawn, placed, score, lines, levelLines].every(isCount) || placed > LEVELS[level].pieces || drawn > TOTAL_PIECES + LEVELS.length) return null;
+  if (!['play', 'levelDone', 'won', 'over'].includes(state) || !Number.isInteger(hold) || hold < -1 || hold > 6 || typeof holdUsed !== 'boolean') return null;
+  const game = {
+    seed, level, board: Int8Array.from(board, Number), drawn, placed, piece: null, hold, holdUsed, score, lines, levelLines, state
+  };
+  if (state === 'play') {
+    if (!piece || typeof piece !== 'object' || ![piece.type, piece.rot].every(Number.isInteger) || piece.type < 0 || piece.type > 6 || piece.rot < 0 || piece.rot > 3) return null;
+    if (!Number.isInteger(piece.x) || !Number.isInteger(piece.y)) return null;
+    game.piece = { type: piece.type, rot: piece.rot, x: piece.x, y: piece.y };
+    if (!fits(game.board, game.piece)) return null;
+  }
+  return game;
+}
+
+// Blockfall: DOM wiring, timing and input. The rules live in core.js.
+
+const SAVE_KEY = 'games.blockfall.save';
+const SETTINGS_KEY = 'games.blockfall.settings';
+const BEST_KEY = 'games.blockfall.best';
+const SAVE_VERSION = 1;
+const LOCK_MS = 500; // time a piece may rest on the stack before it locks
+const LOCK_RESETS = 15; // moves or turns on the stack that restart that time, per piece
+const SOFT_MS = 40; // time per row while soft-dropping
+const FLASH_MS = 220; // full rows flash before they vanish
+const DAS_MS = 170; // hold a move key this long before it repeats…
+const ARR_MS = 50; // …every this many ms
+const NEXT_COUNT = 3;
+const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = {
+  level: 0,
+  sound: true,
+  shadow: true,
+  gestures: true,
+  ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {})
+};
+
+function readBest() {
+  const raw = storageGet(BEST_KEY, {});
+  const count = (value, max = Infinity) => (Number.isInteger(value) && value >= 0 && value <= max ? value : 0);
+  return { score: count(raw?.score), reached: count(raw?.reached, LEVELS.length - 1), wins: count(raw?.wins) };
+}
+let best = readBest();
+if (!Number.isInteger(settings.level) || settings.level < 0 || settings.level > best.reached) settings.level = 0;
+
+const ui = { well: $('well'), overlay: $('overlay'), levels: $('levels') };
+const state = {
+  game: null,
+  phase: 'ready', // ready | play | paused | flash | levelDone | over | won
+  flash: null, // { board, rows } while full rows flash
+  pending: null, // the lock result handled when the flash ends
+  overlayAction: null
+};
+const timing = { last: 0, fall: 0, lock: 0, resets: 0, soft: false, flashUntil: 0 };
+
+/* ---------- sounds (synthesized, see playTones) ---------- */
+
+const SOUNDS = {
+  move: [{ frequency: 520, ms: 22, type: 'triangle', gain: 0.025 }],
+  rotate: [{ frequency: 700, slide: 900, ms: 40, type: 'triangle', gain: 0.03 }],
+  lock: [{ frequency: 180, slide: 120, ms: 60, type: 'square', gain: 0.025 }],
+  drop: [{ frequency: 260, slide: 90, ms: 90, type: 'square', gain: 0.035 }],
+  hold: [{ frequency: 440, slide: 660, ms: 70, type: 'sine', gain: 0.05 }],
+  line1: [{ frequency: 660, ms: 90, type: 'triangle', gain: 0.06 }, { frequency: 880, ms: 120, at: 70, type: 'triangle', gain: 0.06 }],
+  line2: [{ frequency: 660, ms: 80, type: 'triangle', gain: 0.06 }, { frequency: 880, ms: 80, at: 70 }, { frequency: 1047, ms: 140, at: 140, type: 'triangle', gain: 0.06 }],
+  line3: [{ frequency: 587, ms: 70 }, { frequency: 784, ms: 70, at: 60 }, { frequency: 988, ms: 70, at: 120 }, { frequency: 1175, ms: 160, at: 180 }],
+  line4: [{ frequency: 523, ms: 80, type: 'square', gain: 0.04 }, { frequency: 659, ms: 80, at: 70, type: 'square', gain: 0.04 }, { frequency: 784, ms: 80, at: 140, type: 'square', gain: 0.04 }, { frequency: 1047, ms: 260, at: 210, type: 'square', gain: 0.04 }],
+  start: [{ frequency: 523, ms: 70, type: 'triangle', gain: 0.05 }, { frequency: 784, ms: 110, at: 75, type: 'triangle', gain: 0.05 }],
+  pause: [{ frequency: 600, slide: 400, ms: 90, type: 'sine', gain: 0.05 }],
+  level: [{ frequency: 523, ms: 110 }, { frequency: 659, ms: 110, at: 100 }, { frequency: 784, ms: 110, at: 200 }, { frequency: 1047, ms: 300, at: 300 }],
+  win: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 160, at: 330 }, { frequency: 1319, ms: 420, at: 480 }],
+  over: [{ frequency: 392, ms: 160 }, { frequency: 330, ms: 160, at: 150 }, { frequency: 262, ms: 160, at: 300 }, { frequency: 196, ms: 460, at: 450 }]
+};
+
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
+}
+
+/* ---------- drawing ---------- */
+
+const cells = [];
+const shown = [];
+
+function buildWell() {
+  for (let i = 0; i < WIDTH * VISIBLE; i += 1) {
+    const cell = createNode('div', 'cell');
+    cells.push(cell);
+    shown.push('cell');
+    ui.well.append(cell);
+  }
+}
+
+/** A small drawing of a piece type for the Hold and Next boxes. */
+function miniPiece(type, dim = false) {
+  const list = cellsOf({ type, rot: 0, x: 0, y: 0 });
+  const xs = list.map(([x]) => x);
+  const ys = list.map(([, y]) => y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const width = Math.max(...xs) - left + 1;
+  const height = Math.max(...ys) - top + 1;
+  const grid = createNode('div', 'mini-piece' + (dim ? ' dim' : ''));
+  grid.style.gridTemplateColumns = 'repeat(' + width + ', var(--mini))';
+  const filled = new Set(list.map(([x, y]) => (y - top) * width + (x - left)));
+  for (let i = 0; i < width * height; i += 1) grid.append(createNode('span', filled.has(i) ? 'mini-cell b' + (type + 1) : 'mini-cell'));
+  grid.setAttribute('aria-label', PIECES[type].name + ' piece');
+  return grid;
+}
+
+function render() {
+  const { game, flash } = state;
+  const view = new Array(WIDTH * VISIBLE).fill('cell');
+  const board = flash ? flash.board : game.board;
+  for (let i = 0; i < WIDTH * VISIBLE; i += 1) {
+    const value = board[i + HIDDEN * WIDTH];
+    if (value) view[i] = 'cell b' + value;
+  }
+  if (flash) {
+    for (const row of flash.rows) for (let x = 0; x < WIDTH; x += 1) view[(row - HIDDEN) * WIDTH + x] += ' flash';
+  } else if (game.piece && (state.phase === 'play' || state.phase === 'paused' || state.phase === 'ready')) {
+    const name = 'b' + (game.piece.type + 1);
+    if (settings.shadow) {
+      for (const [x, y] of cellsOf(ghostOf(game))) if (y >= HIDDEN && view[(y - HIDDEN) * WIDTH + x] === 'cell') view[(y - HIDDEN) * WIDTH + x] = 'cell shade ' + name;
+    }
+    for (const [x, y] of cellsOf(game.piece)) if (y >= HIDDEN) view[(y - HIDDEN) * WIDTH + x] = 'cell live ' + name;
+  }
+  for (let i = 0; i < view.length; i += 1) {
+    if (shown[i] !== view[i]) {
+      shown[i] = view[i];
+      cells[i].className = view[i];
+    }
+  }
+  renderSide();
+}
+
+let sideKey = '';
+function renderSide() {
+  const { game } = state;
+  const left = state.phase === 'levelDone' || state.phase === 'won' ? 0 : piecesLeft(game);
+  $('hudLevel').textContent = game.level + 1 + '/' + LEVELS.length;
+  $('hudLeft').textContent = String(left);
+  $('hudScore').textContent = game.score.toLocaleString('en-US');
+  $('hudLines').textContent = String(game.lines);
+  $('meterFill').style.width = ((LEVELS[game.level].pieces - left) / LEVELS[game.level].pieces) * 100 + '%';
+  const next = upcoming(game, NEXT_COUNT);
+  const key = game.hold + ':' + game.holdUsed + ':' + next.join('') + ':' + state.phase;
+  if (key === sideKey) return;
+  sideKey = key;
+  $('holdBox').replaceChildren(...(game.hold >= 0 ? [miniPiece(game.hold, game.holdUsed)] : []));
+  $('nextBox').replaceChildren(...next.map((type) => miniPiece(type)));
+  $('pauseBtn').textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
+  $('pauseBtn').setAttribute('aria-label', state.phase === 'paused' ? 'Resume' : 'Pause');
+  for (const button of document.querySelectorAll('#pad .pad-btn')) {
+    if (button.dataset.act !== 'pause') button.disabled = state.phase !== 'play';
+  }
+  $('pauseBtn').disabled = !['play', 'paused'].includes(state.phase);
+  $('record').textContent = 'Best ' + best.score.toLocaleString('en-US');
+}
+
+function showOverlay(kicker, title, text, label, action) {
+  $('overlayKicker').textContent = kicker;
+  $('overlayTitle').textContent = title;
+  $('overlayText').textContent = text;
+  $('overlayBtn').textContent = label;
+  state.overlayAction = action;
+  ui.overlay.hidden = false;
+}
+
+function hideOverlay() {
+  ui.overlay.hidden = true;
+  state.overlayAction = null;
+}
+
+const speed = (level) => (1000 / LEVELS[level].ms).toFixed(1) + ' rows/s';
+function levelLine(level) {
+  const { pieces, garbage } = LEVELS[level];
+  return pieces + ' pieces, ' + speed(level) + (garbage ? ', ' + garbage + ' junk rows' : '');
+}
+
+/* ---------- save ---------- */
+
+function persist() {
+  if (!state.game) return;
+  const active = !['over', 'won'].includes(state.phase);
+  storageSet(SAVE_KEY, { version: SAVE_VERSION, active, game: serialize(state.game) });
+}
+
+function saveBest() {
+  storageSet(BEST_KEY, best);
+}
+
+function noteScore() {
+  if (state.game.score > best.score) {
+    best.score = state.game.score;
+    saveBest();
+  }
+}
+
+/* ---------- flow ---------- */
+
+function resetTiming() {
+  Object.assign(timing, { last: 0, fall: 0, lock: 0, resets: 0, soft: false });
+}
+
+function newGame(level = settings.level) {
+  state.game = createGame(randomSeed(), level);
+  state.flash = null;
+  state.pending = null;
+  resetTiming();
+  intro();
+  persist();
+}
+
+/** The card shown before a level starts. */
+function intro() {
+  state.phase = 'ready';
+  const level = state.game.level;
+  showOverlay('Level ' + (level + 1) + ' of ' + LEVELS.length, LEVELS[level].pieces + ' pieces',
+    'Place them all without filling the well. ' + speed(level) + (LEVELS[level].garbage ? '; ' + LEVELS[level].garbage + ' junk rows at the bottom.' : '.'),
+    'Start', start);
+  render();
+  setStatus('Level ' + (level + 1) + ': ' + levelLine(level) + '. Press Start or Enter.', 'info');
+}
+
+function start() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  hideOverlay();
+  state.phase = 'play';
+  resetTiming();
+  sound('start');
+  render();
+  setStatus('Level ' + (state.game.level + 1) + ' — ' + piecesLeft(state.game) + ' pieces to go.', 'info');
+}
+
+function pause() {
+  if (state.phase !== 'play') return;
+  state.phase = 'paused';
+  stopRepeats();
+  sound('pause');
+  showOverlay('Level ' + (state.game.level + 1) + ' of ' + LEVELS.length, 'Paused', piecesLeft(state.game) + ' pieces left in this level.', 'Resume', resume);
+  render();
+  persist();
+  setStatus('Paused. Press Resume, P or Esc.', 'info');
+}
+
+function resume() {
+  if (state.phase !== 'paused') return;
+  start();
+}
+
+/** Fixes the piece, then flashes the full rows (if any) before going on. */
+function lockNow() {
+  const { game } = state;
+  const snapshot = Int8Array.from(game.board);
+  for (const [x, y] of cellsOf(game.piece)) snapshot[y * WIDTH + x] = game.piece.type + 1;
+  const result = lock(game);
+  timing.lock = 0;
+  timing.resets = 0;
+  timing.fall = 0;
+  if (result.rows.length) {
+    state.flash = { board: snapshot, rows: result.rows };
+    state.pending = result;
+    state.phase = 'flash';
+    timing.flashUntil = performance.now() + FLASH_MS;
+    sound('line' + result.rows.length);
+    vibrate(result.rows.length === 4 ? [20, 40, 20] : 15);
+    const name = ['', 'One row', 'Two rows', 'Three rows', 'Four rows'][result.rows.length];
+    setStatus(name + '! +' + (result.points - (result.levelDone ? 1000 * (game.level + 1) : 0)).toLocaleString('en-US') + ' · ' + piecesLeft(game) + ' pieces left.', 'success');
+    render();
+    return;
+  }
+  sound('lock');
+  afterLock(result);
+}
+
+function afterLock(result) {
+  const { game } = state;
+  state.flash = null;
+  state.pending = null;
+  noteScore();
+  if (result.over) {
+    gameOver();
+    return;
+  }
+  if (result.levelDone) {
+    levelCleared();
+    return;
+  }
+  state.phase = 'play';
+  const left = piecesLeft(game);
+  if (left <= 5 && !result.rows.length) setStatus(left === 1 ? 'Last piece of the level!' : left + ' pieces left in this level.', 'warning');
+  render();
+  persist();
+}
+
+function levelCleared() {
+  const { game } = state;
+  stopRepeats();
+  if (game.state === 'won') {
+    state.phase = 'won';
+    best.wins += 1;
+    noteScore();
+    saveBest();
+    sound('win');
+    vibrate([30, 60, 30, 60, 60]);
+    showOverlay('All levels cleared', 'You win!', 'Score ' + game.score.toLocaleString('en-US') + ' · ' + game.lines + ' rows.', 'Play again', () => {
+      newGame(0);
+    });
+    render();
+    persist();
+    setStatus('All five levels cleared! Final score ' + game.score.toLocaleString('en-US') + '.', 'success');
+    return;
+  }
+  state.phase = 'levelDone';
+  const next = game.level + 1;
+  if (next > best.reached) {
+    best.reached = next;
+    saveBest();
+    unlockLevels();
+  }
+  sound('level');
+  vibrate([20, 40, 20]);
+  showOverlay('Level ' + (game.level + 1) + ' cleared', '+' + (1000 * (game.level + 1)).toLocaleString('en-US') + ' bonus',
+    'Next: level ' + (next + 1) + ' — ' + levelLine(next) + '.', 'Start level ' + (next + 1), () => {
+      nextLevel(state.game);
+      start();
+      persist();
+    });
+  render();
+  persist();
+  setStatus('Level ' + (game.level + 1) + ' cleared with ' + game.levelLines + ' rows. Level ' + (next + 1) + ' is unlocked.', 'success');
+}
+
+function gameOver() {
+  const { game } = state;
+  state.phase = 'over';
+  stopRepeats();
+  noteScore();
+  sound('over');
+  vibrate([60, 40, 60]);
+  const level = game.level;
+  showOverlay('Level ' + (level + 1) + ' · ' + piecesLeft(game) + ' pieces were left', 'The well is full',
+    'Score ' + game.score.toLocaleString('en-US') + (game.score >= best.score && game.score > 0 ? ' — a new best!' : '') + '.', 'Try level ' + (level + 1) + ' again', () => {
+      newGame(level);
+      start();
+    });
+  render();
+  persist();
+  setStatus('The well is full. Score ' + game.score.toLocaleString('en-US') + '.', 'error');
+}
+
+/* ---------- the loop ---------- */
+
+function frame(time) {
+  requestAnimationFrame(frame);
+  const dt = timing.last ? Math.min(100, time - timing.last) : 0;
+  timing.last = time;
+  if (dialogOpen()) return; // nothing falls behind a dialog
+  if (state.phase === 'flash') {
+    if (time >= timing.flashUntil) afterLock(state.pending);
+    return;
+  }
+  if (state.phase !== 'play') return;
+  const { game } = state;
+  const interval = timing.soft ? Math.min(SOFT_MS, LEVELS[game.level].ms) : LEVELS[game.level].ms;
+  timing.fall += dt;
+  let moved = false;
+  while (timing.fall >= interval) {
+    timing.fall -= interval;
+    if (!stepDown(game)) {
+      timing.fall = 0;
+      break;
+    }
+    moved = true;
+    timing.lock = 0;
+    if (timing.soft) addDropPoints(game, 1, false);
+  }
+  if (dropDistance(game) === 0) {
+    timing.lock += dt;
+    if (timing.lock >= LOCK_MS) {
+      lockNow();
+      return;
+    }
+  }
+  if (moved) render();
+}
+
+/* ---------- actions ---------- */
+
+/** A move or turn while resting on the stack restarts the lock time (a limited number of times). */
+function shifted() {
+  if (dropDistance(state.game) === 0 && timing.resets < LOCK_RESETS) {
+    timing.lock = 0;
+    timing.resets += 1;
+  }
+  render();
+}
+
+function act(name) {
+  if (name === 'pause') {
+    if (state.phase === 'play') pause();
+    else resume();
+    return;
+  }
+  if (state.phase !== 'play') return;
+  const { game } = state;
+  switch (name) {
+    case 'left':
+    case 'right':
+      if (move(game, name === 'left' ? -1 : 1)) {
+        sound('move');
+        shifted();
+      }
+      break;
+    case 'cw':
+    case 'ccw':
+      if (rotate(game, name === 'cw' ? 1 : -1)) {
+        sound('rotate');
+        shifted();
+      }
+      break;
+    case 'down':
+      if (stepDown(game)) {
+        addDropPoints(game, 1, false);
+        timing.fall = 0;
+        render();
+      }
+      break;
+    case 'drop': {
+      const distance = dropDistance(game);
+      game.piece = { ...game.piece, y: game.piece.y + distance };
+      addDropPoints(game, distance, true);
+      sound('drop');
+      lockNow();
+      break;
+    }
+    case 'hold':
+      if (holdPiece(game)) {
+        timing.lock = 0;
+        timing.resets = 0;
+        timing.fall = 0;
+        sound('hold');
+        render();
+      } else setStatus(game.holdUsed ? 'Hold once per piece.' : 'Nothing left to swap in: this is the last piece.', 'warning');
+      break;
+    default:
+  }
+}
+
+/* Auto-repeat for held keys and buttons: one step at once, then repeats after a short delay. */
+const repeats = new Map();
+function startRepeat(id, name) {
+  stopRepeat(id);
+  act(name);
+  const handle = { timeout: 0, interval: 0 };
+  handle.timeout = setTimeout(() => {
+    handle.interval = setInterval(() => act(name), name === 'down' ? SOFT_MS : ARR_MS);
+  }, name === 'down' ? SOFT_MS * 3 : DAS_MS);
+  repeats.set(id, handle);
+}
+function stopRepeat(id) {
+  const handle = repeats.get(id);
+  if (!handle) return;
+  clearTimeout(handle.timeout);
+  clearInterval(handle.interval);
+  repeats.delete(id);
+}
+function stopRepeats() {
+  for (const id of [...repeats.keys()]) stopRepeat(id);
+  timing.soft = false;
+}
+
+/* ---------- input ---------- */
+
+const KEYS = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'down', ArrowUp: 'cw', x: 'cw', X: 'cw', z: 'ccw', Z: 'ccw', ' ': 'drop',
+  c: 'hold', C: 'hold', Shift: 'hold', p: 'pause', P: 'pause', Escape: 'pause'
+};
+const REPEATING = new Set(['left', 'right']);
+
+function gameKeyTarget(event) {
+  return !event.target.closest?.('input, select, textarea, [role="radiogroup"], dialog');
+}
+
+document.addEventListener('keydown', (event) => {
+  if (dialogOpen() || event.ctrlKey || event.metaKey || event.altKey || !gameKeyTarget(event)) return;
+  if (event.key === 'Enter' && state.overlayAction && !ui.overlay.hidden && event.target === document.body) {
+    event.preventDefault();
+    state.overlayAction();
+    return;
+  }
+  const name = KEYS[event.key];
+  if (!name || (name !== 'pause' && state.phase !== 'play') || (name === 'pause' && !['play', 'paused'].includes(state.phase))) return;
+  if (event.key === 'Escape' && state.phase === 'paused') return; // Escape pauses; it does not resume
+  event.preventDefault();
+  if (event.repeat) return; // repeats are ours, not the keyboard's
+  if (REPEATING.has(name)) startRepeat(event.key, name);
+  else if (name === 'down') {
+    timing.soft = true;
+    act('down');
+  } else act(name);
+});
+document.addEventListener('keyup', (event) => {
+  const name = KEYS[event.key];
+  if (REPEATING.has(name)) stopRepeat(event.key);
+  if (name === 'down') timing.soft = false;
+  if (name && state.phase === 'play') event.preventDefault();
+});
+window.addEventListener('blur', stopRepeats);
+
+// Pad buttons act on pointerdown (no delay, auto-repeat while held) and never take the focus, so the keyboard
+// stays with the game. A click without a pointer (keyboard or assistive technology) acts once.
+for (const button of document.querySelectorAll('#pad .pad-btn')) {
+  const name = button.dataset.act;
+  button.tabIndex = -1;
+  button.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    if (name === 'left' || name === 'right' || name === 'down') startRepeat('pad-' + name, name);
+    else act(name);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(type, () => stopRepeat('pad-' + name));
+  button.addEventListener('click', (event) => {
+    if (event.detail === 0) act(name);
+  });
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+}
+
+// Gestures on the well: tap to turn, drag sideways to move a column at a time, drag down to fall faster,
+// flick down to drop.
+const gesture = { id: -1, x: 0, y: 0, t: 0, moved: false, steps: 0, rows: 0 };
+const wellFrame = ui.well.parentElement;
+wellFrame.addEventListener('pointerdown', (event) => {
+  if (!settings.gestures || state.phase !== 'play' || event.button > 0 || event.target.closest('.overlay')) return;
+  Object.assign(gesture, { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now(), moved: false, steps: 0, rows: 0 });
+  wellFrame.setPointerCapture?.(event.pointerId);
+});
+wellFrame.addEventListener('pointermove', (event) => {
+  if (event.pointerId !== gesture.id || state.phase !== 'play') return;
+  const size = ui.well.clientWidth / WIDTH;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  if (Math.abs(dx) > 8 || Math.abs(dy) > 8) gesture.moved = true;
+  const steps = Math.trunc(dx / size);
+  while (gesture.steps < steps) {
+    gesture.steps += 1;
+    act('right');
+  }
+  while (gesture.steps > steps) {
+    gesture.steps -= 1;
+    act('left');
+  }
+  const rows = Math.abs(dx) < size ? Math.trunc(dy / size) : gesture.rows;
+  while (gesture.rows < rows) {
+    gesture.rows += 1;
+    act('down');
+  }
+});
+function endGesture(event) {
+  if (event.pointerId !== gesture.id) return;
+  gesture.id = -1;
+  if (state.phase !== 'play') return;
+  const dt = performance.now() - gesture.t;
+  const dy = event.clientY - gesture.y;
+  const dx = event.clientX - gesture.x;
+  if (!gesture.moved && dt < 350) act('cw');
+  else if (dy > 40 && dy / dt > 0.6 && Math.abs(dx) < dy) act('drop');
+}
+wellFrame.addEventListener('pointerup', endGesture);
+wellFrame.addEventListener('pointercancel', (event) => {
+  if (event.pointerId === gesture.id) gesture.id = -1;
+});
+
+$('overlayBtn').addEventListener('click', () => state.overlayAction?.());
+
+async function requestNew() {
+  const running = ['play', 'paused', 'flash'].includes(state.phase) && (state.game.placed > 0 || state.game.score > 0);
+  if (running) {
+    pause();
+    const ok = await openDialog({
+      title: 'New game?',
+      text: 'The current game ends here. Its score still counts for your best.',
+      actions: [{ label: 'Keep playing', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) return;
+  }
+  newGame(settings.level);
+}
+$('newBtn').addEventListener('click', requestNew);
+
+function saveSettings() {
+  storageSet(SETTINGS_KEY, settings);
+}
+
+function unlockLevels() {
+  for (const button of ui.levels.querySelectorAll('[role="radio"]')) {
+    const level = Number(button.dataset.value);
+    button.disabled = level > best.reached;
+    button.title = button.disabled ? 'Clear level ' + level + ' to unlock' : 'Level ' + (level + 1) + ': ' + levelLine(level);
+  }
+  $('levelHelper').textContent = 'Start at level ' + (settings.level + 1) + ': ' + levelLine(settings.level) + '. ' +
+    (best.reached < LEVELS.length - 1 ? 'Clear a level to unlock the next.' : 'All levels unlocked.') +
+    (best.wins ? ' Games won: ' + best.wins + '.' : '');
+}
+
+setSegmented(ui.levels, String(settings.level));
+bindSegmented(ui.levels, (value) => {
+  settings.level = Number(value);
+  saveSettings();
+  unlockLevels();
+  if (state.phase === 'ready' || state.phase === 'over' || state.phase === 'won') newGame(settings.level);
+  else setStatus('Level ' + (settings.level + 1) + ' from the next game. Press New game to start it.', 'info');
+});
+for (const [id, key] of [['optSound', 'sound'], ['optShadow', 'shadow'], ['optGestures', 'gestures']]) {
+  $(id).checked = Boolean(settings[key]);
+  $(id).addEventListener('change', (event) => {
+    settings[key] = event.target.checked;
+    saveSettings();
+    render();
+  });
+}
+
+$('levelsTable').replaceChildren(...LEVELS.map((level, i) => {
+  const row = createNode('tr');
+  for (const value of [String(i + 1), String(level.pieces), speed(i), level.garbage ? String(level.garbage) : '—']) row.append(createNode('td', '', value));
+  return row;
+}));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pause();
+    persist();
+  }
+});
+window.addEventListener('pagehide', persist);
+
+/* ---------- start ---------- */
+
+function restore() {
+  const saved = storageGet(SAVE_KEY, null);
+  if (!saved || typeof saved !== 'object' || saved.version !== SAVE_VERSION || !saved.active) return false;
+  const game = deserialize(saved.game);
+  if (!game || game.state === 'over' || game.state === 'won') return false;
+  state.game = game;
+  if (game.state === 'levelDone') {
+    levelCleared();
+    return true;
+  }
+  state.phase = 'play';
+  pause();
+  setStatus('Welcome back. Your game is paused: press Resume.', 'info');
+  return true;
+}
+
+buildWell();
+unlockLevels();
+if (!restore()) newGame(settings.level);
+requestAnimationFrame(frame);
+initPage();
+</script>
+</body>
+</html>

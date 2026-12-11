@@ -1,0 +1,102 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting up the well…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudLevel">1/5</span><span class="hud-label">Level</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLeft">40</span><span class="hud-label">Pieces left</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLines">0</span><span class="hud-label">Lines</span></div>
+      </div>
+
+      <div class="play-area">
+        <div class="frame well-frame">
+          <div id="well" class="well" aria-label="Well, 10 columns by 20 rows" role="img"></div>
+          <div id="overlay" class="overlay">
+            <p id="overlayKicker" class="overlay-kicker">Level 1 of 5</p>
+            <h2 id="overlayTitle">Ready?</h2>
+            <p id="overlayText" class="overlay-text"></p>
+            <button id="overlayBtn" class="button primary" type="button">Start</button>
+          </div>
+        </div>
+        <div class="tray">
+          <div class="tray-box">
+            <span class="tray-label">Hold</span>
+            <div id="holdBox" class="mini" aria-label="Held piece"></div>
+          </div>
+          <div class="tray-box">
+            <span class="tray-label">Next</span>
+            <div id="nextBox" class="next-list" aria-label="Next pieces"></div>
+          </div>
+          <div class="tray-box level-meter" aria-hidden="true">
+            <span class="tray-label">Level</span>
+            <div class="meter"><span id="meterFill" class="meter-fill"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pad" class="pad" role="toolbar" aria-label="Controls">
+        <button class="button pad-btn" type="button" data-act="hold" aria-label="Hold">Hold</button>
+        <button class="button pad-btn" type="button" data-act="pause" aria-label="Pause" id="pauseBtn">Pause</button>
+        <button class="button pad-btn" type="button" data-act="ccw" aria-label="Rotate left"><svg class="pad-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="arc" d="M12 20 A7 7 0 1 0 5 13"/><path class="head" d="M1.5 12 H8.5 L5 16.5 Z"/></svg></button>
+        <button class="button pad-btn" type="button" data-act="cw" aria-label="Rotate right"><svg class="pad-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="arc" d="M12 20 A7 7 0 1 1 19 13"/><path class="head" d="M15.5 12 H22.5 L19 16.5 Z"/></svg></button>
+        <button class="button pad-btn" type="button" data-act="left" aria-label="Move left">◀</button>
+        <button class="button pad-btn" type="button" data-act="down" aria-label="Soft drop">▼</button>
+        <button class="button pad-btn" type="button" data-act="right" aria-label="Move right">▶</button>
+        <button class="button pad-btn primary" type="button" data-act="drop" aria-label="Hard drop">Drop</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Best score"></span>
+        </header>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Start at level">
+          <button type="button" role="radio" aria-checked="true" data-value="0">1</button>
+          <button type="button" role="radio" aria-checked="false" data-value="1">2</button>
+          <button type="button" role="radio" aria-checked="false" data-value="2">3</button>
+          <button type="button" role="radio" aria-checked="false" data-value="3">4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="4">5</button>
+        </div>
+        <p id="levelHelper" class="helper"></p>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Landing shadow<input id="optShadow" type="checkbox" checked></label>
+        <label class="switch">Swipe and tap on the well<input id="optGestures" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Pieces of four blocks fall into the well. Move and turn them; a full row of ten disappears.</li>
+          <li>Every level drops a <b>fixed number of pieces</b>. Place them all without filling the well to clear the level. Each level is faster.</li>
+          <li>Levels 3–5 start with rows of junk at the bottom, each with one gap.</li>
+          <li>Points: 1, 2, 3 or 4 rows at once score 100, 300, 500 or 800 × the level; a level cleared adds 1000 × the level.</li>
+        </ul>
+        <table class="levels-table">
+          <thead><tr><th>Level</th><th>Pieces</th><th>Fall</th><th>Junk</th></tr></thead>
+          <tbody id="levelsTable"></tbody>
+        </table>
+        <p class="helper keys"><kbd>←</kbd> <kbd>→</kbd> move · <kbd>↑</kbd> or <kbd>X</kbd> turn right · <kbd>Z</kbd> turn left · <kbd>↓</kbd> faster · <kbd>Space</kbd> drop · <kbd>C</kbd> hold · <kbd>P</kbd> or <kbd>Esc</kbd> pause. On the well: tap to turn, drag sideways to move, flick down to drop.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

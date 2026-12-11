@@ -1,0 +1,12 @@
+{
+  "name": "blockfall",
+  "title": "Blockfall",
+  "version": "1.0.0",
+  "order": 8,
+  "summary": "Falling blocks in five levels: each level drops a fixed number of pieces, faster each time. Place them all without filling the well. Hold, next pieces, touch controls.",
+  "tagline": "Falling blocks · 5 levels",
+  "glyph": "▦",
+  "icon": "M18 64 H38 V84 H18 Z M40 64 H60 V84 H40 Z M62 64 H82 V84 H62 Z M40 42 H60 V62 H40 Z M62 10 H82 V30 H62 Z M62 32 H82 V52 H62 Z",
+  "accent": "indigo",
+  "tags": ["Arcade", "Puzzle", "1 player"]
+}
