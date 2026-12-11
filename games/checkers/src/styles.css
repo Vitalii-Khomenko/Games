@@ -1,0 +1,77 @@
+/* Checkers: board, original checker set (same drawing rules as the chess pieces), move markers. */
+.game-checkers { --stage-width: 620px; }
+@media (min-width: 901px) {
+  .game-checkers { --stage-width: min(620px, max(420px, calc(100svh - 320px))); }
+}
+
+/* ---------- piece colours (STYLE_GUIDE.md §6) ---------- */
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.piece { display: block; overflow: visible; pointer-events: none; }
+/* The symbol parts sit in <defs>; their colours arrive as custom properties from the <svg class="piece …">. */
+.pb { fill: var(--pc-body); stroke: var(--pc-line); stroke-width: 3.4; stroke-linejoin: round; }
+.pa { fill: none; stroke: var(--pc-accent); stroke-width: 3.2; stroke-linecap: round; }
+.pe { fill: var(--pc-accent); }
+.pc { fill: var(--pc-accent); stroke: var(--pc-line); stroke-width: 2.6; stroke-linejoin: round; }
+.piece.light { --pc-body: #e8f0fb; --pc-line: #06101c; --pc-accent: #0f766e; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 40%)); }
+.piece.dark { --pc-body: #0b1220; --pc-line: #9fb0c8; --pc-accent: #c2410c; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 50%)); }
+:root[data-theme="dark"] .piece.light { --pc-accent: #2dd4bf; }
+:root[data-theme="dark"] .piece.dark { --pc-accent: #fb923c; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 55%)) drop-shadow(0 0 6px rgb(251 146 60 / 22%)); }
+
+/* ---------- board ---------- */
+.board-frame { padding: 8px; }
+.board {
+  --sq-light: #e3eaf4;
+  --sq-dark: #a9bad3;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  border-radius: 6px;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+:root[data-theme="dark"] .board { --sq-light: #1c2b44; --sq-dark: #0e1729; }
+.sq {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--sq-light);
+  cursor: default;
+}
+.sq.dark { background: var(--sq-dark); cursor: pointer; }
+.sq .piece { width: 86%; height: 86%; grid-area: 1 / 1; }
+.sq .piece.arrive { animation: arrive 0.22s ease-out; }
+@keyframes arrive { from { transform: scale(0.86); opacity: 0.4; } }
+.sq.last { background-image: linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 22%, transparent)); }
+.sq.movable { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent); }
+.sq.selected, .sq.passed { box-shadow: inset 0 0 0 3px var(--accent); background-image: linear-gradient(color-mix(in srgb, var(--accent) 32%, transparent), color-mix(in srgb, var(--accent) 32%, transparent)); }
+.sq.taken .piece { opacity: 0.35; }
+.sq.taken::after { content: "×"; grid-area: 1 / 1; font: 700 calc(100cqi / 8 * 0.5) / 1 var(--mono); color: var(--err); pointer-events: none; }
+.sq.hint { box-shadow: inset 0 0 0 3px var(--ok); }
+.mark { grid-area: 1 / 1; width: 28%; height: 28%; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 12px var(--accent); pointer-events: none; }
+.sq:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+.coord-rank, .coord-file {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: max(9px, 1.5cqi);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+  pointer-events: none;
+}
+.coord-rank { top: 3px; left: 4px; }
+.coord-file { right: 4px; bottom: 3px; }
+.board.busy .sq { cursor: progress; }
+.board.over .sq:not(.last) .piece { opacity: 0.8; }
+
+.cpu-options { display: flex; flex-direction: column; gap: 14px; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }

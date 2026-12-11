@@ -52,6 +52,8 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `violet` | `#a78bfa` | `#7c3aed` | Sudoku |
 | `magenta` | `#f472b6` | `#db2777` | Crossnumber |
 | `amber` | `#fbbf24` | `#b45309` | Dots |
+| `teal` | `#2dd4bf` | `#0f766e` | Checkers |
+| `indigo` | `#818cf8` | `#4f46e5` | Blockfall |
 | `orange` | `#fb923c` | `#c2410c` | Sea Battle |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.

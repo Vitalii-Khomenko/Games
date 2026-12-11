@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-WNzNw8f/vfRc0LYZLKPHK8ue3YlG8WFvDC0lIX5gx7I='; worker-src 'none'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle and dots. One HTML file each, any device, no ads, no tracking.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-HIYkz63G7Yi33BFCf/n2OvwagD4GJTTbZjFi8rgWvQY='; worker-src 'none'">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots and checkers. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -65,6 +65,8 @@
 [data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
 [data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
 [data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+[data-accent="teal"] { --accent-d: #2dd4bf; --accent-l: #0f766e; }
+[data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
 
 [data-accent] {
   --accent: var(--accent-l);
@@ -634,7 +636,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 6 games · v1.2.0</p>
+        <p class="brand-sub">Offline arcade · 7 games · v1.3.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -705,6 +707,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Strategy</span><span class="chip">Classic</span><span class="chip">1–2 players</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/checkers.html" data-accent="teal" data-game="checkers">
+  <span class="card-index">07</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M14 46 V58 A36 14 0 0 0 86 58 V46 A36 14 0 0 0 14 46 Z M22 46 A28 10 0 0 1 78 46 A28 10 0 0 1 22 46 Z M42 46 A8 3.5 0 0 0 58 46 A8 3.5 0 0 0 42 46 Z"/></svg></span>
+  <span class="card-title">Checkers</span>
+  <span class="card-tagline">Draughts 8×8</span>
+  <span class="card-summary">Draughts on an 8×8 board with Russian rules (flying kings) or English rules, against the computer in three levels or a friend. Compulsory captures, multi-jumps, kings.</span>
+  <span class="card-tags"><span class="chip">Strategy</span><span class="chip">Classic</span><span class="chip">1–2 players</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -714,7 +725,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.2.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.3.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

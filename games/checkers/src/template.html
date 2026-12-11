@@ -1,0 +1,110 @@
+<!-- Checker artwork: original set for this project in the style of the chess pieces (STYLE_GUIDE.md §6):
+     a disc seen from slightly above, one thick outline, one accent groove; the king is two discs and a crown.
+     Colours come from CSS. -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="ck-man" viewBox="0 0 100 100">
+      <path class="pb" d="M13 50 V62 A37 15 0 0 0 87 62 V50 Z"/>
+      <ellipse class="pb" cx="50" cy="50" rx="37" ry="15"/>
+      <ellipse class="pa" cx="50" cy="50" rx="24" ry="9"/>
+      <ellipse class="pe" cx="50" cy="50" rx="7" ry="3"/>
+      <path class="pa" d="M22 66 A37 15 0 0 0 78 66"/>
+    </symbol>
+    <symbol id="ck-king" viewBox="0 0 100 100">
+      <path class="pb" d="M13 60 V72 A37 15 0 0 0 87 72 V60 Z"/>
+      <ellipse class="pb" cx="50" cy="60" rx="37" ry="15"/>
+      <path class="pb" d="M13 44 V56 A37 15 0 0 0 87 56 V44 Z"/>
+      <ellipse class="pb" cx="50" cy="44" rx="37" ry="15"/>
+      <path class="pc" d="M34 47 L31 30 L42 38 L50 25 L58 38 L69 30 L66 47 Z"/>
+      <circle class="pe" cx="50" cy="22" r="3.6"/>
+      <path class="pa" d="M22 76 A37 15 0 0 0 78 76"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting up the board…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudTurn">Light</span><span class="hud-label">To move</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLight">12</span><span class="hud-label" id="hudLightLabel">Light</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudDark">12</span><span class="hud-label" id="hudDarkLabel">Dark</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudMoves">0</span><span class="hud-label">Moves</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="board" role="grid" aria-label="Checkers board"></div>
+      </div>
+
+      <div class="actions grid-4" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="hintBtn" class="button" type="button">Hint</button>
+        <button id="flipBtn" class="button" type="button">Flip</button>
+        <button id="resignBtn" class="button danger" type="button">Resign</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Results against the computer"></span>
+        </header>
+        <div id="variants" class="segmented" role="radiogroup" aria-label="Rules">
+          <button type="button" role="radio" aria-checked="true" data-value="russian">Russian</button>
+          <button type="button" role="radio" aria-checked="false" data-value="english">English</button>
+        </div>
+        <div id="modes" class="segmented" role="radiogroup" aria-label="Opponent">
+          <button type="button" role="radio" aria-checked="true" data-value="cpu">vs Computer</button>
+          <button type="button" role="radio" aria-checked="false" data-value="duo">2 players</button>
+        </div>
+        <div id="cpuOptions" class="cpu-options">
+          <div id="levels" class="segmented" role="radiogroup" aria-label="Computer level">
+            <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+            <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+            <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
+          </div>
+          <div id="sides" class="segmented" role="radiogroup" aria-label="Your pieces">
+            <button type="button" role="radio" aria-checked="true" data-value="light">Play Light</button>
+            <button type="button" role="radio" aria-checked="false" data-value="dark">Play Dark</button>
+          </div>
+        </div>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+        <p id="rulesHelper" class="helper"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Show possible moves<input id="optLegal" type="checkbox" checked></label>
+        <label class="switch">Coordinates<input id="optCoords" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Pieces move diagonally forward one square on the dark squares.</li>
+          <li><b>Capturing is compulsory</b>: jump an enemy piece to the empty square behind it, and keep jumping while you can.</li>
+          <li>A piece that reaches the far row becomes a <b>king</b> and moves backwards too.</li>
+          <li><b>Russian:</b> Light starts; men also capture backwards; kings fly along whole diagonals; a man crowned during a capture keeps capturing as a king.</li>
+          <li><b>English:</b> Dark starts; men capture forwards only; kings move one square; crowning ends the move.</li>
+          <li>You lose when you have no pieces or no legal move. A position repeated three times, or a long run of king moves without a capture, is a draw.</li>
+        </ul>
+        <p class="helper keys">Tap a piece, then its target. For a capture with several jumps, tap the last square, or each landing in turn. Keyboard: arrows, <kbd>Enter</kbd>, <kbd>Esc</kbd> to cancel, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

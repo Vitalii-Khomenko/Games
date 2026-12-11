@@ -1,0 +1,16 @@
+{
+  "name": "checkers",
+  "title": "Checkers",
+  "version": "1.0.0",
+  "order": 7,
+  "summary": "Draughts on an 8×8 board with Russian rules (flying kings) or English rules, against the computer in three levels or a friend. Compulsory captures, multi-jumps, kings.",
+  "tagline": "Draughts 8×8",
+  "glyph": "⛀",
+  "icon": "M14 46 V58 A36 14 0 0 0 86 58 V46 A36 14 0 0 0 14 46 Z M22 46 A28 10 0 0 1 78 46 A28 10 0 0 1 22 46 Z M42 46 A8 3.5 0 0 0 58 46 A8 3.5 0 0 0 42 46 Z",
+  "accent": "teal",
+  "tags": [
+    "Strategy",
+    "Classic",
+    "1–2 players"
+  ]
+}
