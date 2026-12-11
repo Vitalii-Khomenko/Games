@@ -1,0 +1,91 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting up the field…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudLevel">1/8</span><span class="hud-label">Level</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLives">3</span><span class="hud-label">Balls</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudBricks">0</span><span class="hud-label">Bricks</span></div>
+      </div>
+
+      <div class="frame field-frame">
+        <canvas id="field" class="field" width="480" height="640" role="img" aria-label="Playing field"></canvas>
+        <div id="overlay" class="overlay">
+          <p id="overlayKicker" class="overlay-kicker">Level 1 of 8</p>
+          <h2 id="overlayTitle">Ready?</h2>
+          <p id="overlayText" class="overlay-text"></p>
+          <button id="overlayBtn" class="button primary" type="button">Start</button>
+        </div>
+      </div>
+
+      <div class="actions controls" role="toolbar" aria-label="Actions">
+        <button id="launchBtn" class="button" type="button">Launch</button>
+        <button id="pauseBtn" class="button" type="button">Pause</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Best score"></span>
+        </header>
+        <div id="modes" class="segmented" role="radiogroup" aria-label="Difficulty">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
+        </div>
+        <div id="levels" class="segmented levels" role="radiogroup" aria-label="Start at level">
+          <button type="button" role="radio" aria-checked="true" data-value="0">1</button>
+          <button type="button" role="radio" aria-checked="false" data-value="1">2</button>
+          <button type="button" role="radio" aria-checked="false" data-value="2">3</button>
+          <button type="button" role="radio" aria-checked="false" data-value="3">4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="4">5</button>
+          <button type="button" role="radio" aria-checked="false" data-value="5">6</button>
+          <button type="button" role="radio" aria-checked="false" data-value="6">7</button>
+          <button type="button" role="radio" aria-checked="false" data-value="7">8</button>
+        </div>
+        <label class="switch">Power-ups<input id="optPowerups" type="checkbox" checked></label>
+        <p id="modeHelper" class="helper"></p>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Ball trail<input id="optTrail" type="checkbox" checked></label>
+        <label class="switch">Sparks from broken bricks<input id="optSparks" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Keep the ball in play with the paddle and break every brick to clear the level. Eight levels.</li>
+          <li>The further from the paddle's centre the ball lands, the wider it flies off (up to 60°).</li>
+          <li>Bricks take 1, 2 or 3 hits (marked with bars); <b>steel</b> never breaks and does not need to.</li>
+          <li>A missed ball costs one of your balls. Points: 10 per strength of a broken brick, 5 per dent, 500 × level for a cleared level.</li>
+        </ul>
+        <ul class="powers">
+          <li><span class="cap wide">W</span> Wide paddle for 15 s</li>
+          <li><span class="cap multi">M</span> Three balls</li>
+          <li><span class="cap slow">S</span> Slow ball for 10 s</li>
+          <li><span class="cap life">+</span> Extra ball</li>
+        </ul>
+        <p class="helper keys">Mouse or finger: move over the field to steer, click or tap to launch. Keyboard: <kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to move, <kbd>Space</kbd> to launch, <kbd>P</kbd> or <kbd>Esc</kbd> to pause.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-HIYkz63G7Yi33BFCf/n2OvwagD4GJTTbZjFi8rgWvQY='; worker-src 'none'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers and falling blocks. One HTML file each, any device, no ads, no tracking.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-q6z+SqKqBknLPkAe8kK8+yimw+Xv9wArQlTfCPQyYK4='; worker-src 'none'">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs and bricks. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,6 +67,8 @@
 [data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
 [data-accent="teal"] { --accent-d: #2dd4bf; --accent-l: #0f766e; }
 [data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
+[data-accent="sky"] { --accent-d: #38bdf8; --accent-l: #0369a1; }
+[data-accent="rose"] { --accent-d: #fb7185; --accent-l: #e11d48; }
 
 [data-accent] {
   --accent: var(--accent-l);
@@ -636,7 +638,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 8 games · v1.4.0</p>
+        <p class="brand-sub">Offline arcade · 10 games · v1.5.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -725,6 +727,24 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Arcade</span><span class="chip">Puzzle</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/orbs.html" data-accent="sky" data-game="orbs">
+  <span class="card-index">09</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M10 30 A12 12 0 1 0 34 30 A12 12 0 1 0 10 30 Z M38 30 A12 12 0 1 0 62 30 A12 12 0 1 0 38 30 Z M66 30 A12 12 0 1 0 90 30 A12 12 0 1 0 66 30 Z M38 70 A12 12 0 1 0 62 70 A12 12 0 1 0 38 70 Z"/></svg></span>
+  <span class="card-title">Orbs</span>
+  <span class="card-tagline">Swap to make lines</span>
+  <span class="card-summary">Swap two neighbouring orbs — but only if it makes a line of three. Lines vanish, new orbs fall in, chains score double. The game ends when no swap is left: plan ahead.</span>
+  <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
+<a class="card" href="apps/bricks.html" data-accent="rose" data-game="bricks">
+  <span class="card-index">10</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M12 14 H30 V24 H12 Z M34 14 H52 V24 H34 Z M56 14 H74 V24 H56 Z M78 14 H88 V24 H78 Z M12 28 H24 V38 H12 Z M28 28 H46 V38 H28 Z M50 28 H68 V38 H50 Z M72 28 H88 V38 H72 Z M44 58 A6 6 0 1 0 56 58 A6 6 0 1 0 44 58 Z M30 80 H70 V88 H30 Z"/></svg></span>
+  <span class="card-title">Bricks</span>
+  <span class="card-tagline">Brick breaker · 8 levels</span>
+  <span class="card-summary">The classic brick breaker: steer the paddle, keep the ball in play and break every brick. Bricks of 1–3 hits and steel, power-ups, eight levels, three lives.</span>
+  <span class="card-tags"><span class="chip">Arcade</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -734,7 +754,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.4.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.5.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

@@ -1,0 +1,108 @@
+/* Orbs: the board, the orbs (original art), their movement, and the floating points. */
+.game-orbs { --stage-width: 600px; }
+@media (min-width: 901px) {
+  .game-orbs { --stage-width: min(600px, max(400px, calc(100svh - 300px))); }
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- orb colours ---------- */
+.orb.c0 { --orb: #f43f5e; }
+.orb.c1 { --orb: #facc15; }
+.orb.c2 { --orb: #22c55e; }
+.orb.c3 { --orb: #3b82f6; }
+.orb.c4 { --orb: #a855f7; }
+.orb.c5 { --orb: #e2e8f0; }
+.orb.c6 { --orb: #f97316; }
+/* Symbol parts sit in <defs>; colours arrive as custom properties from the orb button. */
+.ob { fill: var(--orb); stroke: color-mix(in srgb, var(--orb) 55%, #000); stroke-width: 2.5; }
+.oh { fill: #fff; opacity: 0.55; }
+.om { fill: color-mix(in srgb, var(--orb) 45%, #000); opacity: 0.55; }
+.om-ring { fill: none; stroke: color-mix(in srgb, var(--orb) 45%, #000); stroke-width: 4; opacity: 0.55; }
+.board:not(.symbols) .mark { display: none; }
+
+/* ---------- board ---------- */
+.board-frame { padding: 8px; }
+.board {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background-color: #0a1222;
+  background-image: linear-gradient(rgb(148 163 184 / 8%) 1px, transparent 1px), linear-gradient(90deg, rgb(148 163 184 / 8%) 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+:root[data-theme="light"] .board { background-color: #dfe6f1; background-image: linear-gradient(rgb(15 23 42 / 7%) 1px, transparent 1px), linear-gradient(90deg, rgb(15 23 42 / 7%) 1px, transparent 1px); }
+
+.orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  padding: 0.8cqi; /* cqi: the board's width; a percentage would also be of the board */
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
+  transition: transform 0.24s cubic-bezier(0.3, 0.1, 0.3, 1.25);
+}
+.orb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 35%)); transition: transform 0.15s; }
+.orb:hover svg { transform: scale(1.06); }
+.orb:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 2; }
+.orb.selected svg { transform: scale(1.12); filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 2px var(--accent)); }
+.orb.selected::after, .orb.hint::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.orb.hint::after { border-color: var(--ok); animation: hint 1s ease-in-out infinite; }
+@keyframes hint { 50% { transform: scale(1.1); opacity: 0.5; } }
+.orb.pop svg { animation: pop 0.23s ease-in forwards; }
+@keyframes pop {
+  35% { transform: scale(1.25); filter: brightness(1.6) drop-shadow(0 0 10px var(--orb)); }
+  100% { transform: scale(0.1); opacity: 0; }
+}
+.orb.refused svg { animation: refused 0.32s ease-in-out; }
+@keyframes refused {
+  20%, 60% { transform: translateX(-8%); }
+  40%, 80% { transform: translateX(8%); }
+}
+.board.over .orb svg { filter: grayscale(0.55) brightness(0.8); }
+
+.float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 12.5%;
+  height: 12.5%;
+  display: grid;
+  place-items: center;
+  transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
+  font: 800 max(13px, 3.6cqi) / 1 var(--mono);
+  color: #fff;
+  text-shadow: 0 0 6px var(--accent), 0 2px 3px rgb(0 0 0 / 70%);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 3;
+  animation: float 0.9s ease-out forwards;
+}
+@keyframes float {
+  from { opacity: 0; translate: 0 10%; }
+  20% { opacity: 1; }
+  to { opacity: 0; translate: 0 -90%; }
+}
+
+.actions.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }

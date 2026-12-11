@@ -54,6 +54,8 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `amber` | `#fbbf24` | `#b45309` | Dots |
 | `teal` | `#2dd4bf` | `#0f766e` | Checkers |
 | `indigo` | `#818cf8` | `#4f46e5` | Blockfall |
+| `sky` | `#38bdf8` | `#0369a1` | Orbs |
+| `rose` | `#fb7185` | `#e11d48` | Bricks |
 | `orange` | `#fb923c` | `#c2410c` | Sea Battle |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.

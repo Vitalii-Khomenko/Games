@@ -1,5 +1,5 @@
 // Starts a new game from templates/game-starter (STYLE_GUIDE.md §9).
-//   npm run new-game -- <name> [--title "Title"] [--accent cyan|violet|magenta|lime|amber|orange|teal|indigo]
+//   npm run new-game -- <name> [--title "Title"] [--accent cyan|violet|magenta|lime|amber|orange|teal|indigo|sky|rose]
 import { cp, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ACCENTS, gamesDirectory, listGames, readManifest, root } from './build.mjs';

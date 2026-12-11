@@ -33,7 +33,9 @@ export const ACCENTS = {
   amber: ['#fbbf24', '#b45309'],
   orange: ['#fb923c', '#c2410c'],
   teal: ['#2dd4bf', '#0f766e'],
-  indigo: ['#818cf8', '#4f46e5']
+  indigo: ['#818cf8', '#4f46e5'],
+  sky: ['#38bdf8', '#0369a1'],
+  rose: ['#fb7185', '#e11d48']
 };
 
 // The base policy. A game may widen img-src (bare https hosts) or worker-src ('blob:' only) in game.json

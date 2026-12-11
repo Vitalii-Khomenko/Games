@@ -12,6 +12,10 @@ import {
   HEIGHT as BF_HEIGHT, WIDTH as BF_WIDTH, cellsOf as bfCells, createGame as bfGame, dropDistance as bfDrop, fits as bfFits, holdPiece as bfHold,
   lock as bfLock, serialize as bfSerialize
 } from '../games/blockfall/src/core.js';
+import {
+  createWorld as bricksWorld, launch as bricksLaunch, movePaddle as bricksPaddle, serialize as bricksSerialize, step as bricksStep
+} from '../games/bricks/src/core.js';
+import { createGame as orbsGame, serialize as orbsSerialize, swap as orbsSwap, validMoves as orbsMoves } from '../games/orbs/src/core.js';
 import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/core.js';
 import { RED as DOTS_RED, chooseMove as dotsMove, createGame as dotsGame, play as dotsPlay, score as dotsScore } from '../games/dots/src/core.js';
 import { createBoard, fire, randomFleet, shipCells } from '../games/sea-battle/src/core.js';
@@ -135,6 +139,31 @@ function blockfallSave() {
   return { version: 1, active: true, game: bfSerialize(game) };
 }
 
+/** Orbs, Classic, after 40 moves of play that prefers long lines. */
+function orbsSave() {
+  const game = orbsGame(808, 6);
+  for (let turn = 0; turn < 40 && !game.over; turn += 1) {
+    const moves = orbsMoves(game.board);
+    orbsSwap(game, ...moves[(turn * 7) % moves.length]);
+  }
+  return { version: 1, active: true, hints: 0, game: orbsSerialize(game) };
+}
+
+/** Bricks, level 2 part-way through: play by a paddle that never misses. */
+function bricksSave() {
+  const world = bricksWorld({ seed: 4242, level: 1 });
+  bricksPaddle(world, 200);
+  bricksLaunch(world);
+  for (let t = 0; t < 30000 && world.state === 'play'; t += 16) {
+    const low = world.balls.reduce((a, b) => (b.y > a.y ? b : a));
+    bricksPaddle(world, low.x + ((Math.floor(t / 4000) % 3) - 1) * 22);
+    bricksStep(world, 16);
+  }
+  world.state = 'serve';
+  world.lives = 2;
+  return { version: 1, active: true, world: bricksSerialize(world) };
+}
+
 /** name → { save: [key, value] to load before the shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -157,6 +186,12 @@ const SCENES = {
   sudoku: { save: ['games.sudoku.save', sudokuSave()], run: '(() => { document.querySelector(\'#board [data-index="40"]\').click(); return true; })()' },
   dots: { save: ['games.dots.save', dotsSave()] },
   checkers: { save: ['games.checkers.save', checkersSave()] },
+  bricks: {
+    save: ['games.bricks.save', bricksSave()],
+    run: '(() => { document.getElementById("overlayBtn").click(); document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); return true; })()',
+    wait: 650
+  },
+  orbs: { save: ['games.orbs.save', orbsSave()], run: '(() => { document.querySelector(\'#board .orb[data-cell="27"]\').click(); return true; })()' },
   blockfall: { save: ['games.blockfall.save', blockfallSave()], run: '(() => { document.getElementById("overlayBtn").click(); return true; })()', wait: 250 },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }

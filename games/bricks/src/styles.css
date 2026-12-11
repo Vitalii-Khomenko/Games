@@ -1,0 +1,82 @@
+/* Bricks: the playing field (drawn on a canvas with colours from here), the overlay card, power-up legend. */
+.game-bricks {
+  --stage-width: 520px;
+  --field-w: clamp(260px, calc((100svh - 310px) * 0.75), 480px);
+}
+.game-bricks .field {
+  --field-bg: #070c16;
+  --field-line: rgb(148 163 184 / 6%);
+  --steel: #64748b;
+  --steel-line: #cbd5e1;
+  --ball: #f8fafc;
+  --row0: #fb7185;
+  --row1: #fb923c;
+  --row2: #fbbf24;
+  --row3: #a3e635;
+  --row4: #2dd4bf;
+  --row5: #818cf8;
+  --p-wide: #38bdf8;
+  --p-multi: #f472b6;
+  --p-slow: #a3e635;
+  --p-life: #fbbf24;
+}
+:root[data-theme="light"] .game-bricks .field {
+  --field-bg: #e9eef6;
+  --field-line: rgb(15 23 42 / 6%);
+  --steel: #94a3b8;
+  --steel-line: #475569;
+  --ball: #0f172a;
+  --row0: #f43f5e;
+  --row1: #f97316;
+  --row2: #f59e0b;
+  --row3: #84cc16;
+  --row4: #14b8a6;
+  --row5: #6366f1;
+}
+
+.field-frame { position: relative; width: min(100%, var(--field-w)); margin-inline: auto; padding: 6px; }
+.field {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(3px);
+  text-align: center;
+}
+.overlay[hidden] { display: none; }
+.overlay h2 { margin: 0; font-size: 1.5rem; letter-spacing: 0.02em; }
+.overlay-kicker { margin: 0; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.overlay-text { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.overlay .button { margin-top: 6px; min-width: 140px; }
+
+.actions.controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, var(--field-w)); margin-inline: auto; }
+.segmented.levels button { padding-left: 0; padding-right: 0; min-width: 0; }
+
+.rules, .powers { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.powers { list-style: none; padding-left: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.powers li { display: flex; align-items: center; gap: 8px; }
+.cap { display: inline-grid; place-items: center; width: 30px; height: 15px; border-radius: 8px; font: 700 0.7rem / 1 var(--mono); color: #0b1020; }
+.cap.wide { background: #38bdf8; }
+.cap.multi { background: #f472b6; }
+.cap.slow { background: #a3e635; }
+.cap.life { background: #fbbf24; }
+.keys { line-height: 1.9; }
