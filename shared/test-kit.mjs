@@ -272,6 +272,8 @@ export async function assertNoHorizontalScroll(browser, width = 375) {
 }
 
 export async function assertThemeToggles(browser) {
+  // Visible, not just clickable from script: a game's CSS must not hide the shared top bar.
+  assert.ok(await browser.eval('document.getElementById("themeToggle").getBoundingClientRect().width > 0'), 'theme toggle visible');
   const before = await browser.eval('document.documentElement.dataset.theme');
   await browser.eval(click('#themeToggle'));
   assert.notEqual(await browser.eval('document.documentElement.dataset.theme'), before);

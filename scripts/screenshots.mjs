@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/core.js';
+import { RED as DOTS_RED, chooseMove as dotsMove, createGame as dotsGame, play as dotsPlay, score as dotsScore } from '../games/dots/src/core.js';
 import { createBoard, fire, randomFleet, shipCells } from '../games/sea-battle/src/core.js';
 import { generatePuzzle as sudokuPuzzle } from '../games/sudoku/src/core.js';
 import { createRng } from '../shared/kit.js';
@@ -53,6 +54,17 @@ function seaBattleSave() {
   };
 }
 
+/** A synthetic game: the computer against itself, stopped on Red's turn once both sides have captured. */
+function dotsSave() {
+  const game = dotsGame(30, 24);
+  for (let turn = 0; turn < 400; turn += 1) {
+    const points = dotsScore(game);
+    if (turn >= 90 && game.turn === DOTS_RED && points[1] > 0 && points[2] > 0) break;
+    dotsPlay(game, dotsMove(game, game.turn === DOTS_RED ? 'hard' : 'easy', createRng(2024 + turn * 7919)));
+  }
+  return { version: 1, active: true, size: 'medium', mode: 'cpu', level: 'normal', seed: 2024, moves: game.moves, end: null };
+}
+
 /** name → { save: [key, value] to load before the shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -73,6 +85,7 @@ const SCENES = {
     wait: 3000
   },
   sudoku: { save: ['games.sudoku.save', sudokuSave()], run: '(() => { document.querySelector(\'#board [data-index="40"]\').click(); return true; })()' },
+  dots: { save: ['games.dots.save', dotsSave()] },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };

@@ -1,0 +1,12 @@
+{
+  "name": "dots",
+  "title": "Dots",
+  "version": "1.0.0",
+  "order": 6,
+  "summary": "The classic squared-paper game: take turns placing dots on the grid and close chains around your opponent's dots to capture them. Against the computer or a friend.",
+  "tagline": "Surround and capture",
+  "glyph": "⁘",
+  "icon": "M50 12L88 50L50 88L12 50Z M50 20L20 50L50 80L80 50Z M50 3A9 9 0 1 1 49.99 3Z M88 41A9 9 0 1 1 87.99 41Z M50 79A9 9 0 1 1 49.99 79Z M12 41A9 9 0 1 1 11.99 41Z M50 41A9 9 0 1 1 49.99 41Z",
+  "accent": "amber",
+  "tags": ["Strategy", "Classic", "1–2 players"]
+}

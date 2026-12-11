@@ -51,7 +51,7 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `lime` | `#a3e635` | `#4d7c0f` | Chess Clock |
 | `violet` | `#a78bfa` | `#7c3aed` | Sudoku |
 | `magenta` | `#f472b6` | `#db2777` | Crossnumber |
-| `amber` | `#fbbf24` | `#b45309` | free |
+| `amber` | `#fbbf24` | `#b45309` | Dots |
 | `orange` | `#fb923c` | `#c2410c` | Sea Battle |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.
@@ -117,6 +117,8 @@ short synthesized sounds (no audio files). Every game has sounds for its main ac
   places with `<use href="#id">`. No image files, no third-party piece sets or icon fonts.
 - Shapes are geometric: straight segments, circles, a shared base; one thick outline (`stroke-width` ≈ 3.4 in
   a 100 × 100 box) plus one accent detail.
+- Name game classes so they cannot meet the shared ones in `shared/game.css` (`.ghost`, `.dot`, `.ok`, `.key` …):
+  a board class called `.ghost` would also hide the theme button.
 - Colour comes from CSS custom properties (e.g. `--pc-body`, `--pc-line`, `--pc-accent` in Chess), so the art
   follows the theme. Classes or presentation attributes only: `style=""` attributes are blocked by the CSP.
 - The game's mark for the hub card and the favicon is either a single glyph (`"glyph"`) or SVG path data in a

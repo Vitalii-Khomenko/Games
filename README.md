@@ -16,6 +16,7 @@ runs on a phone, a tablet or a desktop: no install, no account, no network, no t
 | <img src="games/sudoku/docs/screenshot-mobile.png" width="120" alt="Sudoku on a phone"> | **[Sudoku](games/sudoku)** v3.1 | 9×9 with four levels, pencil notes, hints, undo, mistake checking, best times, sounds. Every puzzle has exactly one solution. | [apps/sudoku.html](apps/sudoku.html) |
 | <img src="games/crossnumber/docs/screenshot-mobile.png" width="120" alt="Crossnumber on a phone"> | **[Crossnumber](games/crossnumber)** v3.1 | Fill the grid with digits 1–9 so each row and column adds up to its sum. 3×3 to 6×6, live sums, hints, sounds, unique solutions. | [apps/crossnumber.html](apps/crossnumber.html) |
 | <img src="games/sea-battle/docs/screenshot-mobile.png" width="120" alt="Sea Battle on a phone"> | **[Sea Battle](games/sea-battle)** v1.0 | The classic grid naval battle against the computer: place ten ships (4, 3, 3, 2, 2, 2, 1, 1, 1, 1) by hand or at random, then call your shots. Three levels, sounds, saved battles. | [apps/sea-battle.html](apps/sea-battle.html) |
+| <img src="games/dots/docs/screenshot-mobile.png" width="120" alt="Dots on a phone"> | **[Dots](games/dots)** v1.0 | The classic squared-paper game: place dots, close chains around your opponent's dots to capture them. Houses, nested captures, grounding. Against the computer (3 levels) or a friend, boards up to 39×32. | [apps/dots.html](apps/dots.html) |
 
 Progress, settings and best times are saved in the browser (`localStorage`) on your device.
 

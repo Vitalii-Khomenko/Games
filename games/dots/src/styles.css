@@ -1,0 +1,71 @@
+/* Dots: squared paper, red and blue dots, captured areas filled and outlined. */
+.game-dots {
+  --stage-width: 860px;
+  --paper: #f8fbff;
+  --paper-line: #c9dcf2;
+  --red: #dc2626;
+  --blue: #1d4ed8;
+}
+:root[data-theme="dark"] .game-dots {
+  --paper: #0a1220;
+  --paper-line: #1c2c44;
+  --red: #fb7185;
+  --blue: #60a5fa;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+.board:focus { outline: none; }
+.board:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.board-frame { padding: 6px; }
+
+.paper { fill: var(--paper); }
+.grid { stroke: var(--paper-line); stroke-width: 0.6; fill: none; shape-rendering: crispEdges; }
+
+.area { stroke: none; }
+.area.red { fill: color-mix(in srgb, var(--red) 22%, transparent); }
+.area.blue { fill: color-mix(in srgb, var(--blue) 22%, transparent); }
+.chain { fill: none; stroke-width: 1.3; stroke-linecap: round; }
+.chain.red { stroke: var(--red); }
+.chain.blue { stroke: var(--blue); }
+
+.stone.red { fill: var(--red); }
+.stone.blue { fill: var(--blue); }
+.stone.dead { opacity: 0.45; }
+.stone.fresh { animation: dot-drop 0.18s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes dot-drop { from { transform: scale(1.8); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+
+.pt-last, .pt-ghost, .pt-aim { display: none; pointer-events: none; }
+.pt-last.on, .pt-ghost.on, .pt-aim.on { display: inline; }
+.pt-last { fill: none; stroke: var(--red); stroke-width: 0.9; opacity: 0.8; }
+.pt-last.blue { stroke: var(--blue); }
+.pt-ghost.red { fill: var(--red); opacity: 0.35; }
+.pt-ghost.blue { fill: var(--blue); opacity: 0.35; }
+.pt-aim { fill: none; stroke-width: 1.1; stroke-dasharray: 2 1.4; }
+.pt-aim.red { stroke: var(--red); }
+.pt-aim.blue { stroke: var(--blue); }
+.pt-aim.blocked { stroke: var(--muted); }
+
+.hud-value.red, .hud-item.red .hud-value { color: var(--red); }
+.hud-value.blue, .hud-item.blue .hud-value { color: var(--blue); }
+
+.actions.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.actions.grid-3 .button { padding-left: 4px; padding-right: 4px; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+/* Desktop: the whole board fits the window height. */
+@media (min-width: 901px) {
+  .game-dots { --stage-width: min(860px, max(420px, calc((100svh - 290px) * var(--board-ratio, 1.25)))); }
+}

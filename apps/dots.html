@@ -1,0 +1,2059 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="amber">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-GkOSLrcG351ipQroJPvvB3YbDderwJwHvRuo4WS4hoA='; style-src 'sha256-+WSBr1WbbcvtBSEPtujAgaZ65PNI6A9psiRMbteTWzs='; worker-src 'none'">
+<meta name="description" content="The classic squared-paper game: take turns placing dots on the grid and close chains around your opponent's dots to capture them. Against the computer or a friend.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dots">
+<meta name="format-detection" content="telephone=no">
+<title>Dots · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23fbbf24%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20transform%3D%27translate(12%2010)%20scale(.4)%27%20fill%3D%27%23fbbf24%27%20d%3D%27M50%2012L88%2050L50%2088L12%2050Z%20M50%2020L20%2050L50%2080L80%2050Z%20M50%203A9%209%200%201%201%2049.99%203Z%20M88%2041A9%209%200%201%201%2087.99%2041Z%20M50%2079A9%209%200%201%201%2049.99%2079Z%20M12%2041A9%209%200%201%201%2011.99%2041Z%20M50%2041A9%209%200%201%201%2049.99%2041Z%27%2F%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Dots: squared paper, red and blue dots, captured areas filled and outlined. */
+.game-dots {
+  --stage-width: 860px;
+  --paper: #f8fbff;
+  --paper-line: #c9dcf2;
+  --red: #dc2626;
+  --blue: #1d4ed8;
+}
+:root[data-theme="dark"] .game-dots {
+  --paper: #0a1220;
+  --paper-line: #1c2c44;
+  --red: #fb7185;
+  --blue: #60a5fa;
+}
+
+.board {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+.board:focus { outline: none; }
+.board:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.board-frame { padding: 6px; }
+
+.paper { fill: var(--paper); }
+.grid { stroke: var(--paper-line); stroke-width: 0.6; fill: none; shape-rendering: crispEdges; }
+
+.area { stroke: none; }
+.area.red { fill: color-mix(in srgb, var(--red) 22%, transparent); }
+.area.blue { fill: color-mix(in srgb, var(--blue) 22%, transparent); }
+.chain { fill: none; stroke-width: 1.3; stroke-linecap: round; }
+.chain.red { stroke: var(--red); }
+.chain.blue { stroke: var(--blue); }
+
+.stone.red { fill: var(--red); }
+.stone.blue { fill: var(--blue); }
+.stone.dead { opacity: 0.45; }
+.stone.fresh { animation: dot-drop 0.18s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes dot-drop { from { transform: scale(1.8); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+
+.pt-last, .pt-ghost, .pt-aim { display: none; pointer-events: none; }
+.pt-last.on, .pt-ghost.on, .pt-aim.on { display: inline; }
+.pt-last { fill: none; stroke: var(--red); stroke-width: 0.9; opacity: 0.8; }
+.pt-last.blue { stroke: var(--blue); }
+.pt-ghost.red { fill: var(--red); opacity: 0.35; }
+.pt-ghost.blue { fill: var(--blue); opacity: 0.35; }
+.pt-aim { fill: none; stroke-width: 1.1; stroke-dasharray: 2 1.4; }
+.pt-aim.red { stroke: var(--red); }
+.pt-aim.blue { stroke: var(--blue); }
+.pt-aim.blocked { stroke: var(--muted); }
+
+.hud-value.red, .hud-item.red .hud-value { color: var(--red); }
+.hud-value.blue, .hud-item.blue .hud-value { color: var(--blue); }
+
+.actions.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.actions.grid-3 .button { padding-left: 4px; padding-right: 4px; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+/* Desktop: the whole board fits the window height. */
+@media (min-width: 901px) {
+  .game-dots { --stage-width: min(860px, max(420px, calc((100svh - 290px) * var(--board-ratio, 1.25)))); }
+}
+</style>
+</head>
+<body class="game game-dots">
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 12L88 50L50 88L12 50Z M50 20L20 50L50 80L80 50Z M50 3A9 9 0 1 1 49.99 3Z M88 41A9 9 0 1 1 87.99 41Z M50 79A9 9 0 1 1 49.99 79Z M12 41A9 9 0 1 1 11.99 41Z M50 41A9 9 0 1 1 49.99 41Z"/></svg></span>
+    <div class="brand-text">
+      <h1>Dots</h1>
+      <p class="brand-sub">Surround and capture</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Loading…</p>
+
+  <main class="layout">
+    <section id="stage" class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudTurn">Red</span><span class="hud-label">To move</span></div>
+        <div class="hud-item red"><span class="hud-value" id="hudRed">0</span><span class="hud-label" id="hudRedLabel">Red takes</span></div>
+        <div class="hud-item blue"><span class="hud-value" id="hudBlue">0</span><span class="hud-label" id="hudBlueLabel">Blue takes</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudFree">0</span><span class="hud-label">Free points</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <svg id="board" class="board" tabindex="0" role="group" aria-label="Board" focusable="true"></svg>
+      </div>
+
+      <div class="actions grid-3" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="groundBtn" class="button" type="button">Ground</button>
+        <button id="endBtn" class="button" type="button">End game</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Results against the computer"></span>
+        </header>
+        <div id="modes" class="segmented" role="radiogroup" aria-label="Opponent">
+          <button type="button" role="radio" aria-checked="true" data-value="cpu">vs Computer</button>
+          <button type="button" role="radio" aria-checked="false" data-value="duo">2 players</button>
+        </div>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Computer level">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
+        </div>
+        <div id="sizes" class="segmented" role="radiogroup" aria-label="Board size">
+          <button type="button" role="radio" aria-checked="true" data-value="small">20×16</button>
+          <button type="button" role="radio" aria-checked="false" data-value="medium">30×24</button>
+          <button type="button" role="radio" aria-checked="false" data-value="large">39×32</button>
+        </div>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+        <p id="newHelper" class="helper">You play Red and move first. 39×32 is the classic tournament board.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Touch: tap twice to place<input id="optConfirm" type="checkbox"></label>
+        <label class="switch">Mark the last move<input id="optLast" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Take turns placing a dot on a free point where grid lines cross.</li>
+          <li>Close a chain of your dots around your opponent's dots to <b>capture</b> them. Links may be one step across, down or diagonal.</li>
+          <li>A closed loop with no enemy dot inside is a <b>house</b>: an enemy dot placed in it is captured at once.</li>
+          <li>Surround a capture to free your own dots inside it. Dots on the edge can never be captured. No dots may go into a captured area.</li>
+          <li>The game ends when the board is full, when both sides agree, or when a player <b>grounds</b>: their dots not linked to the edge go to the opponent. Most captures wins.</li>
+        </ul>
+        <p class="helper keys">Keyboard: arrows aim, <kbd>Enter</kbd> places, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · dots v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Dots: pure rules, captures, grounding and the computer's moves. No DOM; unit-tested in tests/core.test.mjs.
+//
+// The board is a grid of points (index = y * w + x). Each point has a dot (0 none, RED, BLUE) and an area
+// (0, or the player whose captured territory covers it). A dot is "alive" unless it lies in the opponent's
+// area; only alive dots form walls. Chains link points one step apart in any of the 8 directions, so an
+// enclosed region is a 4-connected set of points that cannot reach the edge of the board without crossing a
+// wall. Captured: a region holding at least one alive enemy dot. A region without one is a "house".
+
+const RED = 1;
+const BLUE = 2;
+const PLAYER_NAMES = { [RED]: 'Red', [BLUE]: 'Blue' };
+const other = (player) => 3 - player;
+
+const SIZES = {
+  small: { label: '20×16', w: 20, h: 16 },
+  medium: { label: '30×24', w: 30, h: 24 },
+  large: { label: '39×32', w: 39, h: 32 }
+};
+const LEVELS = {
+  easy: { label: 'Easy' },
+  normal: { label: 'Normal' },
+  hard: { label: 'Hard' }
+};
+
+function createGame(w, h) {
+  const n = w * h;
+  return {
+    w,
+    h,
+    dot: new Int8Array(n),
+    area: new Int8Array(n),
+    turn: RED,
+    moves: [],
+    seen: new Int32Array(n), // scratch marks for flood fills (compared with `stamp`)
+    stamp: 0,
+    mark: new Int32Array(n), // scratch marks for candidate lists and region de-duplication
+    markStamp: 0
+  };
+}
+
+/** An independent copy (for look-ahead). */
+function cloneGame(game) {
+  return {
+    ...game,
+    dot: game.dot.slice(),
+    area: game.area.slice(),
+    moves: [...game.moves],
+    seen: new Int32Array(game.seen.length),
+    stamp: 0,
+    mark: new Int32Array(game.mark.length),
+    markStamp: 0
+  };
+}
+
+const pointName = (game, index) => '(' + ((index % game.w) + 1) + ', ' + (Math.floor(index / game.w) + 1) + ')';
+const onEdge = (game, index) => {
+  const x = index % game.w;
+  return x === 0 || x === game.w - 1 || index < game.w || index >= game.w * (game.h - 1);
+};
+
+/** A dot of `player` that is not inside the opponent's captured area: part of a wall. */
+const alive = (game, index, player) => game.dot[index] === player && game.area[index] !== other(player);
+
+const canPlace = (game, index) =>
+  Number.isInteger(index) && index >= 0 && index < game.dot.length && game.dot[index] === 0 && game.area[index] === 0;
+
+/** The up to four points sharing a grid line with a point. */
+function sideNeighbours(game, index) {
+  const x = index % game.w;
+  const list = [];
+  if (x > 0) list.push(index - 1);
+  if (x < game.w - 1) list.push(index + 1);
+  if (index >= game.w) list.push(index - game.w);
+  if (index < game.w * (game.h - 1)) list.push(index + game.w);
+  return list;
+}
+
+/** The up to eight points one step away. */
+function neighbours(game, index) {
+  const x = index % game.w;
+  const y = (index - x) / game.w;
+  const list = [];
+  for (let dy = -1; dy <= 1; dy += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      if ((dx || dy) && x + dx >= 0 && x + dx < game.w && y + dy >= 0 && y + dy < game.h) list.push(index + dy * game.w + dx);
+    }
+  }
+  return list;
+}
+
+const wallsAround = (game, index, player) => neighbours(game, index).filter((j) => alive(game, j, player)).length;
+
+/** Fast test: a straight line from the point reaches the edge without meeting a wall of `player`. */
+function rayEscapes(game, start, player) {
+  const { w } = game;
+  const x = start % w;
+  const y = (start - x) / w;
+  const clear = (from, step, count) => {
+    for (let k = 0, i = from; k < count; k += 1, i += step) if (alive(game, i, player)) return false;
+    return true;
+  };
+  return clear(start, -1, x + 1) || clear(start, 1, w - x) || clear(start, -w, y + 1) || clear(start, w, game.h - y);
+}
+
+/** The region of points around `start` closed off from the edge by `player`'s walls, or null if it is open. */
+function enclosedRegion(game, start, player) {
+  if (alive(game, start, player) || rayEscapes(game, start, player)) return null;
+  const stamp = ++game.stamp;
+  const { w } = game;
+  const last = w * (game.h - 1);
+  const region = [start];
+  game.seen[start] = stamp;
+  for (let k = 0; k < region.length; k += 1) {
+    const i = region[k];
+    const x = i % w;
+    if (x === 0 || x === w - 1 || i < w || i >= last) return null;
+    for (const j of [i - 1, i + 1, i - w, i + w]) {
+      if (game.seen[j] !== stamp && !alive(game, j, player)) {
+        game.seen[j] = stamp;
+        region.push(j);
+      }
+    }
+  }
+  return region;
+}
+
+/** Alive dots of `player`'s opponent inside a region. */
+const enemiesIn = (game, region, player) => {
+  let count = 0;
+  for (const i of region) if (alive(game, i, other(player))) count += 1;
+  return count;
+};
+
+function capture(game, region, player) {
+  const taken = enemiesIn(game, region, player);
+  let freed = 0;
+  for (const i of region) {
+    if (game.dot[i] === player && game.area[i] === other(player)) freed += 1;
+    game.area[i] = player;
+  }
+  return { by: player, dots: taken, freed, size: region.length };
+}
+
+/**
+ * Places the dot of the player to move. Returns null for an illegal point, else { index, player, captures }:
+ * captures = [{ by, dots, freed, size }]. The mover's own surroundings come first; if the new dot is still
+ * free afterwards and stands inside an opponent's house, the opponent captures it.
+ */
+function play(game, index) {
+  if (!canPlace(game, index)) return null;
+  const player = game.turn;
+  const opponent = other(player);
+  game.dot[index] = player;
+  game.moves.push(index);
+  const captures = [];
+  // A new loop needs the new dot to link at least two of the player's dots.
+  if (wallsAround(game, index, player) >= 2) {
+    for (const start of sideNeighbours(game, index)) {
+      if (alive(game, start, player)) continue;
+      const region = enclosedRegion(game, start, player);
+      if (region && enemiesIn(game, region, player) > 0) captures.push(capture(game, region, player));
+    }
+  }
+  if (game.area[index] === 0) {
+    const region = enclosedRegion(game, index, opponent);
+    if (region) captures.push(capture(game, region, opponent));
+  }
+  game.turn = opponent;
+  return { index, player, captures };
+}
+
+/** Rebuilds a game from its moves; null if a move is illegal. */
+function replay(w, h, moves) {
+  const game = createGame(w, h);
+  for (const move of moves) if (!play(game, move)) return null;
+  return game;
+}
+
+/** Captured enemy dots per player. */
+function score(game) {
+  const result = { [RED]: 0, [BLUE]: 0 };
+  for (let i = 0; i < game.dot.length; i += 1) {
+    const owner = game.area[i];
+    if (owner && game.dot[i] === other(owner)) result[owner] += 1;
+  }
+  return result;
+}
+
+function freePoints(game) {
+  let count = 0;
+  for (let i = 0; i < game.dot.length; i += 1) if (canPlace(game, i)) count += 1;
+  return count;
+}
+
+/**
+ * Grounding: the dots of `player` that a chain of their own dots does not link to the edge of the board.
+ * When a player grounds, these go to the opponent and the game ends. Dots inside the player's own captured
+ * area are safe and do not count.
+ */
+function ungrounded(game, player) {
+  const stamp = ++game.stamp;
+  const queue = [];
+  for (let i = 0; i < game.dot.length; i += 1) {
+    if (onEdge(game, i) && alive(game, i, player)) {
+      game.seen[i] = stamp;
+      queue.push(i);
+    }
+  }
+  for (let k = 0; k < queue.length; k += 1) {
+    for (const j of neighbours(game, queue[k])) {
+      if (game.seen[j] !== stamp && alive(game, j, player)) {
+        game.seen[j] = stamp;
+        queue.push(j);
+      }
+    }
+  }
+  let count = 0;
+  for (let i = 0; i < game.dot.length; i += 1) if (game.dot[i] === player && game.area[i] === 0 && game.seen[i] !== stamp) count += 1;
+  return count;
+}
+
+/**
+ * The final score. end = { reason: 'full' | 'agreed' | 'ground', by }. Grounding hands the grounding player's
+ * unlinked dots to the opponent. winner = RED, BLUE or 0 for a draw.
+ */
+function result(game, end = null) {
+  const points = score(game);
+  let bonus = 0;
+  if (end?.reason === 'ground') {
+    bonus = ungrounded(game, end.by);
+    points[other(end.by)] += bonus;
+  }
+  const winner = points[RED] === points[BLUE] ? 0 : points[RED] > points[BLUE] ? RED : BLUE;
+  return { points, winner, bonus };
+}
+
+/* ---------- the computer ---------- */
+
+/**
+ * What placing `player`'s dot at `index` would do, without changing the game: the number of enemy dots it
+ * captures, or a negative number when the dot would be caught in an enemy house (a suicide), else 0.
+ */
+function moveValue(game, index, player) {
+  if (!canPlace(game, index)) return null;
+  game.dot[index] = player;
+  let gain = 0;
+  if (wallsAround(game, index, player) >= 2) {
+    const marked = ++game.markStamp;
+    for (const start of sideNeighbours(game, index)) {
+      if (alive(game, start, player) || game.mark[start] === marked) continue;
+      const region = enclosedRegion(game, start, player);
+      if (!region) continue;
+      for (const i of region) game.mark[i] = marked;
+      gain += enemiesIn(game, region, player);
+    }
+  }
+  if (gain === 0) {
+    const region = enclosedRegion(game, index, other(player));
+    if (region) gain = -enemiesIn(game, region, other(player));
+  }
+  game.dot[index] = 0;
+  return gain;
+}
+
+/** Free points within `radius` steps of any dot on the board. */
+function candidates(game, radius = 2) {
+  const list = [];
+  const marked = ++game.markStamp;
+  const { w, h } = game;
+  for (const move of game.moves) {
+    const x = move % w;
+    const y = (move - x) / w;
+    for (let dy = -radius; dy <= radius; dy += 1) {
+      for (let dx = -radius; dx <= radius; dx += 1) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const i = ny * w + nx;
+        if (game.mark[i] !== marked && canPlace(game, i)) {
+          game.mark[i] = marked;
+          list.push(i);
+        }
+      }
+    }
+  }
+  return list;
+}
+
+/** Shape: contact with enemy dots, a few links to own dots, away from the edge, near the middle. */
+function shape(game, index, player) {
+  let own = 0;
+  let enemy = 0;
+  for (const j of neighbours(game, index)) {
+    if (alive(game, j, player)) own += 1;
+    else if (alive(game, j, other(player))) enemy += 1;
+  }
+  const x = index % game.w;
+  const y = (index - x) / game.w;
+  const fromMiddle = Math.abs(x - (game.w - 1) / 2) / game.w + Math.abs(y - (game.h - 1) / 2) / game.h;
+  return enemy * 1.2 + Math.min(own, 3) * 0.8 - Math.max(0, own - 3) - fromMiddle * 1.5 - (onEdge(game, index) ? 1 : 0);
+}
+
+const bestOf = (list, valueOf) => {
+  let best = list[0];
+  let top = -Infinity;
+  for (const item of list) {
+    const value = valueOf(item);
+    if (value > top) {
+      top = value;
+      best = item;
+    }
+  }
+  return best;
+};
+
+/**
+ * A look-ahead score for playing `index`: what it captures, the opponent's best capture in reply and
+ * whether they get two capturing replies (both cannot be blocked), and the mover's capturing moves next.
+ */
+function lookAhead(game, index, near) {
+  const player = game.turn;
+  const copy = cloneGame(game);
+  const move = play(copy, index);
+  const gained = move.captures.reduce((sum, item) => sum + (item.by === player ? item.dots : -item.dots), 0);
+  let danger = 0;
+  let dangers = 0;
+  let threats = 0;
+  for (const point of near) {
+    if (!canPlace(copy, point)) continue;
+    const theirs = moveValue(copy, point, other(player));
+    if (theirs > 0) {
+      dangers += 1;
+      danger = Math.max(danger, theirs);
+    }
+    if (moveValue(copy, point, player) > 0) threats += 1;
+  }
+  return gained * 10 - danger * 8 - (dangers > 1 ? 6 : 0) + (threats > 1 ? 5 : threats);
+}
+
+/**
+ * The computer's move for the player to move. easy: loose shape, takes and blocks only sometimes;
+ * normal: always takes the biggest capture, blocks the opponent's captures, then plays for shape;
+ * hard: the same priorities, but weighs each choice by a look-ahead (its follow-up threats, the opponent's
+ * capturing replies). Returns -1 when the board is full.
+ */
+function chooseMove(game, level, rng) {
+  const player = game.turn;
+  const opponent = other(player);
+  const list = candidates(game, 2);
+  if (!list.length) {
+    const centre = Math.floor(game.h / 2) * game.w + Math.floor(game.w / 2);
+    if (canPlace(game, centre)) return centre + (game.moves.length ? 0 : randomInt(rng, 3) - 1);
+    const free = [];
+    for (let i = 0; i < game.dot.length; i += 1) if (canPlace(game, i)) free.push(i);
+    return free.length ? free[randomInt(rng, free.length)] : -1;
+  }
+  const easy = level === 'easy';
+  const jitter = easy ? 2.5 : level === 'normal' ? 0.6 : 0.2;
+  const own = new Map(list.map((i) => [i, moveValue(game, i, player)]));
+  const theirs = new Map(list.map((i) => [i, moveValue(game, i, opponent)]));
+  const safe = list.filter((i) => own.get(i) >= 0);
+  const pool = safe.length ? safe : list;
+  const noisy = new Map(pool.map((i) => [i, shape(game, i, player) + rng() * jitter]));
+
+  const takes = pool.filter((i) => own.get(i) > 0);
+  const blocks = pool.filter((i) => theirs.get(i) > 0);
+  if (level !== 'hard') {
+    if (takes.length && (!easy || rng() < 0.6)) return bestOf(takes, (i) => own.get(i) * 10 + noisy.get(i));
+    if (blocks.length && (!easy || rng() < 0.35)) return bestOf(blocks, (i) => theirs.get(i) * 10 + noisy.get(i));
+    return bestOf(pool, (i) => noisy.get(i));
+  }
+  // Hard: the same priorities, each choice weighed by what happens next.
+  if (takes.length) return bestOf(takes, (i) => own.get(i) * 10 + lookAhead(game, i, list) * 0.5 + noisy.get(i));
+  if (blocks.length) return bestOf(blocks, (i) => theirs.get(i) * 10 + lookAhead(game, i, list) + noisy.get(i));
+  const shortlist = [...pool].sort((a, b) => noisy.get(b) - noisy.get(a)).slice(0, 24);
+  return bestOf(shortlist, (i) => noisy.get(i) + lookAhead(game, i, list));
+}
+
+/* ---------- drawing captured areas ---------- */
+
+/**
+ * The shape of `player`'s captured territory as triangles of grid points (for the fill) and the outline
+ * (edges used by one triangle only). It covers the captured points and the walls that touch them, so the
+ * outline runs through the dots of the surrounding chains, straight or diagonal.
+ */
+function territory(game, player) {
+  const { w, h } = game;
+  const n = w * h;
+  const inArea = (i) => game.area[i] === player;
+  const inside = new Uint8Array(n);
+  for (let i = 0; i < n; i += 1) if (inArea(i)) inside[i] = 1;
+  for (let i = 0; i < n; i += 1) {
+    if (!inside[i] && alive(game, i, player) && sideNeighbours(game, i).some(inArea)) inside[i] = 1;
+  }
+  const triangles = [];
+  for (let y = 0; y < h - 1; y += 1) {
+    for (let x = 0; x < w - 1; x += 1) {
+      const a = y * w + x;
+      const corners = [a, a + 1, a + w + 1, a + w];
+      const count = inside[a] + inside[a + 1] + inside[a + w + 1] + inside[a + w];
+      if (count === 4 && corners.some(inArea)) {
+        triangles.push([corners[0], corners[1], corners[2]], [corners[0], corners[2], corners[3]]);
+      } else if (count === 3) {
+        // Fill the half-square only when its right-angle corner (opposite the missing one) is captured ground.
+        const missing = corners.findIndex((i) => !inside[i]);
+        if (inArea(corners[(missing + 2) % 4])) triangles.push(corners.filter((_, k) => k !== missing));
+      }
+    }
+  }
+  const uses = new Map();
+  for (const [p, q, r] of triangles) {
+    for (const [u, v] of [[p, q], [q, r], [r, p]]) {
+      const key = u < v ? u * n + v : v * n + u;
+      uses.set(key, (uses.get(key) ?? 0) + 1);
+    }
+  }
+  const outline = [];
+  for (const [key, count] of uses) if (count === 1) outline.push([Math.floor(key / n), key % n]);
+  return { triangles, outline };
+}
+
+// Dots: DOM wiring. Rules, captures, grounding and the computer's moves live in core.js.
+
+const SAVE_KEY = 'games.dots.save';
+const SETTINGS_KEY = 'games.dots.settings';
+const BEST_KEY = 'games.dots.best';
+const SAVE_VERSION = 1;
+const HUMAN = RED; // against the computer you play Red and move first
+const CPU_DELAY = 380;
+const STEP = 10; // grid spacing in SVG units
+const PAD = 8;
+const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+const settings = {
+  mode: 'cpu',
+  level: 'normal',
+  size: window.matchMedia?.('(max-width: 560px)').matches ? 'small' : 'medium',
+  sound: true,
+  confirm: coarse,
+  showLast: true,
+  ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {})
+};
+if (!SIZES[settings.size]) settings.size = 'small';
+if (!LEVELS[settings.level]) settings.level = 'normal';
+if (settings.mode !== 'cpu' && settings.mode !== 'duo') settings.mode = 'cpu';
+
+const ui = { board: $('board'), modes: $('modes'), levels: $('levels'), sizes: $('sizes') };
+const state = {
+  game: null,
+  size: settings.size,
+  mode: settings.mode,
+  level: settings.level,
+  seed: 0,
+  end: null, // { reason: 'full' | 'agreed' | 'ground', by }
+  aim: -1, // the point aimed at with the keyboard or a first tap
+  hover: -1, // the point under the mouse
+  thinking: false
+};
+let cpuTimer = null;
+let lastPointer = 'mouse';
+const layers = {};
+
+/* ---------- sounds (synthesized, see playTones) ---------- */
+
+const SOUNDS = {
+  red: [{ frequency: 720, slide: 560, ms: 55, type: 'triangle', gain: 0.07 }],
+  blue: [{ frequency: 520, slide: 400, ms: 55, type: 'triangle', gain: 0.07 }],
+  capture: [{ frequency: 523, ms: 80, type: 'triangle', gain: 0.07 }, { frequency: 659, ms: 80, at: 75, type: 'triangle', gain: 0.07 }, { frequency: 988, ms: 160, at: 150, type: 'triangle', gain: 0.07 }],
+  captured: [{ frequency: 392, ms: 110, type: 'triangle', gain: 0.06 }, { frequency: 311, ms: 110, at: 100, type: 'triangle', gain: 0.06 }, { frequency: 233, ms: 200, at: 200, type: 'triangle', gain: 0.06 }],
+  invalid: [{ frequency: 190, ms: 110, type: 'square', gain: 0.03 }],
+  aim: [{ frequency: 1100, ms: 25, type: 'triangle', gain: 0.03 }],
+  undo: [{ frequency: 520, slide: 380, ms: 60, type: 'triangle', gain: 0.045 }, { frequency: 380, slide: 300, ms: 50, at: 55, type: 'triangle', gain: 0.035 }],
+  ground: [{ frequency: 300, slide: 120, ms: 260, type: 'sawtooth', gain: 0.03 }],
+  start: [{ frequency: 523, ms: 70, type: 'triangle', gain: 0.05 }, { frequency: 659, ms: 90, at: 75, type: 'triangle', gain: 0.05 }],
+  win: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 340, at: 330 }],
+  lose: [{ frequency: 440, ms: 160 }, { frequency: 370, ms: 160, at: 150 }, { frequency: 294, ms: 420, at: 300 }],
+  draw: [{ frequency: 587, ms: 160 }, { frequency: 587, ms: 260, at: 190 }]
+};
+
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
+}
+
+/* ---------- names ---------- */
+
+const versusCpu = () => state.mode === 'cpu';
+const nameOf = (player) => (versusCpu() ? (player === HUMAN ? 'You' : 'Computer') : PLAYER_NAMES[player]);
+/** The player in a sentence: "you", "the computer", "Red", "Blue". */
+const callOf = (player) => (versusCpu() ? (player === HUMAN ? 'you' : 'the computer') : PLAYER_NAMES[player]);
+const over = () => state.end !== null;
+const humanToMove = () => !over() && !state.thinking && (!versusCpu() || state.game.turn === HUMAN);
+
+/* ---------- the board (SVG) ---------- */
+
+const px = (index) => PAD + (index % state.game.w) * STEP;
+const py = (index) => PAD + Math.floor(index / state.game.w) * STEP;
+
+function buildBoard() {
+  const { w, h } = state.game;
+  const width = (w - 1) * STEP + PAD * 2;
+  const height = (h - 1) * STEP + PAD * 2;
+  ui.board.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  document.body.style.setProperty('--board-ratio', String(width / height));
+  let grid = '';
+  for (let x = 0; x < w; x += 1) grid += 'M' + (PAD + x * STEP) + ' ' + PAD + 'V' + (height - PAD);
+  for (let y = 0; y < h; y += 1) grid += 'M' + PAD + ' ' + (PAD + y * STEP) + 'H' + (width - PAD);
+  layers.paper = createSvg('rect', { class: 'paper', x: 0, y: 0, width, height, rx: 4 });
+  layers.grid = createSvg('path', { class: 'grid', d: grid });
+  layers.fillRed = createSvg('path', { class: 'area red' });
+  layers.fillBlue = createSvg('path', { class: 'area blue' });
+  layers.lineRed = createSvg('path', { class: 'chain red' });
+  layers.lineBlue = createSvg('path', { class: 'chain blue' });
+  layers.dots = createSvg('g', { class: 'stones' });
+  layers.last = createSvg('circle', { class: 'pt-last', r: 4.6 });
+  layers.ghost = createSvg('circle', { class: 'pt-ghost', r: 2.8 });
+  layers.aim = createSvg('circle', { class: 'pt-aim', r: 5.2 });
+  ui.board.replaceChildren(layers.paper, layers.grid, layers.fillRed, layers.fillBlue, layers.lineRed, layers.lineBlue, layers.dots, layers.last, layers.ghost, layers.aim);
+}
+
+function areaPaths(player) {
+  const { triangles, outline } = territory(state.game, player);
+  const at = (i) => px(i) + ' ' + py(i);
+  return {
+    fill: triangles.map(([a, b, c]) => 'M' + at(a) + 'L' + at(b) + 'L' + at(c) + 'Z').join(''),
+    line: outline.map(([a, b]) => 'M' + at(a) + 'L' + at(b)).join('')
+  };
+}
+
+function renderBoard() {
+  const { game } = state;
+  const red = areaPaths(RED);
+  const blue = areaPaths(BLUE);
+  layers.fillRed.setAttribute('d', red.fill);
+  layers.lineRed.setAttribute('d', red.line);
+  layers.fillBlue.setAttribute('d', blue.fill);
+  layers.lineBlue.setAttribute('d', blue.line);
+  const last = game.moves[game.moves.length - 1];
+  const dots = [];
+  for (let i = 0; i < game.dot.length; i += 1) {
+    const player = game.dot[i];
+    if (!player) continue;
+    const dead = !alive(game, i, player);
+    dots.push(createSvg('circle', { class: 'stone ' + (player === RED ? 'red' : 'blue') + (dead ? ' dead' : '') + (i === last ? ' fresh' : ''), cx: px(i), cy: py(i), r: dead ? 2.2 : 2.8 }));
+  }
+  layers.dots.replaceChildren(...dots);
+  layers.last.classList.toggle('on', settings.showLast && last !== undefined);
+  if (last !== undefined) {
+    layers.last.setAttribute('cx', String(px(last)));
+    layers.last.setAttribute('cy', String(py(last)));
+    layers.last.classList.toggle('blue', game.dot[last] === BLUE);
+  }
+  renderPointer();
+}
+
+/** The aim ring and the ghost dot under the mouse. */
+function renderPointer() {
+  const { game } = state;
+  const turnClass = game.turn === RED ? 'red' : 'blue';
+  const ghost = humanToMove() && state.hover >= 0 && canPlace(game, state.hover) ? state.hover : -1;
+  layers.ghost.setAttribute('class', 'pt-ghost ' + turnClass + (ghost >= 0 ? ' on' : ''));
+  if (ghost >= 0) {
+    layers.ghost.setAttribute('cx', String(px(ghost)));
+    layers.ghost.setAttribute('cy', String(py(ghost)));
+  }
+  const aim = !over() && state.aim >= 0 ? state.aim : -1;
+  layers.aim.setAttribute('class', 'pt-aim ' + turnClass + (aim >= 0 ? ' on' : '') + (aim >= 0 && !canPlace(game, aim) ? ' blocked' : ''));
+  if (aim >= 0) {
+    layers.aim.setAttribute('cx', String(px(aim)));
+    layers.aim.setAttribute('cy', String(py(aim)));
+  }
+  ui.board.setAttribute('aria-label', 'Board ' + game.w + ' by ' + game.h + ' points' +
+    (aim >= 0 ? ', aiming at ' + pointName(game, aim) + (canPlace(game, aim) ? ', free' : ', not free') : '') + '. Arrows aim, Enter places.');
+}
+
+function renderHud() {
+  const { game } = state;
+  const final = over() ? result(game, state.end) : null;
+  const points = final ? final.points : score(game);
+  $('hudTurn').textContent = final ? (final.winner ? nameOf(final.winner) + (versusCpu() && final.winner === HUMAN ? ' win' : ' wins') : 'Draw') : state.thinking ? 'Thinking' : nameOf(game.turn);
+  $('hudTurn').className = 'hud-value ' + (final ? (final.winner === RED ? 'red' : final.winner === BLUE ? 'blue' : '') : game.turn === RED ? 'red' : 'blue');
+  $('hudRed').textContent = String(points[RED]);
+  $('hudBlue').textContent = String(points[BLUE]);
+  $('hudRedLabel').textContent = versusCpu() ? 'You take' : 'Red takes';
+  $('hudBlueLabel').textContent = versusCpu() ? 'CPU takes' : 'Blue takes';
+  $('hudFree').textContent = String(freePoints(game));
+  $('undoBtn').disabled = over() || state.thinking || !undoCount();
+  $('groundBtn').disabled = !humanToMove() || !game.moves.length;
+  $('endBtn').disabled = !humanToMove() || !game.moves.length;
+  const record = readRecord();
+  $('record').textContent = record.wins + 'W · ' + record.losses + 'L' + (record.draws ? ' · ' + record.draws + 'D' : '');
+  ui.levels.hidden = settings.mode !== 'cpu';
+  $('newHelper').textContent = settings.mode === 'cpu'
+    ? 'You play Red and move first. 39×32 is the classic tournament board.'
+    : 'Two players on one device: Red moves first. 39×32 is the classic tournament board.';
+}
+
+function render() {
+  renderBoard();
+  renderHud();
+}
+
+/* ---------- record ---------- */
+
+function readRecord() {
+  const raw = storageGet(BEST_KEY, {});
+  const count = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
+  return { wins: count(raw?.wins), losses: count(raw?.losses), draws: count(raw?.draws) };
+}
+
+/* ---------- save and restore ---------- */
+
+function persist() {
+  if (!state.game) return;
+  storageSet(SAVE_KEY, {
+    version: SAVE_VERSION,
+    active: !over() && state.game.moves.length > 0,
+    size: state.size,
+    mode: state.mode,
+    level: state.level,
+    seed: state.seed,
+    moves: state.game.moves,
+    end: state.end
+  });
+}
+
+function restore(saved) {
+  if (!saved || typeof saved !== 'object' || saved.version !== SAVE_VERSION) return false;
+  const size = SIZES[saved.size];
+  if (!size || !LEVELS[saved.level] || (saved.mode !== 'cpu' && saved.mode !== 'duo') || !Array.isArray(saved.moves)) return false;
+  if (!saved.moves.every(Number.isInteger) || !Number.isInteger(saved.seed)) return false;
+  const game = replay(size.w, size.h, saved.moves);
+  if (!game) return false;
+  let end = null;
+  if (saved.end) {
+    const { reason, by } = saved.end;
+    if (!['full', 'agreed', 'ground'].includes(reason) || (reason === 'ground' && by !== RED && by !== BLUE)) return false;
+    end = reason === 'ground' ? { reason, by } : { reason };
+  }
+  Object.assign(state, { game, size: saved.size, mode: saved.mode, level: saved.level, seed: saved.seed >>> 0, end, aim: -1, hover: -1, thinking: false });
+  // The switches show the game on the board.
+  Object.assign(settings, { size: saved.size, mode: saved.mode, level: saved.level });
+  return true;
+}
+
+/* ---------- playing ---------- */
+
+function newGame() {
+  clearTimeout(cpuTimer);
+  const size = SIZES[settings.size];
+  Object.assign(state, {
+    game: createGame(size.w, size.h),
+    size: settings.size,
+    mode: settings.mode,
+    level: settings.level,
+    seed: randomSeed(),
+    end: null,
+    aim: -1,
+    hover: -1,
+    thinking: false
+  });
+  buildBoard();
+  render();
+  persist();
+  sound('start');
+  setStatus('New ' + size.label + ' board. ' + (versusCpu() ? 'You are Red and move first: tap a point where lines cross.' : 'Red moves first: tap a point where lines cross.'), 'info');
+}
+
+function describeMove(move) {
+  const name = nameOf(move.player);
+  const parts = [];
+  for (const item of move.captures) {
+    const taker = nameOf(item.by);
+    if (item.by === move.player) {
+      parts.push(taker + (taker === 'You' ? ' surround ' : ' surrounds ') + item.dots + ' dot(s)' + (item.freed ? ' and free(s) ' + item.freed + ' of ' + (taker === 'You' ? 'yours' : 'its own') : '') + '!');
+    } else {
+      parts.push((move.player === HUMAN && versusCpu() ? 'Your dot' : name + '\'s dot') + ' landed in a house and was captured.');
+    }
+  }
+  return parts.join(' ');
+}
+
+/** Sounds and the status line after a move; then the end check and the computer's reply. */
+function afterMove(move) {
+  const mine = move.captures.filter((item) => item.by === move.player).reduce((sum, item) => sum + item.dots, 0);
+  const lost = move.captures.filter((item) => item.by !== move.player).reduce((sum, item) => sum + item.dots, 0);
+  const humanSide = !versusCpu() || move.player === HUMAN;
+  if (mine) {
+    sound(humanSide ? 'capture' : 'captured');
+    vibrate(humanSide ? [20, 30, 20] : [60]);
+  } else if (lost) {
+    sound(humanSide ? 'captured' : 'capture');
+  } else {
+    sound(move.player === RED ? 'red' : 'blue');
+  }
+  const captures = describeMove(move);
+  render();
+  persist();
+  if (freePoints(state.game) === 0) {
+    finish({ reason: 'full' });
+    return;
+  }
+  const where = pointName(state.game, move.index);
+  if (versusCpu() && state.game.turn !== HUMAN) {
+    setStatus((captures ? captures + ' ' : 'Dot at ' + where + '. ') + 'The computer is thinking…', mine ? 'success' : lost ? 'warning' : 'info');
+    scheduleCpu();
+  } else if (versusCpu()) {
+    setStatus('The computer played ' + where + '. ' + (captures ? captures + ' ' : '') + 'Your move.', mine ? 'error' : lost ? 'success' : 'info');
+  } else {
+    setStatus(PLAYER_NAMES[move.player] + ' at ' + where + '. ' + (captures ? captures + ' ' : '') + PLAYER_NAMES[state.game.turn] + ' to move.', move.captures.length ? 'success' : 'info');
+  }
+}
+
+function humanMove(index) {
+  if (over()) {
+    setStatus('The game is over. Press New game to play again.', 'info');
+    return;
+  }
+  if (!humanToMove()) {
+    setStatus('Wait for the computer\'s move.', 'warning');
+    return;
+  }
+  const { game } = state;
+  if (!canPlace(game, index)) {
+    sound('invalid');
+    setStatus(game.dot[index] ? 'That point is taken. Pick a free point.' : 'That point is inside a captured area: no dots may go there.', 'warning');
+    return;
+  }
+  state.aim = index;
+  afterMove(play(game, index));
+}
+
+function scheduleCpu() {
+  state.thinking = true;
+  renderHud();
+  clearTimeout(cpuTimer);
+  cpuTimer = setTimeout(cpuMove, CPU_DELAY);
+}
+
+function cpuMove() {
+  cpuTimer = null;
+  state.thinking = false;
+  if (over() || !versusCpu() || state.game.turn === HUMAN) return;
+  // A fresh RNG per move, seeded from the game, so a reloaded game continues the same way.
+  const index = chooseMove(state.game, state.level, createRng(state.seed + state.game.moves.length * 7919));
+  if (index < 0) {
+    finish({ reason: 'full' });
+    return;
+  }
+  afterMove(play(state.game, index));
+}
+
+/** Moves to take back: in a game against the computer, your last move and its reply. */
+function undoCount() {
+  const count = state.game.moves.length;
+  if (!versusCpu()) return count ? 1 : 0;
+  if (state.game.turn === HUMAN) return count >= 2 ? 2 : 0;
+  return count ? 1 : 0;
+}
+
+function undo() {
+  const count = undoCount();
+  if (!count || over() || state.thinking) return;
+  const { w, h, moves } = state.game;
+  state.game = replay(w, h, moves.slice(0, moves.length - count));
+  state.aim = -1;
+  sound('undo');
+  render();
+  persist();
+  setStatus('Taken back. ' + nameOf(state.game.turn) + (versusCpu() ? ' — your move.' : ' to move.'), 'info');
+}
+
+async function finish(end) {
+  clearTimeout(cpuTimer);
+  state.thinking = false;
+  state.end = end;
+  state.aim = -1;
+  const final = result(state.game, end);
+  if (versusCpu()) {
+    const record = readRecord();
+    if (!final.winner) record.draws += 1;
+    else if (final.winner === HUMAN) record.wins += 1;
+    else record.losses += 1;
+    storageSet(BEST_KEY, record);
+  }
+  render();
+  persist();
+  const { points, winner, bonus } = final;
+  const scoreLine = 'Red ' + points[RED] + ' : ' + points[BLUE] + ' Blue';
+  const grounded = callOf(end.by);
+  const why = end.reason === 'full' ? 'The board is full.' : end.reason === 'agreed' ? 'Ended by agreement.'
+    : grounded[0].toUpperCase() + grounded.slice(1) + ' grounded: ' + bonus + ' unlinked dot(s) went to ' + callOf(other(end.by)) + '.';
+  const title = !winner ? 'Draw' : versusCpu() ? (winner === HUMAN ? 'You win' : 'The computer wins') : PLAYER_NAMES[winner] + ' wins';
+  sound(!winner ? 'draw' : versusCpu() && winner !== HUMAN ? 'lose' : 'win');
+  vibrate([30, 60, 30]);
+  setStatus(why + ' ' + title + ', ' + scoreLine + '.', !winner ? 'info' : versusCpu() && winner !== HUMAN ? 'error' : 'success');
+  const game = state.game;
+  await new Promise((resolve) => setTimeout(resolve, 900));
+  if (state.game !== game || dialogOpen()) return;
+  const again = await openDialog({
+    title,
+    text: why,
+    details: [['Red', String(points[RED])], ['Blue', String(points[BLUE])], ['Moves', String(game.moves.length)]],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (again) newGame();
+}
+
+async function ground() {
+  if (!humanToMove() || !state.game.moves.length) return;
+  const player = state.game.turn;
+  const preview = result(state.game, { reason: 'ground', by: player });
+  const who = versusCpu() ? 'your' : PLAYER_NAMES[player] + '\'s';
+  const ok = await openDialog({
+    title: 'Ground and finish?',
+    text: 'The game ends now. ' + preview.bonus + ' of ' + who + ' dots are not linked to the edge and go to ' + callOf(other(player)) + '.',
+    details: [['Red', String(preview.points[RED])], ['Blue', String(preview.points[BLUE])]],
+    actions: [{ label: 'Play on', value: false, kind: 'ghost' }, { label: 'Ground', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (!ok || !humanToMove()) return;
+  sound('ground');
+  finish({ reason: 'ground', by: player });
+}
+
+async function endByAgreement() {
+  if (!humanToMove() || !state.game.moves.length) return;
+  const points = score(state.game);
+  if (versusCpu()) {
+    if (points[BLUE] < points[HUMAN]) {
+      sound('invalid');
+      setStatus('The computer will not agree while it is behind. Play on, or press Ground to finish.', 'warning');
+      return;
+    }
+  }
+  const ok = await openDialog({
+    title: 'End the game here?',
+    text: versusCpu() ? 'The computer agrees. The score stays as it is.' : 'Both players agree to stop. The score stays as it is.',
+    details: [['Red', String(points[RED])], ['Blue', String(points[BLUE])]],
+    actions: [{ label: 'Play on', value: false, kind: 'ghost' }, { label: 'End game', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (ok && humanToMove()) finish({ reason: 'agreed' });
+}
+
+async function requestNew() {
+  if (!over() && state.game.moves.length) {
+    const ok = await openDialog({
+      title: 'New game?',
+      text: 'The current game is abandoned. It does not count as a loss.',
+      actions: [{ label: 'Keep playing', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) return;
+  }
+  newGame();
+}
+
+/* ---------- input ---------- */
+
+function pointFromEvent(event) {
+  const rect = ui.board.getBoundingClientRect();
+  const box = ui.board.viewBox.baseVal;
+  if (!rect.width || !box.width) return -1;
+  const x = Math.round((((event.clientX - rect.left) / rect.width) * box.width - PAD) / STEP);
+  const y = Math.round((((event.clientY - rect.top) / rect.height) * box.height - PAD) / STEP);
+  const { w, h } = state.game;
+  return x >= 0 && y >= 0 && x < w && y < h ? y * w + x : -1;
+}
+
+ui.board.addEventListener('pointerdown', (event) => {
+  lastPointer = event.pointerType || 'mouse';
+});
+ui.board.addEventListener('click', (event) => {
+  const point = pointFromEvent(event);
+  if (point < 0) return;
+  const touch = lastPointer === 'touch' || lastPointer === 'pen';
+  lastPointer = 'mouse';
+  if (touch && settings.confirm && state.aim !== point && humanToMove()) {
+    state.aim = point;
+    renderPointer();
+    sound('aim');
+    setStatus(canPlace(state.game, point) ? 'Aiming at ' + pointName(state.game, point) + '. Tap it again to place your dot.' : 'That point is not free. Tap a free point.', canPlace(state.game, point) ? 'info' : 'warning');
+    return;
+  }
+  humanMove(point);
+});
+ui.board.addEventListener('pointermove', (event) => {
+  if (event.pointerType !== 'mouse') return;
+  const point = pointFromEvent(event);
+  if (point !== state.hover) {
+    state.hover = point;
+    renderPointer();
+  }
+});
+ui.board.addEventListener('pointerleave', () => {
+  state.hover = -1;
+  renderPointer();
+});
+ui.board.addEventListener('keydown', (event) => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+  const { w, h, moves } = state.game;
+  if (step) {
+    event.preventDefault();
+    const from = state.aim >= 0 ? state.aim : moves.length ? moves[moves.length - 1] : Math.floor(h / 2) * w + Math.floor(w / 2);
+    const x = Math.min(w - 1, Math.max(0, (from % w) + (state.aim >= 0 ? step[0] : 0)));
+    const y = Math.min(h - 1, Math.max(0, Math.floor(from / w) + (state.aim >= 0 ? step[1] : 0)));
+    state.aim = y * w + x;
+    renderPointer();
+  } else if ((event.key === 'Enter' || event.key === ' ') && state.aim >= 0) {
+    event.preventDefault();
+    humanMove(state.aim);
+  }
+});
+
+$('undoBtn').addEventListener('click', undo);
+$('groundBtn').addEventListener('click', ground);
+$('endBtn').addEventListener('click', endByAgreement);
+$('newBtn').addEventListener('click', requestNew);
+
+function saveSettings() {
+  storageSet(SETTINGS_KEY, settings);
+}
+
+/** A change of mode, level or size starts a new game at once while nothing has been played yet. */
+function choose(key, value, label) {
+  settings[key] = value;
+  saveSettings();
+  if (!state.game.moves.length && !over()) newGame();
+  else {
+    renderHud();
+    setStatus(label + ' from the next game. Press New game to start it.', 'info');
+  }
+}
+
+setSegmented(ui.modes, settings.mode);
+setSegmented(ui.levels, settings.level);
+setSegmented(ui.sizes, settings.size);
+bindSegmented(ui.modes, (value) => choose('mode', value, value === 'cpu' ? 'Against the computer' : 'Two players'));
+bindSegmented(ui.levels, (value) => choose('level', value, LEVELS[value].label + ' computer'));
+bindSegmented(ui.sizes, (value) => choose('size', value, 'The ' + SIZES[value].label + ' board'));
+for (const [id, key] of [['optSound', 'sound'], ['optConfirm', 'confirm'], ['optLast', 'showLast']]) {
+  $(id).checked = Boolean(settings[key]);
+  $(id).addEventListener('change', (event) => {
+    settings[key] = event.target.checked;
+    saveSettings();
+    if (state.aim >= 0 && key === 'confirm') state.aim = -1;
+    renderBoard();
+  });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (dialogOpen() || !event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === 'z' || event.key === 'Z') {
+    event.preventDefault();
+    undo();
+  }
+});
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+/* ---------- start ---------- */
+
+if (restore(storageGet(SAVE_KEY, null))) {
+  setSegmented(ui.modes, settings.mode);
+  setSegmented(ui.levels, settings.level);
+  setSegmented(ui.sizes, settings.size);
+  buildBoard();
+  render();
+  if (over()) {
+    const final = result(state.game, state.end);
+    setStatus('The last game is over: Red ' + final.points[RED] + ' : ' + final.points[BLUE] + ' Blue. Press New game to play again.', 'info');
+  } else if (versusCpu() && state.game.turn !== HUMAN) {
+    setStatus('Welcome back. The computer is thinking…', 'info');
+    scheduleCpu();
+  } else {
+    setStatus('Welcome back. ' + (versusCpu() ? 'Your move.' : PLAYER_NAMES[state.game.turn] + ' to move.'), 'info');
+  }
+} else {
+  newGame();
+}
+initPage();
+</script>
+</body>
+</html>
