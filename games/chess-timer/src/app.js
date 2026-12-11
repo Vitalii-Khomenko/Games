@@ -9,7 +9,13 @@ const SETTINGS_KEY = 'games.chess-timer.settings';
 const SAVE_KEY = 'games.chess-timer.save';
 const $ = (id) => document.getElementById(id);
 
-const settings = { minutes: 5, increment: 0, faceToFace: true, vibrate: true, sound: false, wake: true, ...storageGet(SETTINGS_KEY, {}) };
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = { minutes: 5, increment: 0, faceToFace: true, vibrate: true, sound: true, wake: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+// Until 2.1 sound was off by default, so a stored "off" was usually never chosen: switch it on once.
+if (settings.soundDefault !== 2) {
+  settings.sound = true;
+  settings.soundDefault = 2;
+}
 const ui = {
   setup: $('setupScreen'),
   clock: $('clockScreen'),
@@ -32,6 +38,7 @@ let frameId = null;
 let wakeLock = null;
 let suppressClick = false;
 let lowWarned = [false, false];
+let lastTick = -1; // the last whole second that ticked in the final ten
 
 /* ---------- setup screen ---------- */
 
@@ -154,8 +161,13 @@ function render() {
     ui.notes[player].textContent = note;
     if (clock.isLow(player) && !lowWarned[player] && clock.running && active) {
       lowWarned[player] = true;
-      beep(990, 90);
-      setTimeout(() => beep(990, 90), 160);
+      sound('low');
+    } else if (clock.running && active && time <= 10000) {
+      const second = Math.ceil(time / 1000);
+      if (second !== lastTick && second > 0) {
+        lastTick = second;
+        sound('tick');
+      }
     }
   }
   ui.clock.classList.toggle('paused', clock.started && !clock.running && !clock.over);
@@ -180,7 +192,7 @@ function stopLoop() {
 }
 
 function onFlag() {
-  beep(440, 600, 0.09);
+  sound('flag');
   haptic([200, 100, 200]);
   releaseWake();
   persist();
@@ -197,7 +209,8 @@ function tapSide(player) {
   }
   if (result === 'switch' || result === 'start') {
     haptic(18);
-    beep(result === 'start' ? 660 : 520, 35);
+    sound(result === 'start' ? 'start' : 'switch');
+    lastTick = -1;
     requestWake();
   }
   persist();
@@ -207,6 +220,7 @@ function tapSide(player) {
 
 function pauseClock() {
   if (clock?.pause(performance.now())) {
+    sound('pause');
     releaseWake();
     persist();
     render();
@@ -217,6 +231,7 @@ function togglePause() {
   if (!clock || clock.over || !clock.started) return;
   if (clock.running) pauseClock();
   else if (clock.resume(performance.now())) {
+    sound('resume');
     requestWake();
     persist();
     loop();
@@ -237,6 +252,7 @@ async function confirmReset() {
     clock = new ChessClock({ minutes: clock.baseMs / 60000, increment: clock.incrementMs / 1000 });
     storageRemove(SAVE_KEY);
     lowWarned = [false, false];
+    sound('reset');
     render();
   } else if (wasRunning) {
     togglePause();
@@ -249,8 +265,20 @@ function haptic(pattern) {
   if (settings.vibrate) vibrate(pattern);
 }
 
-function beep(frequency, ms, gain = 0.05) {
-  if (settings.sound) playTones([{ frequency, ms, gain }]);
+/* Synthesized sounds (see playTones): a two-part "clack" for the clock button, ticks in the last ten seconds. */
+const SOUNDS = {
+  start: [{ frequency: 660, ms: 60, type: 'triangle', gain: 0.07 }, { frequency: 990, ms: 100, at: 70, type: 'triangle', gain: 0.07 }],
+  switch: [{ frequency: 1700, slide: 900, ms: 25, type: 'square', gain: 0.025 }, { frequency: 260, slide: 130, ms: 55, type: 'triangle', gain: 0.1 }],
+  tick: [{ frequency: 1900, ms: 18, type: 'square', gain: 0.018 }],
+  low: [{ frequency: 990, ms: 90, type: 'triangle', gain: 0.06 }, { frequency: 990, ms: 90, at: 160, type: 'triangle', gain: 0.06 }],
+  flag: [{ frequency: 880, ms: 170, type: 'square', gain: 0.04 }, { frequency: 880, ms: 170, at: 230, type: 'square', gain: 0.04 }, { frequency: 440, ms: 650, at: 460, type: 'square', gain: 0.045 }],
+  pause: [{ frequency: 560, slide: 360, ms: 100, type: 'triangle', gain: 0.05 }],
+  resume: [{ frequency: 360, slide: 560, ms: 100, type: 'triangle', gain: 0.05 }],
+  reset: [{ frequency: 700, slide: 1100, ms: 120, type: 'triangle', gain: 0.05 }]
+};
+
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
 }
 
 async function requestWake() {

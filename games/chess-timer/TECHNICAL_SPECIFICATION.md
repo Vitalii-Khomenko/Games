@@ -26,8 +26,9 @@
 
 - Player 1 is the bottom half (`#side0`), Player 2 the top half (`#side1`), turned 180° in face-to-face mode.
 - Input on `pointerdown` for instant response; the click that follows is suppressed; keyboard clicks still work.
-- The loop runs only while the clock runs and redraws at display rate. Sound: `playTones()` (shared), beeps at
-  the switch, in the last 10 s and at the flag. Vibration on switch and flag.
+- The loop runs only while the clock runs and redraws at display rate. Sounds (`SOUNDS` in `app.js`, played by the
+  shared `playTones()`, on by default): start, switch click, a tick per second in the last 10 s, low-time
+  warning, flag alarm, pause, resume, reset. Vibration on switch and flag.
 - Wake Lock is requested while running and released on pause; it is re-requested when the page becomes visible.
 
 ## Storage
@@ -35,4 +36,4 @@
 | Key | Content |
 | --- | --- |
 | `games.chess-timer.save` | `{ active, clock: snapshot }` — written on every switch, pause and on `pagehide` |
-| `games.chess-timer.settings` | `{ minutes, increment, faceToFace, vibrate, sound, wake }` |
+| `games.chess-timer.settings` | `{ minutes, increment, faceToFace, vibrate, sound, wake, soundDefault }` (`soundDefault: 2` marks the 2.1 sound-on migration) |

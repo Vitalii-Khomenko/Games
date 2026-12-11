@@ -20,6 +20,7 @@ matches the number on its right and the sum of each column matches the number be
 - Live sums: each sum shows the current total and turns green when met, amber while open, red when it is
   already too high or complete but wrong.
 - Hint, Check, undo, timer, cells-left counter, best time per level (without hints).
+- Sounds (switch in Options): a chime when a row or column hits its target, a buzz when a sum goes over.
 - The game in progress is saved automatically.
 
 ## Controls

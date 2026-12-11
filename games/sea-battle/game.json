@@ -1,0 +1,12 @@
+{
+  "name": "sea-battle",
+  "title": "Sea Battle",
+  "version": "1.0.0",
+  "order": 5,
+  "summary": "The classic grid naval battle against the computer: place ten ships of four sizes on a 10×10 grid, then call your shots. A hit earns another shot. Three levels.",
+  "tagline": "Classic naval battle",
+  "glyph": "⌖",
+  "icon": "M50 16A34 34 0 1 1 49.99 16Z M50 24A26 26 0 1 0 50.01 24Z M46 4h8v22h-8Z M46 74h8v22h-8Z M4 46h22v8h-22Z M74 46h22v8h-22Z M50 41A9 9 0 1 1 49.99 41Z",
+  "accent": "orange",
+  "tags": ["Strategy", "Classic", "1 player"]
+}

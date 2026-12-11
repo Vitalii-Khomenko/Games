@@ -1,0 +1,2100 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="orange">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-gisSpomgsSNTKbTprCCwexZfFAgIiwh0kxl+5ygbCX4='; style-src 'sha256-KbezW0gSq1xpNwAVMY2wktEWCEEcuPIdVgQ3K34pLFo='; worker-src 'none'">
+<meta name="description" content="The classic grid naval battle against the computer: place ten ships of four sizes on a 10×10 grid, then call your shots. A hit earns another shot. Three levels.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sea Battle">
+<meta name="format-detection" content="telephone=no">
+<title>Sea Battle · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23fb923c%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20transform%3D%27translate(12%2010)%20scale(.4)%27%20fill%3D%27%23fb923c%27%20d%3D%27M50%2016A34%2034%200%201%201%2049.99%2016Z%20M50%2024A26%2026%200%201%200%2050.01%2024Z%20M46%204h8v22h-8Z%20M46%2074h8v22h-8Z%20M4%2046h22v8h-22Z%20M74%2046h22v8h-22Z%20M50%2041A9%209%200%201%201%2049.99%2041Z%27%2F%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Sea Battle: two 10×10 grids with coordinates, ship hulls, shot markers and fleet trackers. */
+.game-sea-battle {
+  --stage-width: 820px;
+  --water: #e4eef9;
+  --water-line: #c9d8ea;
+  --hull: #5b6b82;
+  --hull-line: #34425a;
+  --hit: var(--err);
+  --miss: #6b86a6;
+}
+:root[data-theme="dark"] .game-sea-battle {
+  --water: #0a1727;
+  --water-line: #17283e;
+  --hull: #7d8ca3;
+  --hull-line: #b9c6d8;
+  --miss: #5f7a9a;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.seas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.phase-setup .seas { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); }
+.sea { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sea-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sea .frame { padding: 8px; }
+.turn-enemy .sea.enemy .frame { opacity: 0.72; }
+.phase-battle:not(.turn-enemy) .sea.enemy .frame { box-shadow: var(--accent-glow), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent); }
+.turn-enemy .sea.own .frame { border-color: color-mix(in srgb, var(--err) 55%, var(--border)); }
+
+/* ---------- grid ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 2px;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.axis {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: calc(100cqi / 11 * 0.36);
+  font-weight: 600;
+  color: var(--muted);
+}
+.cell {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--water-line);
+  border-radius: 3px;
+  background: var(--water);
+  cursor: default;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+.cell.target { cursor: crosshair; }
+.cell.target:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--water)); }
+.board.placing .cell { cursor: pointer; }
+.cell.last { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent); z-index: 1; }
+
+/* ---------- ship hulls: bow and stern rounded, middle parts joined across the gap ---------- */
+.cell.ship::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--hull-line);
+  border-radius: 4px;
+  background: var(--hull);
+}
+.cell.ship.solo::before { inset: 18%; border-radius: 40%; }
+.cell.ship.h::before { left: -2px; right: -2px; border-left: 0; border-right: 0; border-radius: 0; }
+.cell.ship.h.start::before { left: 12%; border-left: 2px solid var(--hull-line); border-radius: 45% 0 0 45%; }
+.cell.ship.h.end::before { right: 16%; border-right: 2px solid var(--hull-line); border-radius: 0 4px 4px 0; }
+.cell.ship.v::before { top: -2px; bottom: -2px; border-top: 0; border-bottom: 0; border-radius: 0; }
+.cell.ship.v.start::before { top: 12%; border-top: 2px solid var(--hull-line); border-radius: 45% 45% 0 0; }
+.cell.ship.v.end::before { bottom: 16%; border-bottom: 2px solid var(--hull-line); border-radius: 0 0 4px 4px; }
+.cell.ship.sunk::before { background: color-mix(in srgb, var(--err) 30%, var(--panel-2)); border-color: var(--err); }
+.cell.ship.sunk { background: color-mix(in srgb, var(--err) 10%, var(--water)); }
+.cell.ship.reveal::before { background: transparent; border-style: dashed; border-color: var(--accent); }
+.sea.own .cell.ship:not(.sunk)::before { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); }
+.board.placing .cell.ship::before { border-color: var(--accent); }
+
+/* Preview while placing. */
+.cell.pv-ok { background: color-mix(in srgb, var(--ok) 34%, var(--water)); border-color: var(--ok); }
+.cell.pv-bad { background: color-mix(in srgb, var(--err) 30%, var(--water)); border-color: var(--err); }
+
+/* ---------- shot markers (symbols in the template; colours through custom properties) ---------- */
+.mk { position: absolute; inset: 6%; width: 88%; height: 88%; display: none; pointer-events: none; z-index: 1; }
+.mk.on { display: block; }
+.mk-cross { fill: none; stroke: var(--hit); stroke-width: 13; stroke-linecap: round; }
+.mk-dot { fill: var(--miss); }
+.mk-ring { fill: none; stroke: var(--miss); stroke-width: 4; opacity: 0.45; }
+.cell.hit:not(.ship) { background: color-mix(in srgb, var(--err) 14%, var(--water)); }
+.cell.hit .mk { animation: mk-pop 0.22s ease-out; }
+@keyframes mk-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- fleet trackers ---------- */
+.tracker { display: flex; flex-wrap: wrap; gap: 6px 8px; min-height: 12px; }
+.trk { display: inline-flex; gap: 2px; }
+.trk i { width: 10px; height: 10px; border-radius: 2px; background: var(--hull); border: 1px solid var(--hull-line); }
+.trk.gone i { background: transparent; border-color: var(--err); opacity: 0.6; }
+.trk.waiting i { background: transparent; border: 1px dashed var(--muted); }
+.trk.held i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.trk.placed i { background: var(--hull); }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+/* Phones and tablets: the enemy grid first and full width, your fleet smaller below it. */
+@media (max-width: 700px) {
+  .seas { grid-template-columns: minmax(0, 1fr); }
+  .phase-battle .sea.own, .phase-over .sea.own { width: min(100%, 320px); justify-self: center; }
+  .sea .frame { padding: 5px; }
+  .board { gap: 1px; }
+  .cell.ship.h::before { left: -1px; right: -1px; }
+  .cell.ship.v::before { top: -1px; bottom: -1px; }
+}
+@media (min-width: 901px) {
+  .phase-setup .seas { width: min(100%, 520px, calc(100svh - 250px)); }
+}
+</style>
+</head>
+<body class="game game-sea-battle">
+<!-- Shot markers: original artwork for this project (STYLE_GUIDE.md §6). Colours come from CSS. -->
+<svg class="defs" aria-hidden="true" focusable="false" width="0" height="0">
+  <defs>
+    <symbol id="mk-miss" viewBox="0 0 100 100"><circle class="mk-ring" cx="50" cy="50" r="24"/><circle class="mk-dot" cx="50" cy="50" r="10"/></symbol>
+    <symbol id="mk-mark" viewBox="0 0 100 100"><circle class="mk-dot" cx="50" cy="50" r="7"/></symbol>
+    <symbol id="mk-hit" viewBox="0 0 100 100"><path class="mk-cross" d="M27 27 L73 73 M73 27 L27 73"/></symbol>
+  </defs>
+</svg>
+
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 16A34 34 0 1 1 49.99 16Z M50 24A26 26 0 1 0 50.01 24Z M46 4h8v22h-8Z M46 74h8v22h-8Z M4 46h22v8h-22Z M74 46h22v8h-22Z M50 41A9 9 0 1 1 49.99 41Z"/></svg></span>
+    <div class="brand-text">
+      <h1>Sea Battle</h1>
+      <p class="brand-sub">Classic naval battle</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Loading…</p>
+
+  <main class="layout">
+    <section id="stage" class="stage" aria-label="Battle">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudTurn">Setup</span><span class="hud-label">Turn</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudShots">0</span><span class="hud-label">Your shots</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudAccuracy">—</span><span class="hud-label">Accuracy</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudFleets">10 : 10</span><span class="hud-label">You : Foe</span></div>
+      </div>
+
+      <div id="seas" class="seas">
+        <div id="enemySea" class="sea enemy">
+          <div class="sea-head"><span class="label">Enemy waters</span><span id="enemyLeft" class="chip push">10 afloat</span></div>
+          <div class="frame"><div id="enemyBoard" class="board" role="group" aria-label="Enemy waters: tap a cell to fire"></div></div>
+          <div id="enemyTracker" class="tracker" aria-label="Enemy fleet"></div>
+        </div>
+        <div id="ownSea" class="sea own">
+          <div class="sea-head"><span class="label">Your fleet</span><span id="ownLeft" class="chip push">10 afloat</span></div>
+          <div class="frame"><div id="ownBoard" class="board" role="group" aria-label="Your fleet"></div></div>
+          <div id="ownTracker" class="tracker" aria-label="Your fleet"></div>
+        </div>
+      </div>
+
+      <div id="setupBar" class="actions grid-4" role="toolbar" aria-label="Placing ships">
+        <button id="rotateBtn" class="button" type="button">Rotate</button>
+        <button id="randomBtn" class="button" type="button">Random</button>
+        <button id="clearBtn" class="button" type="button">Clear</button>
+        <button id="battleBtn" class="button primary" type="button">Battle</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Wins and losses"></span>
+        </header>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Opponent">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
+        </div>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+        <p id="bestLine" class="helper">Easy shoots at random, Normal finishes every ship it hits, Hard plays the odds.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Vibrate on hits<input id="optVibrate" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Each side has <b>10 ships</b>: one of 4 cells, two of 3, three of 2 and four of 1.</li>
+          <li>Ships are straight and never touch, not even at a corner.</li>
+          <li>Place your fleet: tap a cell to drop the next ship, tap a ship to pick it up, <b>Rotate</b> turns it. Or press <b>Random</b>.</li>
+          <li>Take turns firing at the other grid. A hit (<b>×</b>) earns another shot; a miss (<b>•</b>) passes the turn.</li>
+          <li>Sink all ten enemy ships first to win. Water around a sunk ship is marked for you.</li>
+        </ul>
+        <p class="helper keys">Keyboard: arrows move, <kbd>Enter</kbd> fires or places, <kbd>R</kbd> rotates.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · sea-battle v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Sea Battle: pure rules, fleet placement and the computer's shots. No DOM; unit-tested in tests/core.test.mjs.
+
+const SIZE = 10;
+const CELLS = SIZE * SIZE;
+const COLUMNS = 'ABCDEFGHIJ';
+/** The classic fleet: one 4-cell ship, two 3-cell, three 2-cell and four 1-cell ships. Ships never touch. */
+const FLEET = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+const SHIP_NAMES = { 4: 'battleship', 3: 'cruiser', 2: 'destroyer', 1: 'torpedo boat' };
+const LEVELS = {
+  easy: { label: 'Easy' },
+  normal: { label: 'Normal' },
+  hard: { label: 'Hard' }
+};
+
+/** States of a cell in a board's shot grid. MARK = water that is known without a shot (next to a hit or a sunk ship). */
+const EMPTY = 0;
+const MISS = 1;
+const HIT = 2;
+const MARK = 3;
+
+const rowOfCell = (index) => Math.floor(index / SIZE);
+const colOfCell = (index) => index % SIZE;
+/** "A1" … "J10": letter for the column, number for the row. */
+const cellName = (index) => COLUMNS[colOfCell(index)] + (rowOfCell(index) + 1);
+const shipName = (size) => size + '-cell ' + SHIP_NAMES[size];
+
+/** Cells of a ship { row, col, size, vertical }, from its first cell. */
+function shipCells({ row, col, size, vertical }) {
+  const cells = [];
+  for (let i = 0; i < size; i += 1) cells.push((row + (vertical ? i : 0)) * SIZE + col + (vertical ? 0 : i));
+  return cells;
+}
+
+function inBounds({ row, col, size, vertical }) {
+  return Number.isInteger(row) && Number.isInteger(col) && row >= 0 && col >= 0 &&
+    (vertical ? row + size : row + 1) <= SIZE && (vertical ? col + 1 : col + size) <= SIZE;
+}
+
+const OFFSETS8 = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+const around = (index, offsets) => {
+  const row = rowOfCell(index);
+  const col = colOfCell(index);
+  const list = [];
+  for (const [dr, dc] of offsets) {
+    const r = row + dr;
+    const c = col + dc;
+    if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) list.push(r * SIZE + c);
+  }
+  return list;
+};
+/** The up to eight cells around a cell. */
+const neighbours = (index) => around(index, OFFSETS8);
+/** The up to four cells that share a side with a cell. */
+const sideNeighbours = (index) => around(index, [[-1, 0], [0, -1], [0, 1], [1, 0]]);
+const diagonals = (index) => around(index, [[-1, -1], [-1, 1], [1, -1], [1, 1]]);
+
+/** Cells that a new ship may not use: the ships themselves and the ring of water around each. */
+function blocked(ships) {
+  const taken = new Set();
+  for (const ship of ships) {
+    for (const cell of shipCells(ship)) {
+      taken.add(cell);
+      for (const near of neighbours(cell)) taken.add(near);
+    }
+  }
+  return taken;
+}
+
+/** True when `ship` fits on the grid without touching any of `ships`, even at a corner. */
+function canPlace(ships, ship) {
+  if (!inBounds(ship)) return false;
+  const taken = blocked(ships);
+  return shipCells(ship).every((cell) => !taken.has(cell));
+}
+
+/** Sizes still to place, largest first. */
+function missingSizes(ships) {
+  const left = [...FLEET];
+  for (const ship of ships) {
+    const at = left.indexOf(ship.size);
+    if (at >= 0) left.splice(at, 1);
+  }
+  return left;
+}
+
+const fleetComplete = (ships) => ships.length === FLEET.length && missingSizes(ships).length === 0;
+
+/** A random legal layout of the whole fleet. */
+function randomFleet(rng, sizes = FLEET) {
+  for (let attempt = 0; attempt < 200; attempt += 1) {
+    const ships = [];
+    for (const size of sizes) {
+      const taken = blocked(ships);
+      const options = [];
+      for (const vertical of size > 1 ? [false, true] : [false]) {
+        for (let row = 0; row < SIZE; row += 1) {
+          for (let col = 0; col < SIZE; col += 1) {
+            const ship = { row, col, size, vertical };
+            if (inBounds(ship) && shipCells(ship).every((cell) => !taken.has(cell))) options.push(ship);
+          }
+        }
+      }
+      if (!options.length) break;
+      ships.push(options[randomInt(rng, options.length)]);
+    }
+    if (ships.length === sizes.length) return ships;
+  }
+  throw new Error('No layout found for the fleet.');
+}
+
+/**
+ * Checks ships read from storage: well-formed, inside the grid, not touching, and sizes from the fleet.
+ * Returns clean copies, or null.
+ */
+function validFleet(raw, { complete = false } = {}) {
+  if (!Array.isArray(raw) || raw.length > FLEET.length) return null;
+  const ships = [];
+  const left = [...FLEET];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') return null;
+    const ship = { row: item.row, col: item.col, size: item.size, vertical: item.vertical === true };
+    const at = left.indexOf(ship.size);
+    if (at < 0 || !canPlace(ships, ship)) return null;
+    left.splice(at, 1);
+    ships.push(ship);
+  }
+  if (complete && left.length) return null;
+  return ships;
+}
+
+/* ---------- a board: ships and the shots fired at them ---------- */
+
+const createBoard = (ships) => ({ ships: ships.map((ship) => ({ ...ship })), shots: new Array(CELLS).fill(EMPTY) });
+
+const shipAt = (ships, index) => ships.find((ship) => shipCells(ship).includes(index)) ?? null;
+const isSunk = (board, ship) => shipCells(ship).every((cell) => board.shots[cell] === HIT);
+const allSunk = (board) => board.ships.every((ship) => isSunk(board, ship));
+const shipsLeft = (board) => board.ships.filter((ship) => !isSunk(board, ship)).length;
+
+/** Shots fired at a board and how many of them hit. */
+function shotStats(board) {
+  let shots = 0;
+  let hits = 0;
+  for (const state of board.shots) {
+    if (state === MISS || state === HIT) shots += 1;
+    if (state === HIT) hits += 1;
+  }
+  return { shots, hits };
+}
+
+/** A board from storage: a valid full fleet and shots that agree with it. Returns a clean board, or null. */
+function restoreBoard(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const ships = validFleet(raw.ships, { complete: true });
+  if (!ships || !Array.isArray(raw.shots) || raw.shots.length !== CELLS) return null;
+  const board = createBoard(ships);
+  for (let index = 0; index < CELLS; index += 1) {
+    const state = raw.shots[index];
+    if (![EMPTY, MISS, HIT, MARK].includes(state)) return null;
+    const ship = shipAt(ships, index) !== null;
+    if ((state === HIT && !ship) || ((state === MISS || state === MARK) && ship)) return null;
+    board.shots[index] = state;
+  }
+  return board;
+}
+
+/**
+ * Fires at a cell. Mutates the board and returns { result, ship, marked }:
+ * result = 'miss' | 'hit' | 'sunk' | 'repeat' (already fired there) | 'known' (marked water: refused unless
+ * `intoMarked`, then it is an ordinary miss — the Easy computer does not read the marks);
+ * marked = cells newly marked as water (diagonals of a hit; the ring around a sunk ship).
+ */
+function fire(board, index, intoMarked = false) {
+  const state = board.shots[index];
+  if (state === MISS || state === HIT) return { result: 'repeat', ship: null, marked: [] };
+  if (state === MARK && !intoMarked) return { result: 'known', ship: null, marked: [] };
+  const ship = shipAt(board.ships, index);
+  if (!ship) {
+    board.shots[index] = MISS;
+    return { result: 'miss', ship: null, marked: [] };
+  }
+  board.shots[index] = HIT;
+  const marked = [];
+  const mark = (cell) => {
+    if (board.shots[cell] === EMPTY) {
+      board.shots[cell] = MARK;
+      marked.push(cell);
+    }
+  };
+  // Ships are straight and never touch, so the corners of a hit are always water.
+  for (const cell of diagonals(index)) mark(cell);
+  if (!isSunk(board, ship)) return { result: 'hit', ship, marked };
+  for (const cell of shipCells(ship)) for (const near of neighbours(cell)) mark(near);
+  return { result: 'sunk', ship, marked };
+}
+
+/* ---------- the computer's shots ---------- */
+
+/**
+ * What a shooter may know about a board: 0 unknown, 1 water (missed), 2 hit (ship afloat), 3 sunk,
+ * 4 water known without a shot (marked); and the sizes of the ships afloat.
+ */
+function knowledge(board) {
+  const grid = new Array(CELLS).fill(0);
+  for (let index = 0; index < CELLS; index += 1) {
+    const state = board.shots[index];
+    if (state === MISS) grid[index] = 1;
+    else if (state === MARK) grid[index] = 4;
+    else if (state === HIT) grid[index] = 2;
+  }
+  const remaining = [];
+  for (const ship of board.ships) {
+    if (isSunk(board, ship)) for (const cell of shipCells(ship)) grid[cell] = 3;
+    else remaining.push(ship.size);
+  }
+  return { grid, remaining };
+}
+
+/** Hits of ships still afloat, grouped into connected lines (one group per wounded ship). */
+function woundedGroups(grid) {
+  const seen = new Set();
+  const groups = [];
+  for (let index = 0; index < CELLS; index += 1) {
+    if (grid[index] !== 2 || seen.has(index)) continue;
+    const group = [];
+    const stack = [index];
+    seen.add(index);
+    while (stack.length) {
+      const cell = stack.pop();
+      group.push(cell);
+      for (const near of sideNeighbours(cell)) {
+        if (grid[near] === 2 && !seen.has(near)) {
+          seen.add(near);
+          stack.push(near);
+        }
+      }
+    }
+    groups.push(group.sort((a, b) => a - b));
+  }
+  return groups;
+}
+
+/** Unknown cells that can continue a wounded ship: its line ends, or all four sides of a single hit. */
+function targetCells(grid, group, free) {
+  const open = (cell) => cell >= 0 && free(grid[cell]);
+  if (group.length === 1) return sideNeighbours(group[0]).filter(open);
+  const first = group[0];
+  const last = group[group.length - 1];
+  const vertical = colOfCell(first) === colOfCell(last);
+  const ends = vertical
+    ? [first - SIZE, last + SIZE]
+    : [colOfCell(first) > 0 ? first - 1 : -1, colOfCell(last) < SIZE - 1 ? last + 1 : -1];
+  return ends.filter((cell) => cell >= 0 && cell < CELLS && open(cell));
+}
+
+/**
+ * How many placements of the ships afloat cover each unknown cell. With `cover`, only placements that
+ * include every cell of that wounded group count (target mode); otherwise placements must avoid hits.
+ */
+function density(view, cover = null) {
+  const score = new Array(CELLS).fill(0);
+  for (const size of view.remaining) {
+    if (cover && size < cover.length) continue;
+    for (const vertical of size > 1 ? [false, true] : [false]) {
+      for (let row = 0; row < SIZE; row += 1) {
+        for (let col = 0; col < SIZE; col += 1) {
+          const ship = { row, col, size, vertical };
+          if (!inBounds(ship)) continue;
+          const cells = shipCells(ship);
+          let hits = 0;
+          let fits = true;
+          for (const cell of cells) {
+            const state = view.grid[cell];
+            if (state === 1 || state === 3 || state === 4) fits = false;
+            else if (state === 2) hits += 1;
+          }
+          if (!fits) continue;
+          if (cover ? hits !== cover.length || !cover.every((cell) => cells.includes(cell)) : hits > 0) continue;
+          for (const cell of cells) if (view.grid[cell] === 0) score[cell] += 1;
+        }
+      }
+    }
+  }
+  return score;
+}
+
+const pickOne = (list, rng) => list[randomInt(rng, list.length)];
+
+/** The highest-scoring cells among `cells` (ties broken by the RNG). */
+function bestCell(score, cells, rng) {
+  let top = -1;
+  let ties = [];
+  for (const cell of cells) {
+    if (score[cell] > top) {
+      top = score[cell];
+      ties = [cell];
+    } else if (score[cell] === top) ties.push(cell);
+  }
+  return pickOne(ties, rng);
+}
+
+/**
+ * The computer's next shot at a board, from public knowledge only (shots, hits, sunk ships).
+ * easy: random shots that often ignore the marked water, follows up a hit only half the time;
+ * normal: hunts on a checkerboard, then finishes every wounded ship;
+ * hard: shoots where the most fleet layouts still fit, in hunt and target mode.
+ */
+function chooseShot(view, level, rng) {
+  const blind = level === 'easy' && rng() < 0.5; // Easy reads the marked water only every other shot
+  const free = blind ? (state) => state === 0 || state === 4 : (state) => state === 0;
+  const unknown = [];
+  for (let index = 0; index < CELLS; index += 1) if (free(view.grid[index])) unknown.push(index);
+  if (!unknown.length) return -1;
+  const group = woundedGroups(view.grid)[0];
+  const targets = group ? targetCells(view.grid, group, free) : [];
+  if (targets.length && (level !== 'easy' || rng() < 0.5)) {
+    return level === 'hard' ? bestCell(density(view, group), targets, rng) : pickOne(targets, rng);
+  }
+  if (level === 'hard') return bestCell(density(view), unknown, rng);
+  if (level === 'normal') {
+    const smallest = Math.min(...view.remaining);
+    const parity = unknown.filter((index) => (rowOfCell(index) + colOfCell(index)) % 2 === 0);
+    if (smallest > 1 && parity.length) return pickOne(parity, rng);
+  }
+  return pickOne(unknown, rng);
+}
+
+// Sea Battle: DOM wiring. Rules, fleet checks and the computer's shots live in core.js.
+
+const SAVE_KEY = 'games.sea-battle.save';
+const SETTINGS_KEY = 'games.sea-battle.settings';
+const BEST_KEY = 'games.sea-battle.best';
+const SAVE_VERSION = 1;
+const ENEMY_DELAY = 700; // ms between the computer's shots, so each one can be followed
+const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = { level: 'normal', sound: true, vibrate: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+if (!LEVELS[settings.level]) settings.level = 'normal';
+
+const ui = {
+  stage: $('stage'),
+  enemyBoard: $('enemyBoard'),
+  ownBoard: $('ownBoard'),
+  enemyTracker: $('enemyTracker'),
+  ownTracker: $('ownTracker'),
+  levels: $('levels')
+};
+
+const game = {
+  phase: 'setup', // setup → battle → over
+  level: settings.level,
+  seed: 0,
+  fleet: [], // the player's ships while placing them
+  held: null, // the ship being placed: { size, vertical }
+  preview: -1, // the cell under the pointer or focus while placing
+  player: null, // board: the player's ships and the computer's shots at them
+  enemy: null, // board: the computer's ships and the player's shots at them
+  turn: 'player',
+  aiShots: 0,
+  lastPlayer: -1,
+  lastEnemy: -1,
+  winner: null
+};
+let enemyTimer = null;
+const seaCells = { own: [], enemy: [] };
+
+/* ---------- sounds and haptics (synthesized, see playTones) ---------- */
+
+const SOUNDS = {
+  place: [{ frequency: 520, slide: 360, ms: 70, type: 'triangle', gain: 0.08 }],
+  pickup: [{ frequency: 360, slide: 560, ms: 70, type: 'triangle', gain: 0.06 }],
+  rotate: [{ frequency: 440, slide: 700, ms: 60, type: 'triangle', gain: 0.05 }, { frequency: 700, slide: 440, ms: 60, at: 60, type: 'triangle', gain: 0.04 }],
+  random: [{ frequency: 400, ms: 40, type: 'triangle', gain: 0.05 }, { frequency: 520, ms: 40, at: 50, type: 'triangle', gain: 0.05 }, { frequency: 660, ms: 60, at: 100, type: 'triangle', gain: 0.05 }],
+  invalid: [{ frequency: 190, ms: 120, type: 'square', gain: 0.03 }],
+  start: [{ frequency: 392, ms: 90, type: 'triangle', gain: 0.07 }, { frequency: 523, ms: 90, at: 100, type: 'triangle', gain: 0.07 }, { frequency: 784, ms: 200, at: 200, type: 'triangle', gain: 0.07 }],
+  miss: [{ frequency: 900, slide: 260, ms: 180, type: 'sine', gain: 0.07 }, { frequency: 300, slide: 160, ms: 200, at: 70, type: 'sine', gain: 0.04 }],
+  hit: [{ frequency: 170, slide: 55, ms: 260, type: 'square', gain: 0.05 }, { frequency: 620, slide: 220, ms: 90, type: 'sawtooth', gain: 0.025 }],
+  sunk: [
+    { frequency: 150, slide: 40, ms: 480, type: 'square', gain: 0.06 }, { frequency: 330, slide: 110, ms: 260, at: 30, type: 'sawtooth', gain: 0.025 },
+    { frequency: 659, ms: 100, at: 300, type: 'triangle', gain: 0.06 }, { frequency: 988, ms: 160, at: 400, type: 'triangle', gain: 0.06 }
+  ],
+  enemyMiss: [{ frequency: 620, slide: 220, ms: 170, type: 'sine', gain: 0.05 }],
+  struck: [{ frequency: 120, slide: 45, ms: 300, type: 'square', gain: 0.055 }],
+  lost: [{ frequency: 130, slide: 35, ms: 520, type: 'square', gain: 0.06 }, { frequency: 392, ms: 120, at: 280, type: 'triangle', gain: 0.05 }, { frequency: 311, ms: 200, at: 400, type: 'triangle', gain: 0.05 }],
+  win: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 360, at: 330 }],
+  lose: [{ frequency: 440, ms: 160 }, { frequency: 370, ms: 160, at: 150 }, { frequency: 294, ms: 420, at: 300 }]
+};
+
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
+}
+
+function haptic(pattern) {
+  if (settings.vibrate) vibrate(pattern);
+}
+
+/* ---------- boards ---------- */
+
+function buildSea(container, side) {
+  const list = [];
+  container.append(createNode('span', 'axis corner'));
+  for (const letter of COLUMNS) container.append(createNode('span', 'axis', letter));
+  for (let row = 0; row < SIZE; row += 1) {
+    container.append(createNode('span', 'axis', String(row + 1)));
+    for (let col = 0; col < SIZE; col += 1) {
+      const index = row * SIZE + col;
+      const cell = createNode('button', 'cell');
+      cell.type = 'button';
+      cell.dataset.index = String(index);
+      cell.tabIndex = index === 0 ? 0 : -1;
+      const mark = createSvg('svg', { class: 'mk', viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' });
+      mark.append(createSvg('use', { href: '#mk-hit' }));
+      cell.append(mark);
+      list.push(cell);
+      container.append(cell);
+    }
+  }
+  container.addEventListener('click', (event) => {
+    const cell = event.target.closest('.cell');
+    if (!cell) return;
+    rove(list, Number(cell.dataset.index));
+    if (side === 'own') onOwnCell(Number(cell.dataset.index));
+    else onEnemyCell(Number(cell.dataset.index));
+  });
+  container.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
+    const cell = event.target.closest('.cell');
+    if (!step || !cell) return;
+    event.preventDefault();
+    const index = Number(cell.dataset.index);
+    const row = Math.min(SIZE - 1, Math.max(0, Math.floor(index / SIZE) + step[0]));
+    const col = Math.min(SIZE - 1, Math.max(0, (index % SIZE) + step[1]));
+    rove(list, row * SIZE + col);
+    list[row * SIZE + col].focus();
+  });
+  return list;
+}
+
+/** One focusable cell per board (roving tabindex). */
+function rove(list, index) {
+  for (const cell of list) cell.tabIndex = -1;
+  list[index].tabIndex = 0;
+}
+
+/** Ship part classes: a hull drawn from bow to stern across cells. */
+function hullClass(ship, index) {
+  if (ship.size === 1) return ' ship solo';
+  const at = shipCells(ship).indexOf(index);
+  return ' ship ' + (ship.vertical ? 'v' : 'h') + (at === 0 ? ' start' : at === ship.size - 1 ? ' end' : ' mid');
+}
+
+function owners(ships) {
+  const owner = new Array(CELLS).fill(null);
+  for (const ship of ships) for (const cell of shipCells(ship)) owner[cell] = ship;
+  return owner;
+}
+
+const MARKS = { [HIT]: '#mk-hit', [MISS]: '#mk-miss', [MARK]: '#mk-mark' };
+
+function paintMark(cell, state) {
+  const mark = cell.firstChild;
+  const href = MARKS[state];
+  mark.classList.toggle('on', Boolean(href));
+  if (href) mark.firstChild.setAttribute('href', href);
+}
+
+/** The ship being placed at the preview cell: its cells on the grid and whether it may go there. */
+function previewShip() {
+  if (game.phase !== 'setup' || !game.held || game.preview < 0) return null;
+  const ship = { row: Math.floor(game.preview / SIZE), col: game.preview % SIZE, ...game.held };
+  const cells = [];
+  for (let i = 0; i < ship.size; i += 1) {
+    const row = ship.row + (ship.vertical ? i : 0);
+    const col = ship.col + (ship.vertical ? 0 : i);
+    if (row < SIZE && col < SIZE) cells.push(row * SIZE + col);
+  }
+  return { ship, cells, ok: canPlace(game.fleet, ship) };
+}
+
+function renderOwn() {
+  const setup = game.phase === 'setup';
+  const board = game.player;
+  const ships = setup ? game.fleet : board.ships;
+  const owner = owners(ships);
+  const preview = previewShip();
+  seaCells.own.forEach((cell, index) => {
+    const ship = owner[index];
+    const state = setup ? 0 : board.shots[index];
+    const sunk = ship && !setup && isSunk(board, ship);
+    let className = 'cell' + (ship ? hullClass(ship, index) : '') + (sunk ? ' sunk' : '') + (state === HIT ? ' hit' : '') +
+      (index === game.lastEnemy && !setup ? ' last' : '');
+    if (preview?.cells.includes(index)) className += preview.ok ? ' pv-ok' : ' pv-bad';
+    cell.className = className;
+    paintMark(cell, state);
+    cell.setAttribute('aria-label', cellName(index) + ', ' + (ship ? (sunk ? 'your sunk ship' : 'your ship') : 'water') +
+      (state === HIT ? ', hit' : state === MISS ? ', enemy missed' : ''));
+  });
+  ui.ownBoard.classList.toggle('placing', setup);
+}
+
+function renderEnemy() {
+  const board = game.enemy;
+  const owner = board ? owners(board.ships) : [];
+  const over = game.phase === 'over';
+  const canFire = game.phase === 'battle' && game.turn === 'player';
+  seaCells.enemy.forEach((cell, index) => {
+    const state = board ? board.shots[index] : 0;
+    const ship = board ? owner[index] : null;
+    const sunk = ship && isSunk(board, ship);
+    const shown = sunk || (over && ship);
+    cell.className = 'cell' + (shown ? hullClass(ship, index) + (sunk ? ' sunk' : ' reveal') : '') + (state === HIT ? ' hit' : '') +
+      (index === game.lastPlayer ? ' last' : '') + (canFire && state === 0 ? ' target' : '');
+    paintMark(cell, state);
+    const what = sunk ? 'sunk ship' : state === HIT ? 'hit' : state === MISS ? 'miss' : state === MARK ? 'open water' : shown ? 'enemy ship' : 'not fired at';
+    cell.setAttribute('aria-label', cellName(index) + ', ' + what);
+  });
+}
+
+/** Ship tiles in fleet order; `classOf(size, nth)` names the state of the nth ship of that size. */
+function renderTracker(node, classOf, label) {
+  const seen = {};
+  node.replaceChildren(...FLEET.map((size) => {
+    seen[size] = (seen[size] ?? 0) + 1;
+    const item = createNode('span', 'trk ' + classOf(size, seen[size]));
+    item.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < size; i += 1) item.append(createNode('i'));
+    return item;
+  }));
+  node.setAttribute('aria-label', label);
+}
+
+const countBySize = (ships) => ships.reduce((counts, ship) => ({ ...counts, [ship.size]: (counts[ship.size] ?? 0) + 1 }), {});
+
+function renderTrackers() {
+  if (game.phase === 'setup') {
+    const placed = countBySize(game.fleet);
+    const heldSize = game.held?.size;
+    let heldShown = false;
+    renderTracker(ui.ownTracker, (size, nth) => {
+      if (nth <= (placed[size] ?? 0)) return 'placed';
+      if (size === heldSize && !heldShown) {
+        heldShown = true;
+        return 'held';
+      }
+      return 'waiting';
+    }, 'Ships placed: ' + game.fleet.length + ' of ' + FLEET.length);
+    return;
+  }
+  for (const [board, node, who] of [[game.player, ui.ownTracker, 'Your fleet'], [game.enemy, ui.enemyTracker, 'Enemy fleet']]) {
+    const sunk = countBySize(board.ships.filter((ship) => isSunk(board, ship)));
+    renderTracker(node, (size, nth) => (nth <= (sunk[size] ?? 0) ? 'gone' : 'afloat'), who + ': ' + shipsLeft(board) + ' of ' + FLEET.length + ' afloat');
+  }
+}
+
+function renderHud() {
+  const battle = game.phase !== 'setup';
+  $('hudTurn').textContent = !battle ? 'Setup' : game.phase === 'over' ? (game.winner === 'player' ? 'Won' : 'Lost') : game.turn === 'player' ? 'You' : 'Enemy';
+  const { shots, hits } = battle ? shotStats(game.enemy) : { shots: 0, hits: 0 };
+  $('hudShots').textContent = String(shots);
+  $('hudAccuracy').textContent = shots ? Math.round((hits / shots) * 100) + '%' : '—';
+  const mine = battle ? shipsLeft(game.player) : game.fleet.length;
+  const theirs = battle ? shipsLeft(game.enemy) : FLEET.length;
+  $('hudFleets').textContent = mine + ' : ' + theirs;
+  $('ownLeft').textContent = battle ? mine + ' afloat' : game.fleet.length + ' / ' + FLEET.length + ' placed';
+  $('enemyLeft').textContent = theirs + ' afloat';
+  const record = readRecord();
+  $('record').textContent = record.wins + 'W · ' + record.losses + 'L';
+  $('record').title = record.wins + ' win(s), ' + record.losses + ' loss(es)' + (record.fewest ? ', best win in ' + record.fewest + ' shots' : '');
+}
+
+function renderSetupBar() {
+  const setup = game.phase === 'setup';
+  $('setupBar').hidden = !setup;
+  $('rotateBtn').disabled = !setup || !game.held || game.held.size === 1;
+  $('rotateBtn').textContent = game.held?.vertical ? 'Rotate ↔' : 'Rotate ↕';
+  $('clearBtn').disabled = !setup || !game.fleet.length;
+  $('battleBtn').disabled = !setup || !fleetComplete(game.fleet);
+}
+
+function render() {
+  ui.stage.className = 'stage phase-' + game.phase + (game.phase === 'battle' && game.turn === 'enemy' ? ' turn-enemy' : '');
+  $('enemySea').hidden = game.phase === 'setup';
+  renderOwn();
+  if (game.phase !== 'setup') renderEnemy();
+  renderTrackers();
+  renderHud();
+  renderSetupBar();
+}
+
+/* ---------- record ---------- */
+
+function readRecord() {
+  const raw = storageGet(BEST_KEY, {});
+  const count = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
+  return {
+    wins: count(raw?.wins),
+    losses: count(raw?.losses),
+    fewest: Number.isInteger(raw?.fewest) && raw.fewest >= 20 ? raw.fewest : null
+  };
+}
+
+/* ---------- save and restore ---------- */
+
+function persist() {
+  storageSet(SAVE_KEY, {
+    version: SAVE_VERSION,
+    active: game.phase === 'battle',
+    phase: game.phase,
+    level: game.level,
+    seed: game.seed,
+    turn: game.turn,
+    aiShots: game.aiShots,
+    lastPlayer: game.lastPlayer,
+    lastEnemy: game.lastEnemy,
+    fleet: game.fleet,
+    player: game.player,
+    enemy: game.enemy
+  });
+}
+
+function restore(saved) {
+  if (!saved || typeof saved !== 'object' || saved.version !== SAVE_VERSION) return false;
+  const level = LEVELS[saved.level] ? saved.level : settings.level;
+  const cellOr = (value) => (Number.isInteger(value) && value >= 0 && value < CELLS ? value : -1);
+  if (saved.phase === 'setup') {
+    const fleet = validFleet(saved.fleet);
+    if (!fleet) return false;
+    Object.assign(game, { phase: 'setup', level, fleet, player: null, enemy: null, winner: null, lastPlayer: -1, lastEnemy: -1 });
+    holdNext();
+    return true;
+  }
+  if (saved.phase !== 'battle' && saved.phase !== 'over') return false;
+  const player = restoreBoard(saved.player);
+  const enemy = restoreBoard(saved.enemy);
+  if (!player || !enemy || !Number.isInteger(saved.seed)) return false;
+  const winner = allSunk(enemy) ? 'player' : allSunk(player) ? 'enemy' : null;
+  if ((saved.phase === 'over') !== Boolean(winner)) return false;
+  Object.assign(game, {
+    phase: saved.phase,
+    level,
+    seed: saved.seed >>> 0,
+    fleet: player.ships.map((ship) => ({ ...ship })),
+    held: null,
+    player,
+    enemy,
+    turn: winner ?? (saved.turn === 'enemy' ? 'enemy' : 'player'),
+    aiShots: Number.isInteger(saved.aiShots) && saved.aiShots >= 0 ? saved.aiShots : 0,
+    lastPlayer: cellOr(saved.lastPlayer),
+    lastEnemy: cellOr(saved.lastEnemy),
+    winner
+  });
+  return true;
+}
+
+/* ---------- placing the fleet ---------- */
+
+/** Takes the largest ship still to place, keeping the current orientation. */
+function holdNext() {
+  const missing = missingSizes(game.fleet);
+  game.held = missing.length ? { size: missing[0], vertical: game.held?.vertical ?? false } : null;
+}
+
+function startSetup() {
+  clearTimeout(enemyTimer);
+  enemyTimer = null;
+  const fleet = game.player ? game.player.ships.map((ship) => ({ ...ship })) : game.fleet;
+  Object.assign(game, { phase: 'setup', level: settings.level, fleet, player: null, enemy: null, turn: 'player', aiShots: 0, lastPlayer: -1, lastEnemy: -1, winner: null });
+  holdNext();
+  render();
+  persist();
+  if (fleetComplete(game.fleet)) setStatus('Your last layout is kept. Tap a ship to move it, Random for a new one, or press Battle.', 'info');
+  else setStatus('Place your ships: tap a cell to drop the ' + shipName(game.held.size) + ', or press Random.', 'info');
+}
+
+function onOwnCell(index) {
+  if (game.phase !== 'setup') {
+    if (game.phase === 'battle') setStatus('This is your fleet. Fire at the enemy waters.', 'info');
+    return;
+  }
+  const ship = owners(game.fleet)[index];
+  if (ship) {
+    game.fleet = game.fleet.filter((other) => other !== ship);
+    game.held = { size: ship.size, vertical: ship.vertical };
+    game.preview = ship.row * SIZE + ship.col;
+    sound('pickup');
+    render();
+    persist();
+    setStatus('Picked up a ' + shipName(ship.size) + '. Tap a cell to place it' + (ship.size > 1 ? '; Rotate turns it.' : '.'), 'info');
+    return;
+  }
+  if (!game.held) {
+    setStatus('Your fleet is ready. Tap a ship to move it, or press Battle.', 'info');
+    return;
+  }
+  const placing = { row: Math.floor(index / SIZE), col: index % SIZE, ...game.held };
+  if (!canPlace(game.fleet, placing)) {
+    sound('invalid');
+    setStatus(inBounds(placing) ? 'Ships may not touch, not even at a corner. Try another cell.' : 'The ' + shipName(placing.size) + ' does not fit there. Try another cell or rotate it.', 'warning');
+    return;
+  }
+  game.fleet = [...game.fleet, placing];
+  holdNext();
+  sound('place');
+  haptic(10);
+  render();
+  persist();
+  if (game.held) setStatus(cellName(index) + ': placed. Next: the ' + shipName(game.held.size) + '.', 'info');
+  else setStatus('Fleet ready. Press Battle to start — or tap a ship to move it.', 'success');
+}
+
+function rotate() {
+  if (game.phase !== 'setup' || !game.held || game.held.size === 1) return;
+  game.held = { ...game.held, vertical: !game.held.vertical };
+  sound('rotate');
+  render();
+  setStatus('The ' + shipName(game.held.size) + ' is now ' + (game.held.vertical ? 'vertical' : 'horizontal') + '.', 'info');
+}
+
+function randomLayout() {
+  if (game.phase !== 'setup') return;
+  game.fleet = randomFleet(createRng(randomSeed()));
+  game.held = null;
+  sound('random');
+  render();
+  persist();
+  setStatus('A random fleet is ready. Press Battle, Random again, or tap a ship to move it.', 'success');
+}
+
+function clearFleet() {
+  if (game.phase !== 'setup') return;
+  game.fleet = [];
+  holdNext();
+  sound('pickup');
+  render();
+  persist();
+  setStatus('The grid is empty. Tap a cell to place the ' + shipName(game.held.size) + '.', 'info');
+}
+
+function startBattle() {
+  if (game.phase !== 'setup') return;
+  if (!fleetComplete(game.fleet)) {
+    setStatus('Place all ' + FLEET.length + ' ships first (' + game.fleet.length + ' placed).', 'warning');
+    return;
+  }
+  game.seed = randomSeed();
+  Object.assign(game, {
+    phase: 'battle',
+    level: settings.level,
+    player: createBoard(game.fleet),
+    enemy: createBoard(randomFleet(createRng(game.seed))),
+    held: null,
+    preview: -1,
+    turn: 'player',
+    aiShots: 0,
+    lastPlayer: -1,
+    lastEnemy: -1
+  });
+  sound('start');
+  render();
+  persist();
+  setStatus('Battle stations! You fire first: tap a cell in the enemy waters. A hit earns another shot.', 'info');
+  rove(seaCells.enemy, 0);
+}
+
+/* ---------- the battle ---------- */
+
+function onEnemyCell(index) {
+  if (game.phase !== 'battle') return;
+  if (game.turn !== 'player') {
+    setStatus('Hold fire — the enemy is shooting.', 'warning');
+    return;
+  }
+  const { result, ship } = fire(game.enemy, index);
+  const name = cellName(index);
+  if (result === 'repeat' || result === 'known') {
+    sound('invalid');
+    setStatus(result === 'repeat' ? 'You already fired at ' + name + '. Pick another cell.' : name + ' is open water: ships never touch. Pick another cell.', 'warning');
+    return;
+  }
+  game.lastPlayer = index;
+  if (result === 'miss') {
+    game.turn = 'enemy';
+    sound('miss');
+    setStatus(name + ': miss. The enemy is aiming…', 'info');
+    scheduleEnemy();
+  } else if (result === 'hit') {
+    sound('hit');
+    haptic(25);
+    setStatus(name + ': hit! Fire again.', 'success');
+  } else {
+    if (allSunk(game.enemy)) {
+      finish('player');
+      return;
+    }
+    sound('sunk');
+    haptic([30, 40, 60]);
+    setStatus(name + ': you sank a ' + shipName(ship.size) + '! ' + shipsLeft(game.enemy) + ' enemy ship(s) left. Fire again.', 'success');
+  }
+  render();
+  persist();
+}
+
+function scheduleEnemy() {
+  clearTimeout(enemyTimer);
+  enemyTimer = setTimeout(enemyFire, ENEMY_DELAY);
+}
+
+function enemyFire() {
+  enemyTimer = null;
+  if (game.phase !== 'battle' || game.turn !== 'enemy') return;
+  // A fresh, reproducible RNG per shot, so a reloaded game continues the same way.
+  const rng = createRng((game.seed ^ 0x5bd1e995) + game.aiShots * 7919);
+  const index = chooseShot(knowledge(game.player), game.level, rng);
+  if (index < 0) return;
+  game.aiShots += 1;
+  const { result, ship } = fire(game.player, index, game.level === 'easy');
+  const name = cellName(index);
+  game.lastEnemy = index;
+  if (result === 'miss') {
+    game.turn = 'player';
+    sound('enemyMiss');
+    setStatus('The enemy fired at ' + name + ' and missed. Your turn.', 'info');
+  } else if (result === 'hit') {
+    sound('struck');
+    haptic(40);
+    setStatus('The enemy hit your ship at ' + name + '. It fires again…', 'error');
+    scheduleEnemy();
+  } else {
+    if (allSunk(game.player)) {
+      finish('enemy');
+      return;
+    }
+    sound('lost');
+    haptic([60, 40, 60]);
+    setStatus('The enemy sank your ' + shipName(ship.size) + ' at ' + name + '. It fires again…', 'error');
+    scheduleEnemy();
+  }
+  render();
+  persist();
+}
+
+async function finish(winner) {
+  clearTimeout(enemyTimer);
+  enemyTimer = null;
+  Object.assign(game, { phase: 'over', winner, turn: winner });
+  const record = readRecord();
+  const { shots, hits } = shotStats(game.enemy);
+  const newBest = winner === 'player' && (!record.fewest || shots < record.fewest);
+  if (winner === 'player') record.wins += 1;
+  else record.losses += 1;
+  if (newBest) record.fewest = shots;
+  storageSet(BEST_KEY, record);
+  render();
+  persist();
+  sound(winner === 'player' ? 'win' : 'lose');
+  haptic([40, 60, 40]);
+  const accuracy = Math.round((hits / Math.max(1, shots)) * 100) + '%';
+  if (winner === 'player') setStatus('Victory! You sank the whole enemy fleet in ' + shots + ' shots (' + accuracy + ' accuracy).', 'success');
+  else setStatus('Defeat: your last ship went down. The enemy ships still afloat are shown on its grid.', 'error');
+  const board = game.enemy;
+  await new Promise((resolve) => setTimeout(resolve, 1100));
+  if (game.enemy !== board || dialogOpen()) return;
+  const again = await openDialog({
+    title: winner === 'player' ? (newBest ? 'Victory · best ever' : 'Victory') : 'Defeat',
+    text: winner === 'player' ? 'Every enemy ship is on the sea floor.' : 'The enemy found all ten of your ships.',
+    details: [['Shots', String(shots)], ['Hits', String(hits)], ['Accuracy', accuracy], ['Your ships left', String(shipsLeft(game.player))]],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (again) startSetup();
+}
+
+async function requestNew() {
+  if (game.phase === 'battle' && shotStats(game.enemy).shots > 0) {
+    const ok = await openDialog({
+      title: 'New game?',
+      text: 'The current battle is abandoned. It does not count as a loss.',
+      actions: [{ label: 'Keep fighting', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) return;
+  }
+  startSetup();
+}
+
+/* ---------- events ---------- */
+
+seaCells.own = buildSea(ui.ownBoard, 'own');
+seaCells.enemy = buildSea(ui.enemyBoard, 'enemy');
+
+const showPreview = (index) => {
+  if (game.phase !== 'setup' || game.preview === index) return;
+  game.preview = index;
+  renderOwn();
+};
+ui.ownBoard.addEventListener('pointerover', (event) => {
+  const cell = event.target.closest('.cell');
+  if (cell && event.pointerType !== 'touch') showPreview(Number(cell.dataset.index));
+});
+ui.ownBoard.addEventListener('pointerleave', () => showPreview(-1));
+ui.ownBoard.addEventListener('focusin', (event) => {
+  const cell = event.target.closest('.cell');
+  if (cell && cell.matches(':focus-visible')) showPreview(Number(cell.dataset.index));
+});
+ui.ownBoard.addEventListener('focusout', () => showPreview(-1));
+
+$('rotateBtn').addEventListener('click', rotate);
+$('randomBtn').addEventListener('click', randomLayout);
+$('clearBtn').addEventListener('click', clearFleet);
+$('battleBtn').addEventListener('click', startBattle);
+$('newBtn').addEventListener('click', requestNew);
+setSegmented(ui.levels, settings.level);
+bindSegmented(ui.levels, (level) => {
+  settings.level = level;
+  storageSet(SETTINGS_KEY, settings);
+  if (game.phase === 'setup') {
+    game.level = level;
+    persist();
+    setStatus('Opponent: ' + LEVELS[level].label + '.', 'info');
+  } else {
+    setStatus('The ' + LEVELS[level].label + ' opponent plays from the next game. Press New game to switch now.', 'info');
+  }
+});
+for (const [id, key] of [['optSound', 'sound'], ['optVibrate', 'vibrate']]) {
+  $(id).checked = Boolean(settings[key]);
+  $(id).addEventListener('change', (event) => {
+    settings[key] = event.target.checked;
+    storageSet(SETTINGS_KEY, settings);
+  });
+}
+
+document.addEventListener('keydown', (event) => {
+  if (dialogOpen() || event.ctrlKey || event.altKey || event.metaKey || event.target.closest?.('input, .segmented')) return;
+  if (event.key === 'r' || event.key === 'R') {
+    event.preventDefault();
+    rotate();
+  }
+});
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+/* ---------- start ---------- */
+
+if (restore(storageGet(SAVE_KEY, null))) {
+  render();
+  if (game.phase === 'battle') {
+    const left = shipsLeft(game.enemy);
+    setStatus('Welcome back — ' + left + ' enemy ship(s) still afloat. ' + (game.turn === 'player' ? 'Your turn.' : 'The enemy is aiming…'), 'info');
+    if (game.turn === 'enemy') scheduleEnemy();
+  } else if (game.phase === 'over') {
+    setStatus(game.winner === 'player' ? 'You won the last battle. Press New game for another.' : 'You lost the last battle. Press New game for a rematch.', game.winner === 'player' ? 'success' : 'warning');
+  } else {
+    setStatus(game.held ? 'Keep placing: tap a cell to drop the ' + shipName(game.held.size) + ', or press Random.' : 'Fleet ready. Press Battle to start.', 'info');
+  }
+} else {
+  startSetup();
+}
+initPage();
+</script>
+</body>
+</html>

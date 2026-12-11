@@ -56,6 +56,13 @@ runE2e('sudoku: play, mistakes, undo, solve, restore', async (t, browser) => {
     await browser.eval(click('dialog[open] .dialog-actions .button.ghost'));
   });
 
+  await t.test('the Sounds switch is on by default and is saved', async () => {
+    assert.equal(await browser.eval('document.getElementById("optSound").checked'), true);
+    await browser.eval(click('#optSound'));
+    assert.equal(await browser.eval('JSON.parse(localStorage.getItem("games.sudoku.settings")).sound'), false);
+    await browser.eval(click('#optSound'));
+  });
+
   await t.test('theme, and no sideways scrolling on a phone', async () => {
     await assertThemeToggles(browser);
     await assertNoHorizontalScroll(browser, 375);

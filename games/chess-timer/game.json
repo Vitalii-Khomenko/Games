@@ -1,7 +1,7 @@
 {
   "name": "chess-timer",
   "title": "Chess Clock",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "order": 2,
   "summary": "Full-screen two-player chess clock for a phone on the table: presets, Fischer increment, face-to-face layout, pause and saved state.",
   "tagline": "Two-player game clock",

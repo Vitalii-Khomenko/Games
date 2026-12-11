@@ -15,7 +15,8 @@ A full-screen two-player chess clock for a phone or tablet lying between the pla
 - Big digits, the side to move glows; tenths of a second in the last 20 seconds, a warning colour in the
   last 10, a clear "Time up" when a flag falls.
 - Face-to-face layout (the far side is turned 180°), move counters per player.
-- Pause and resume, reset with confirmation, full screen, sound and vibration options.
+- Pause and resume, reset with confirmation, full screen.
+- Sounds (on by default): a click on every move, ticks in the last ten seconds, a flag alarm; vibration.
 - Keeps the screen awake while the clock runs (Wake Lock, where the browser supports it).
 - A paused or running game survives reloads and closing the tab: *Resume* brings it back.
 

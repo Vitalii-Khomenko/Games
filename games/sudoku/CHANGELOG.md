@@ -1,5 +1,13 @@
 # Changelog — Sudoku
 
+## 3.1.0 — 2026-12-11
+
+### Added
+- Sounds, with a *Sounds* switch in Options (on by default): placing a digit, a wrong digit, notes, erase,
+  undo, hint, Check, a chime for a finished row, column or box (only while mistakes are shown), and a jingle
+  for the solved puzzle.
+- `games.sudoku.settings` gains `sound` (missing means on).
+
 ## 3.0.0 — 2026-12-10
 
 Rewritten for the Games collection (previously the `Sudoku-2.0` repository).

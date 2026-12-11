@@ -5,7 +5,7 @@
 | File | Role |
 | --- | --- |
 | `src/core.js` | Levels, line sums, solution counter, generator, evaluation |
-| `src/app.js` | Board with sum cells, keypad, history, hints, timer, best times, persistence |
+| `src/app.js` | Board with sum cells, keypad, history, hints, timer, best times, sounds, persistence |
 | `tests/core.test.mjs` | Uniqueness and open-cell targets for 100 puzzles, ambiguity detection, evaluation states |
 | `tests/e2e.test.mjs` | Real browsers: level switch, live sums, solving a puzzle |
 
@@ -39,3 +39,4 @@ Check); with a unique solution this is the same as "cannot be part of any soluti
 | --- | --- |
 | `games.crossnumber.save` | `{ active, level, seed, entries, hints, elapsed, solved }` |
 | `games.crossnumber.best` | `{ easy: ms, … }` |
+| `games.crossnumber.settings` | `{ sound }` |

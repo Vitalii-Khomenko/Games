@@ -1,0 +1,128 @@
+/* Sea Battle: two 10×10 grids with coordinates, ship hulls, shot markers and fleet trackers. */
+.game-sea-battle {
+  --stage-width: 820px;
+  --water: #e4eef9;
+  --water-line: #c9d8ea;
+  --hull: #5b6b82;
+  --hull-line: #34425a;
+  --hit: var(--err);
+  --miss: #6b86a6;
+}
+:root[data-theme="dark"] .game-sea-battle {
+  --water: #0a1727;
+  --water-line: #17283e;
+  --hull: #7d8ca3;
+  --hull-line: #b9c6d8;
+  --miss: #5f7a9a;
+}
+
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.seas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.phase-setup .seas { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); }
+.sea { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sea-head { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+.sea .frame { padding: 8px; }
+.turn-enemy .sea.enemy .frame { opacity: 0.72; }
+.phase-battle:not(.turn-enemy) .sea.enemy .frame { box-shadow: var(--accent-glow), 0 0 26px color-mix(in srgb, var(--accent) 22%, transparent); }
+.turn-enemy .sea.own .frame { border-color: color-mix(in srgb, var(--err) 55%, var(--border)); }
+
+/* ---------- grid ---------- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 2px;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.axis {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: calc(100cqi / 11 * 0.36);
+  font-weight: 600;
+  color: var(--muted);
+}
+.cell {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--water-line);
+  border-radius: 3px;
+  background: var(--water);
+  cursor: default;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
+.cell.target { cursor: crosshair; }
+.cell.target:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--water)); }
+.board.placing .cell { cursor: pointer; }
+.cell.last { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 50%, transparent); z-index: 1; }
+
+/* ---------- ship hulls: bow and stern rounded, middle parts joined across the gap ---------- */
+.cell.ship::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border: 2px solid var(--hull-line);
+  border-radius: 4px;
+  background: var(--hull);
+}
+.cell.ship.solo::before { inset: 18%; border-radius: 40%; }
+.cell.ship.h::before { left: -2px; right: -2px; border-left: 0; border-right: 0; border-radius: 0; }
+.cell.ship.h.start::before { left: 12%; border-left: 2px solid var(--hull-line); border-radius: 45% 0 0 45%; }
+.cell.ship.h.end::before { right: 16%; border-right: 2px solid var(--hull-line); border-radius: 0 4px 4px 0; }
+.cell.ship.v::before { top: -2px; bottom: -2px; border-top: 0; border-bottom: 0; border-radius: 0; }
+.cell.ship.v.start::before { top: 12%; border-top: 2px solid var(--hull-line); border-radius: 45% 45% 0 0; }
+.cell.ship.v.end::before { bottom: 16%; border-bottom: 2px solid var(--hull-line); border-radius: 0 0 4px 4px; }
+.cell.ship.sunk::before { background: color-mix(in srgb, var(--err) 30%, var(--panel-2)); border-color: var(--err); }
+.cell.ship.sunk { background: color-mix(in srgb, var(--err) 10%, var(--water)); }
+.cell.ship.reveal::before { background: transparent; border-style: dashed; border-color: var(--accent); }
+.sea.own .cell.ship:not(.sunk)::before { box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 25%, transparent); }
+.board.placing .cell.ship::before { border-color: var(--accent); }
+
+/* Preview while placing. */
+.cell.pv-ok { background: color-mix(in srgb, var(--ok) 34%, var(--water)); border-color: var(--ok); }
+.cell.pv-bad { background: color-mix(in srgb, var(--err) 30%, var(--water)); border-color: var(--err); }
+
+/* ---------- shot markers (symbols in the template; colours through custom properties) ---------- */
+.mk { position: absolute; inset: 6%; width: 88%; height: 88%; display: none; pointer-events: none; z-index: 1; }
+.mk.on { display: block; }
+.mk-cross { fill: none; stroke: var(--hit); stroke-width: 13; stroke-linecap: round; }
+.mk-dot { fill: var(--miss); }
+.mk-ring { fill: none; stroke: var(--miss); stroke-width: 4; opacity: 0.45; }
+.cell.hit:not(.ship) { background: color-mix(in srgb, var(--err) 14%, var(--water)); }
+.cell.hit .mk { animation: mk-pop 0.22s ease-out; }
+@keyframes mk-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- fleet trackers ---------- */
+.tracker { display: flex; flex-wrap: wrap; gap: 6px 8px; min-height: 12px; }
+.trk { display: inline-flex; gap: 2px; }
+.trk i { width: 10px; height: 10px; border-radius: 2px; background: var(--hull); border: 1px solid var(--hull-line); }
+.trk.gone i { background: transparent; border-color: var(--err); opacity: 0.6; }
+.trk.waiting i { background: transparent; border: 1px dashed var(--muted); }
+.trk.held i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 6px var(--accent); }
+.trk.placed i { background: var(--hull); }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+/* Phones and tablets: the enemy grid first and full width, your fleet smaller below it. */
+@media (max-width: 700px) {
+  .seas { grid-template-columns: minmax(0, 1fr); }
+  .phase-battle .sea.own, .phase-over .sea.own { width: min(100%, 320px); justify-self: center; }
+  .sea .frame { padding: 5px; }
+  .board { gap: 1px; }
+  .cell.ship.h::before { left: -1px; right: -1px; }
+  .cell.ship.v::before { top: -1px; bottom: -1px; }
+}
+@media (min-width: 901px) {
+  .phase-setup .seas { width: min(100%, 520px, calc(100svh - 250px)); }
+}

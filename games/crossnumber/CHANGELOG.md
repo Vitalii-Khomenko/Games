@@ -1,5 +1,12 @@
 # Changelog — Crossnumber
 
+## 3.1.0 — 2026-12-11
+
+### Added
+- Sounds, with a new Options panel and a *Sounds* switch (on by default): placing a digit, a chime when a row
+  or column hits its target, a buzz when a sum goes over, erase, undo, hint, Check, and a jingle when solved.
+- New storage key `games.crossnumber.settings` = `{ sound }`.
+
 ## 3.0.0 — 2026-12-10
 
 Rewritten for the Games collection (previously the `Cross-number-2.0` repository).

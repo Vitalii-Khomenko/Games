@@ -18,7 +18,8 @@ Fill the grid so that every row, every column and every 3×3 box holds the digit
   27) and **Expert** (about 24) need deeper reasoning. Symmetric layouts, one solution each.
 - Pencil notes (all nine per cell) with automatic clearing of notes when a digit is placed.
 - Hints fill the cell with the fewest candidates; *Check* marks wrong digits; undo for every change.
-- Options: show mistakes at once, highlight the same digits, auto-clear notes.
+- Options: show mistakes at once, highlight the same digits, auto-clear notes, sounds.
+- Synthesized sounds for digits, notes, mistakes, hints and a chime for every finished row, column or box.
 - Keypad shows how many of each digit are left; timer (pauses when the tab is hidden); mistakes counter;
   best time per level (only for games without hints). Each puzzle has a code shown in the panel.
 - The game in progress is saved automatically.

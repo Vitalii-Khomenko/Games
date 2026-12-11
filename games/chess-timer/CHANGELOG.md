@@ -1,5 +1,13 @@
 # Changelog — Chess Clock
 
+## 2.1.0 — 2026-12-11
+
+### Changed
+- Sounds are on by default and richer: a two-part click when a player ends the move, a tick every second in
+  the last ten seconds, a low-time warning, a three-tone flag alarm, and tones for pause, resume and reset.
+- Saved settings: `games.chess-timer.settings` gains `soundDefault: 2`. A stored setting without it is switched
+  to sound on once, because until now "off" was only the default.
+
 ## 2.0.0 — 2026-12-10
 
 Rebuilt for the Games collection (previously the `Chess-Timer` repository).

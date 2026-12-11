@@ -6,7 +6,9 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/core.js';
+import { createBoard, fire, randomFleet, shipCells } from '../games/sea-battle/src/core.js';
 import { generatePuzzle as sudokuPuzzle } from '../games/sudoku/src/core.js';
+import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
 
@@ -30,6 +32,27 @@ function crossnumberSave() {
   return { active: true, level: 'hard', seed: 77, entries, hints: [], elapsed: 96000, solved: false };
 }
 
+function seaBattleSave() {
+  const player = createBoard(randomFleet(createRng(11)));
+  const enemy = createBoard(randomFleet(createRng(12)));
+  const targets = enemy.ships.flatMap(shipCells);
+  // The player: one cruiser and two boats sunk, a wounded battleship, some misses.
+  for (const ship of enemy.ships.filter((item) => item.size === 3).slice(0, 1)) for (const cell of shipCells(ship)) fire(enemy, cell);
+  for (const ship of enemy.ships.filter((item) => item.size === 1).slice(0, 2)) for (const cell of shipCells(ship)) fire(enemy, cell);
+  fire(enemy, shipCells(enemy.ships[0])[1]);
+  for (const cell of [5, 23, 47, 52, 66, 71, 88, 94, 39, 14]) if (!targets.includes(cell)) fire(enemy, cell);
+  // The computer: a sunk destroyer, a hit and a few misses.
+  const destroyer = player.ships.find((item) => item.size === 2);
+  for (const cell of shipCells(destroyer)) fire(player, cell);
+  fire(player, shipCells(player.ships[1])[0]);
+  const mine = player.ships.flatMap(shipCells);
+  for (const cell of [8, 30, 44, 61, 77, 96]) if (!mine.includes(cell)) fire(player, cell);
+  return {
+    version: 1, active: true, phase: 'battle', level: 'normal', seed: 4242, turn: 'player', aiShots: 12,
+    lastPlayer: shipCells(enemy.ships[0])[1], lastEnemy: 77, fleet: player.ships, player, enemy
+  };
+}
+
 /** name → { save: [key, value] to load before the shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -50,6 +73,7 @@ const SCENES = {
     wait: 3000
   },
   sudoku: { save: ['games.sudoku.save', sudokuSave()], run: '(() => { document.querySelector(\'#board [data-index="40"]\').click(); return true; })()' },
+  'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };
 
@@ -70,7 +94,9 @@ async function shoot(name) {
       await browser.open(appUrl(name));
       const storage = [['games.theme', theme], ...(scene.save ? [scene.save] : [])];
       await browser.eval('(() => { localStorage.clear(); ' + storage.map(([key, value]) =>
-        'localStorage.setItem(' + JSON.stringify(key) + ', ' + JSON.stringify(JSON.stringify(value)) + ');').join(' ') + ' return true; })()');
+        'localStorage.setItem(' + JSON.stringify(key) + ', ' + JSON.stringify(JSON.stringify(value)) + ');').join(' ') +
+        // Freeze storage, so the page cannot save its own state over the scene while it unloads.
+        ' Storage.prototype.setItem = () => {}; return true; })()');
       await browser.open(appUrl(name));
       const run = label === 'mobile' && scene.mobileRun ? scene.mobileRun : scene.run;
       if (run) await browser.eval(run);

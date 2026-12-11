@@ -52,7 +52,7 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `violet` | `#a78bfa` | `#7c3aed` | Sudoku |
 | `magenta` | `#f472b6` | `#db2777` | Crossnumber |
 | `amber` | `#fbbf24` | `#b45309` | free |
-| `orange` | `#fb923c` | `#c2410c` | free |
+| `orange` | `#fb923c` | `#c2410c` | Sea Battle |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.
 
@@ -104,7 +104,9 @@ Use these classes from `shared/game.css` before writing new CSS.
 | Dialog | `openDialog({ title, text, details, actions })` | Returns a Promise; never use `alert()` / `confirm()` |
 
 **Feedback.** `vibrate()` for taps that matter (it is silent until the first user gesture), `playTones()` for
-short synthesized sounds (no audio files). Sounds always have an off switch.
+short synthesized sounds (no audio files). Every game has sounds for its main actions and its end, defined in a
+`SOUNDS` table in `app.js` and played through a local `sound(name)`; they are on by default and always have a
+*Sounds* switch in Options, saved in `games.<name>.settings`.
 
 **Motion.** Short (≤ 250 ms), purposeful (a piece landing, a badge appearing). Everything respects
 `prefers-reduced-motion`.

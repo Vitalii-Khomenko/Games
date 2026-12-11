@@ -2,13 +2,17 @@
 import { LEVELS, evaluate, generatePuzzle, initialEntries, wrongCells } from './core.js';
 import { formatClock, randomSeed, seedCode } from '../../../shared/kit.js';
 import {
-  bindSegmented, createNode, createStopwatch, dialogOpen, getSegmented, initPage, openDialog, pauseWhenHidden, setSegmented,
+  bindSegmented, createNode, createStopwatch, dialogOpen, getSegmented, initPage, openDialog, pauseWhenHidden, playTones, setSegmented,
   setStatus, storageGet, storageSet, vibrate
 } from '../../../shared/game.js';
 
 const SAVE_KEY = 'games.crossnumber.save';
 const BEST_KEY = 'games.crossnumber.best';
+const SETTINGS_KEY = 'games.crossnumber.settings';
 const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = { sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
 
 const ui = {
   board: $('board'),
@@ -38,6 +42,36 @@ const watch = createStopwatch((ms) => {
   ui.time.textContent = formatClock(ms);
 });
 pauseWhenHidden(watch, () => game.puzzle && !game.solved);
+
+/* ---------- sounds (synthesized, see playTones) ---------- */
+
+const SOUNDS = {
+  place: [{ frequency: 620, slide: 500, ms: 60, type: 'triangle', gain: 0.07 }],
+  line: [{ frequency: 784, ms: 70, type: 'triangle', gain: 0.06 }, { frequency: 1047, ms: 130, at: 70, type: 'triangle', gain: 0.06 }],
+  over: [{ frequency: 260, slide: 200, ms: 120, type: 'square', gain: 0.028 }],
+  erase: [{ frequency: 440, slide: 300, ms: 70, type: 'triangle', gain: 0.05 }],
+  undo: [{ frequency: 520, slide: 380, ms: 60, type: 'triangle', gain: 0.045 }, { frequency: 380, slide: 300, ms: 50, at: 55, type: 'triangle', gain: 0.035 }],
+  hint: [{ frequency: 880, slide: 1320, ms: 150, type: 'sine', gain: 0.05 }],
+  wrong: [{ frequency: 220, ms: 90, type: 'square', gain: 0.03 }, { frequency: 185, ms: 150, at: 95, type: 'square', gain: 0.03 }],
+  checkOk: [{ frequency: 660, ms: 80, type: 'triangle', gain: 0.06 }, { frequency: 880, ms: 130, at: 85, type: 'triangle', gain: 0.06 }],
+  start: [{ frequency: 523, ms: 70, type: 'triangle', gain: 0.05 }, { frequency: 659, ms: 90, at: 75, type: 'triangle', gain: 0.05 }],
+  win: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 340, at: 330 }]
+};
+
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
+}
+
+/** The sound for a change at `index`: a row or column that now hits its target chimes, one that went over buzzes. */
+function changeSound(index, before, after) {
+  const { size } = game.puzzle;
+  const row = Math.floor(index / size);
+  const col = index % size;
+  const lines = [[before.rows[row], after.rows[row]], [before.cols[col], after.cols[col]]];
+  if (lines.some(([was, now]) => now.state === 'over' && was.state !== 'over')) return 'over';
+  if (lines.some(([was, now]) => now.state === 'ok' && was.state !== 'ok')) return 'line';
+  return 'place';
+}
 
 /* ---------- game state ---------- */
 
@@ -74,6 +108,7 @@ function startPuzzle(level, seed = randomSeed(), saved = null) {
   if (!game.solved) watch.start();
   persist();
   const info = LEVELS[level];
+  if (!saved) sound('start');
   if (saved) setStatus(game.solved ? 'This puzzle is solved. Start a new one when you are ready.' : 'Welcome back — your ' + info.size + '×' + info.size + ' puzzle is restored.', game.solved ? 'success' : 'info');
   else setStatus('New ' + info.label.toLowerCase() + ' puzzle: ' + info.size + '×' + info.size + ', ' + evaluate(game.puzzle, game.entries).open + ' empty cells. Make every row and column hit its target.', 'info');
 }
@@ -163,6 +198,7 @@ function setCell(index, value, { hint = false } = {}) {
   if (game.solved || index < 0 || game.puzzle.given[index]) return false;
   const before = game.entries[index];
   if (before === value && !hint) return false;
+  const sumsBefore = evaluate(game.puzzle, game.entries);
   game.history.push({ index, value: before, hinted: game.hints.has(index) });
   game.entries[index] = value;
   game.marked.delete(index);
@@ -171,6 +207,7 @@ function setCell(index, value, { hint = false } = {}) {
   const result = render();
   persist();
   if (result.solved) onSolved();
+  else sound(hint ? 'hint' : value ? changeSound(index, sumsBefore, result) : 'erase');
   return true;
 }
 
@@ -199,6 +236,7 @@ function undo() {
   else game.hints.delete(step.index);
   game.marked.delete(step.index);
   game.selected = step.index;
+  sound('undo');
   render();
   persist();
   setStatus('Undone.', 'info');
@@ -222,6 +260,7 @@ function check() {
   render();
   if (wrong.length) setStatus(wrong.length + ' digit(s) are wrong — marked in red. ' + (open ? open + ' cell(s) still empty.' : ''), 'error');
   else if (open) setStatus('No mistakes so far. ' + open + ' cell(s) left.', 'success');
+  sound(wrong.length ? 'wrong' : 'checkOk');
 }
 
 async function onSolved() {
@@ -239,6 +278,7 @@ async function onSolved() {
   render();
   persist();
   vibrate([30, 60, 30]);
+  sound('win');
   setStatus('Solved in ' + formatClock(time) + (game.hints.size ? ' with ' + game.hints.size + ' hint(s).' : record ? ' — a new best time!' : '.'), 'success');
   const again = await openDialog({
     title: record ? 'New best time' : 'Solved',
@@ -283,6 +323,11 @@ ui.keypad.addEventListener('click', (event) => {
   if (key) enterDigit(Number(key.dataset.key));
 });
 $('eraseBtn').addEventListener('click', erase);
+$('optSound').checked = Boolean(settings.sound);
+$('optSound').addEventListener('change', (event) => {
+  settings.sound = event.target.checked;
+  storageSet(SETTINGS_KEY, settings);
+});
 $('undoBtn').addEventListener('click', undo);
 $('hintBtn').addEventListener('click', hint);
 $('checkBtn').addEventListener('click', check);

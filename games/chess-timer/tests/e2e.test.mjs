@@ -11,6 +11,19 @@ runE2e('chess-timer: set up, run, switch, pause, resume', async (t, browser) => 
 
   await t.test('theme toggles on the setup screen', () => assertThemeToggles(browser));
 
+  await t.test('sounds are on by default, also for settings saved before 2.1', async () => {
+    assert.equal(await browser.eval('document.getElementById("optSound").checked'), true);
+    await browser.eval('(localStorage.setItem("games.chess-timer.settings", JSON.stringify({ minutes: 5, increment: 0, sound: false })), true)');
+    await browser.open(appUrl('chess-timer'));
+    await waitFor(browser, 'document.documentElement.dataset.ready === "true"', 'reloaded');
+    assert.equal(await browser.eval('document.getElementById("optSound").checked'), true, 'old default switched on once');
+    await browser.eval(click('#optSound'));
+    await browser.open(appUrl('chess-timer'));
+    await waitFor(browser, 'document.documentElement.dataset.ready === "true"', 'reloaded again');
+    assert.equal(await browser.eval('document.getElementById("optSound").checked'), false, 'a choice made after 2.1 is kept');
+    await browser.eval(click('#optSound'));
+  });
+
   await t.test('a preset fills the fields', async () => {
     await browser.eval(click('#presets [data-value="3+2"]'));
     assert.equal(await browser.eval('document.getElementById("minutes").value'), '3');

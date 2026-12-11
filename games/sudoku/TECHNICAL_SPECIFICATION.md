@@ -5,7 +5,7 @@
 | File | Role |
 | --- | --- |
 | `src/core.js` | Units and peers, candidate bitmasks, solution counter, singles solver, generator, checks, notes |
-| `src/app.js` | Board, keypad, notes, history, hints, timer, best times, settings, persistence |
+| `src/app.js` | Board, keypad, notes, history, hints, timer, best times, settings, sounds, persistence |
 | `tests/core.test.mjs` | Validity, uniqueness, symmetry, clue counts, seeding, conflicts, notes |
 | `tests/e2e.test.mjs` | Real browsers: mistakes, undo, notes, reload, solving a whole puzzle |
 
@@ -37,7 +37,7 @@ Generation takes 2–25 ms. The solver uses bitmask candidates and the minimum-r
 | Key | Content |
 | --- | --- |
 | `games.sudoku.save` | `{ active, level, seed, values, notes, mistakes, hints, elapsed, solved }` |
-| `games.sudoku.settings` | `{ level, showMistakes, highlightSame, autoNotes }` |
+| `games.sudoku.settings` | `{ level, showMistakes, highlightSame, autoNotes, sound }` |
 | `games.sudoku.best` | `{ easy: ms, medium: ms, … }` |
 
 The puzzle is regenerated from level and seed on load; saved values are checked against it.
