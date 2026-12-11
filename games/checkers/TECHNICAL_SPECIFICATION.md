@@ -53,6 +53,14 @@ final square). A tap on a final square plays the move when only one move ends th
 the landings in turn, and the pieces already jumped are crossed out. When a capture is compulsory, a tap on a
 piece that cannot capture is refused with a warning.
 
+## Capture trail
+
+When the last move was a capture, `lastTrail()` in the page replays the game without it to learn which pieces
+it took (cached per position). The board then draws an `<svg class="trail">` over the squares (viewBox
+`0 0 8 8`, one unit per square, flipped with the board) with a polyline through the move's path, numbers the
+landings of a multi-jump, and shows the taken pieces as faded ghosts with a cross (`.sq.gone`). Undo and a
+reload rebuild it from the move list, so nothing extra is saved.
+
 ## Storage
 
 | Key | Content |

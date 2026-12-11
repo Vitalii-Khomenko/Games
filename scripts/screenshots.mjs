@@ -6,7 +6,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  LIGHT as CHECKERS_LIGHT, applyMove as checkersApply, chooseMove as checkersMove, createGame as checkersGame, isKing as checkersKing, status as checkersStatus
+  LIGHT as CHECKERS_LIGHT, applyMove as checkersApply, chooseMove as checkersMove, createGame as checkersGame, status as checkersStatus
 } from '../games/checkers/src/core.js';
 import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/core.js';
 import { RED as DOTS_RED, chooseMove as dotsMove, createGame as dotsGame, play as dotsPlay, score as dotsScore } from '../games/dots/src/core.js';
@@ -68,15 +68,16 @@ function dotsSave() {
   return { version: 1, active: true, size: 'medium', mode: 'cpu', level: 'normal', seed: 2024, moves: game.moves, end: null };
 }
 
-/** A Russian game, normal against easy, stopped on Light's move once a king is on the board. */
+/** A Russian game, easy (Light) against normal, stopped just after Dark took two pieces in one move. */
 function checkersSave() {
   const game = checkersGame('russian');
   for (let ply = 0; ply < 120 && !checkersStatus(game).over; ply += 1) {
-    if (ply >= 24 && game.turn === CHECKERS_LIGHT && game.board.some(checkersKing)) break;
-    checkersApply(game, checkersMove(game, game.turn === CHECKERS_LIGHT ? 'normal' : 'easy', createRng(77 + ply * 7919)));
+    const last = game.moves[game.moves.length - 1];
+    if (ply >= 16 && game.turn === CHECKERS_LIGHT && last && last.captured.length >= 2) break;
+    checkersApply(game, checkersMove(game, game.turn === CHECKERS_LIGHT ? 'easy' : 'normal', createRng(4 + ply * 7919)));
   }
   return {
-    version: 1, active: true, variant: 'russian', mode: 'cpu', level: 'normal', human: 'light', seed: 77, flipped: false,
+    version: 1, active: true, variant: 'russian', mode: 'cpu', level: 'normal', human: 'light', seed: 4, flipped: false,
     moves: game.moves.map((move) => move.path), end: null
   };
 }
@@ -102,7 +103,7 @@ const SCENES = {
   },
   sudoku: { save: ['games.sudoku.save', sudokuSave()], run: '(() => { document.querySelector(\'#board [data-index="40"]\').click(); return true; })()' },
   dots: { save: ['games.dots.save', dotsSave()] },
-  checkers: { save: ['games.checkers.save', checkersSave()], run: '(() => { document.querySelector("#board .sq.movable").click(); return true; })()' },
+  checkers: { save: ['games.checkers.save', checkersSave()] },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };

@@ -48,6 +48,24 @@ runE2e('checkers: moves, compulsory capture, undo, computer, restore, resign', a
     assert.equal(await browser.eval(text('hudDark')), '11');
   });
 
+  await t.test('a capture leaves a trail until the next move', async () => {
+    const goneOn = (name) => 'document.querySelector("#board [data-display=\'' + index(name) + '\']").classList.contains("gone")';
+    const points = 'document.querySelector("#board .trail-line").getAttribute("points")';
+    assert.equal(await browser.eval('document.querySelectorAll("#board .sq.gone").length'), 1);
+    assert.equal(await browser.eval(goneOn('e5')), true);
+    assert.equal(await browser.eval('document.querySelector("#board [data-display=\'' + index('e5') + '\'] .piece.removed") !== null'), true);
+    assert.equal(await browser.eval(points), '3.5,4.5 5.5,2.5');
+    // Dark must take back (g7:e5); the trail moves to that capture.
+    await browser.eval(tap('g7'));
+    await browser.eval(tap('e5'));
+    assert.equal(await browser.eval(moves), 4);
+    assert.equal(await browser.eval(goneOn('f6')), true);
+    assert.equal(await browser.eval(goneOn('e5')), false);
+    assert.equal(await browser.eval(points), '6.5,1.5 4.5,3.5');
+    await browser.eval(click('#undoBtn'));
+    assert.equal(await browser.eval(goneOn('e5')), true, 'the earlier trail is back after undo');
+  });
+
   await t.test('the game survives a reload', async () => {
     await browser.open(appUrl('checkers'));
     await waitFor(browser, 'document.documentElement.dataset.ready === "true"', 'reloaded');

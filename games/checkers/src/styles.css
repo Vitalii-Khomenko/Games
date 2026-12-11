@@ -53,6 +53,27 @@
 .sq.taken .piece { opacity: 0.35; }
 .sq.taken::after { content: "×"; grid-area: 1 / 1; font: 700 calc(100cqi / 8 * 0.5) / 1 var(--mono); color: var(--err); pointer-events: none; }
 .sq.hint { box-shadow: inset 0 0 0 3px var(--ok); }
+/* The trail of the last capture: the route, numbered landings, ghosts of the pieces taken. */
+.board { position: relative; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.trail-line { fill: none; stroke: var(--err); stroke-width: 0.07; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.16 0.12; opacity: 0.85; }
+.sq .piece.removed { opacity: 0.32; filter: grayscale(0.6); }
+.sq.gone::after { content: "×"; grid-area: 1 / 1; font: 700 calc(100cqi / 8 * 0.55) / 1 var(--mono); color: var(--err); text-shadow: 0 0 6px color-mix(in srgb, var(--err) 60%, transparent); pointer-events: none; }
+.hop {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  min-width: max(15px, 2.6cqi);
+  height: max(15px, 2.6cqi);
+  border-radius: 999px;
+  background: var(--err);
+  color: #fff;
+  font: 700 max(9px, 1.6cqi) / 1 var(--mono);
+  pointer-events: none;
+  z-index: 1;
+}
 .mark { grid-area: 1 / 1; width: 28%; height: 28%; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 12px var(--accent); pointer-events: none; }
 .sq:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
 .coord-rank, .coord-file {

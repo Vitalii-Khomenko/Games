@@ -49,6 +49,8 @@ const state = {
 };
 let cpuTimer = null;
 const squares = [];
+let trailLine = null;
+let trailCache = { key: '', trail: null };
 
 /* ---------- sounds (synthesized, see playTones) ---------- */
 
@@ -103,6 +105,35 @@ function buildBoard() {
     squares.push(square);
     ui.board.append(square);
   }
+  // The route of the last capture, drawn over the squares (viewBox: one unit per square).
+  const svg = createSvg('svg', { class: 'trail', viewBox: '0 0 8 8', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+  trailLine = createSvg('polyline', { class: 'trail-line', points: '' });
+  svg.append(trailLine);
+  ui.board.append(svg);
+}
+
+/**
+ * The last move if it was a capture: its path and the pieces it took ({ square, piece }), found by replaying the
+ * game without it. Cached per position, so it is worked out once per move.
+ */
+function lastTrail() {
+  const { game } = state;
+  const last = game.moves[game.moves.length - 1];
+  if (!last || !last.captured.length) return null;
+  const key = game.variant + ':' + game.moves.map(moveName).join(' ');
+  if (trailCache.key !== key) {
+    const before = replay(game.variant, game.moves.slice(0, -1).map((move) => move.path));
+    trailCache = { key, trail: { path: last.path, captured: last.captured.map((square) => ({ square, piece: before.board[square] })) } };
+  }
+  return trailCache.trail;
+}
+
+function drawTrail(trail) {
+  const centre = (square) => {
+    const display = state.flipped ? 63 - square : square;
+    return ((display & 7) + 0.5) + ',' + ((display >> 3) + 0.5);
+  };
+  trailLine.setAttribute('points', trail ? trail.path.map(centre).join(' ') : '');
 }
 
 function pieceSvg(piece) {
@@ -122,6 +153,9 @@ function render() {
   const last = game.moves[game.moves.length - 1];
   const lastPath = new Set(last ? last.path : []);
   const hintPath = new Set(state.hint ? state.hint.path : []);
+  const trail = lastTrail();
+  const gone = new Map(trail ? trail.captured.map(({ square, piece }) => [square, piece]) : []);
+  drawTrail(trail);
   squares.forEach((node, display) => {
     const square = displayToSquare(display);
     const piece = game.board[square];
@@ -129,19 +163,27 @@ function render() {
     const target = settings.showLegal && (targets.has(square) || finals.has(square));
     node.className = 'sq' + (dark ? ' dark' : '') + (square === state.selected ? ' selected' : '') +
       (state.partial.includes(square) ? ' passed' : '') + (target ? ' target' : '') + (taken.has(square) ? ' taken' : '') +
-      (lastPath.has(square) ? ' last' : '') + (movable.has(square) && state.selected < 0 ? ' movable' : '') + (hintPath.has(square) ? ' hint' : '');
+      (lastPath.has(square) ? ' last' : '') + (gone.has(square) ? ' gone' : '') + (movable.has(square) && state.selected < 0 ? ' movable' : '') + (hintPath.has(square) ? ' hint' : '');
     const children = [];
     if (piece) {
       const svg = pieceSvg(piece);
       if (last && square === last.to) svg.classList.add('arrive');
       children.push(svg);
+    } else if (gone.has(square)) {
+      // A piece taken by the last move stays as a faded, crossed-out ghost until the next move.
+      const svg = pieceSvg(gone.get(square));
+      svg.classList.add('removed');
+      children.push(svg);
     }
+    const hop = trail && trail.path.length > 2 ? trail.path.indexOf(square) : -1;
+    if (hop > 0) children.push(createNode('span', 'hop', String(hop)));
     if (target) children.push(createNode('span', 'mark'));
     if (settings.coords && display % 8 === 0) children.push(createNode('span', 'coord-rank', squareName(square).slice(1)));
     if (settings.coords && display >= 56) children.push(createNode('span', 'coord-file', squareName(square)[0]));
     node.replaceChildren(...children);
     node.setAttribute('aria-label', squareName(square) + ', ' + (piece ? SIDE_NAMES[sideOf(piece)].toLowerCase() + (isKing(piece) ? ' king' : ' man') : dark ? 'empty' : 'light square') +
-      (square === state.selected ? ', selected' : '') + (target ? ', can move here' : ''));
+      (square === state.selected ? ', selected' : '') + (target ? ', can move here' : '') +
+      (gone.has(square) ? ', just captured' : ''));
   });
   ui.board.classList.toggle('busy', state.thinking);
   ui.board.classList.toggle('over', result.over);

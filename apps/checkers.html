@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-LFkFv1MN7L7hqshaqzDx4kXtzxyTV3/4KHb/cBKxfcI='; style-src 'sha256-/vPD2LBynvcQaNq+QxV9uTZ4N+N6XH/MIEO3GXq9iA0='; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-Sm2w7G2PNqtqWN1YX1A9wai8P7xQS8r2TIhHsJumugs='; style-src 'sha256-F4rT9hS2y4ynObErA4hqaynvoDiBS/3e+QanE1DZKXI='; worker-src 'none'">
 <meta name="description" content="Draughts on an 8×8 board with Russian rules (flying kings) or English rules, against the computer in three levels or a friend. Compulsory captures, multi-jumps, kings.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
@@ -605,6 +605,27 @@ input[aria-invalid="true"] { border-color: var(--err); }
 .sq.taken .piece { opacity: 0.35; }
 .sq.taken::after { content: "×"; grid-area: 1 / 1; font: 700 calc(100cqi / 8 * 0.5) / 1 var(--mono); color: var(--err); pointer-events: none; }
 .sq.hint { box-shadow: inset 0 0 0 3px var(--ok); }
+/* The trail of the last capture: the route, numbered landings, ghosts of the pieces taken. */
+.board { position: relative; }
+.trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.trail-line { fill: none; stroke: var(--err); stroke-width: 0.07; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.16 0.12; opacity: 0.85; }
+.sq .piece.removed { opacity: 0.32; filter: grayscale(0.6); }
+.sq.gone::after { content: "×"; grid-area: 1 / 1; font: 700 calc(100cqi / 8 * 0.55) / 1 var(--mono); color: var(--err); text-shadow: 0 0 6px color-mix(in srgb, var(--err) 60%, transparent); pointer-events: none; }
+.hop {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  min-width: max(15px, 2.6cqi);
+  height: max(15px, 2.6cqi);
+  border-radius: 999px;
+  background: var(--err);
+  color: #fff;
+  font: 700 max(9px, 1.6cqi) / 1 var(--mono);
+  pointer-events: none;
+  z-index: 1;
+}
 .mark { grid-area: 1 / 1; width: 28%; height: 28%; border-radius: 50%; background: color-mix(in srgb, var(--accent) 70%, transparent); box-shadow: 0 0 12px var(--accent); pointer-events: none; }
 .sq:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
 .coord-rank, .coord-file {
@@ -751,7 +772,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     </aside>
   </main>
 
-  <footer class="footer"><span>games · checkers v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · checkers v1.1.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
@@ -1472,6 +1493,8 @@ const state = {
 };
 let cpuTimer = null;
 const squares = [];
+let trailLine = null;
+let trailCache = { key: '', trail: null };
 
 /* ---------- sounds (synthesized, see playTones) ---------- */
 
@@ -1526,6 +1549,35 @@ function buildBoard() {
     squares.push(square);
     ui.board.append(square);
   }
+  // The route of the last capture, drawn over the squares (viewBox: one unit per square).
+  const svg = createSvg('svg', { class: 'trail', viewBox: '0 0 8 8', preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
+  trailLine = createSvg('polyline', { class: 'trail-line', points: '' });
+  svg.append(trailLine);
+  ui.board.append(svg);
+}
+
+/**
+ * The last move if it was a capture: its path and the pieces it took ({ square, piece }), found by replaying the
+ * game without it. Cached per position, so it is worked out once per move.
+ */
+function lastTrail() {
+  const { game } = state;
+  const last = game.moves[game.moves.length - 1];
+  if (!last || !last.captured.length) return null;
+  const key = game.variant + ':' + game.moves.map(moveName).join(' ');
+  if (trailCache.key !== key) {
+    const before = replay(game.variant, game.moves.slice(0, -1).map((move) => move.path));
+    trailCache = { key, trail: { path: last.path, captured: last.captured.map((square) => ({ square, piece: before.board[square] })) } };
+  }
+  return trailCache.trail;
+}
+
+function drawTrail(trail) {
+  const centre = (square) => {
+    const display = state.flipped ? 63 - square : square;
+    return ((display & 7) + 0.5) + ',' + ((display >> 3) + 0.5);
+  };
+  trailLine.setAttribute('points', trail ? trail.path.map(centre).join(' ') : '');
 }
 
 function pieceSvg(piece) {
@@ -1545,6 +1597,9 @@ function render() {
   const last = game.moves[game.moves.length - 1];
   const lastPath = new Set(last ? last.path : []);
   const hintPath = new Set(state.hint ? state.hint.path : []);
+  const trail = lastTrail();
+  const gone = new Map(trail ? trail.captured.map(({ square, piece }) => [square, piece]) : []);
+  drawTrail(trail);
   squares.forEach((node, display) => {
     const square = displayToSquare(display);
     const piece = game.board[square];
@@ -1552,19 +1607,27 @@ function render() {
     const target = settings.showLegal && (targets.has(square) || finals.has(square));
     node.className = 'sq' + (dark ? ' dark' : '') + (square === state.selected ? ' selected' : '') +
       (state.partial.includes(square) ? ' passed' : '') + (target ? ' target' : '') + (taken.has(square) ? ' taken' : '') +
-      (lastPath.has(square) ? ' last' : '') + (movable.has(square) && state.selected < 0 ? ' movable' : '') + (hintPath.has(square) ? ' hint' : '');
+      (lastPath.has(square) ? ' last' : '') + (gone.has(square) ? ' gone' : '') + (movable.has(square) && state.selected < 0 ? ' movable' : '') + (hintPath.has(square) ? ' hint' : '');
     const children = [];
     if (piece) {
       const svg = pieceSvg(piece);
       if (last && square === last.to) svg.classList.add('arrive');
       children.push(svg);
+    } else if (gone.has(square)) {
+      // A piece taken by the last move stays as a faded, crossed-out ghost until the next move.
+      const svg = pieceSvg(gone.get(square));
+      svg.classList.add('removed');
+      children.push(svg);
     }
+    const hop = trail && trail.path.length > 2 ? trail.path.indexOf(square) : -1;
+    if (hop > 0) children.push(createNode('span', 'hop', String(hop)));
     if (target) children.push(createNode('span', 'mark'));
     if (settings.coords && display % 8 === 0) children.push(createNode('span', 'coord-rank', squareName(square).slice(1)));
     if (settings.coords && display >= 56) children.push(createNode('span', 'coord-file', squareName(square)[0]));
     node.replaceChildren(...children);
     node.setAttribute('aria-label', squareName(square) + ', ' + (piece ? SIDE_NAMES[sideOf(piece)].toLowerCase() + (isKing(piece) ? ' king' : ' man') : dark ? 'empty' : 'light square') +
-      (square === state.selected ? ', selected' : '') + (target ? ', can move here' : ''));
+      (square === state.selected ? ', selected' : '') + (target ? ', can move here' : '') +
+      (gone.has(square) ? ', just captured' : ''));
   });
   ui.board.classList.toggle('busy', state.thinking);
   ui.board.classList.toggle('over', result.over);

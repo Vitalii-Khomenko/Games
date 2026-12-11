@@ -30,6 +30,8 @@ project in the same style as the Chess pieces.
 - **vs Computer** (Easy, Normal, Hard; play Light or Dark) or **2 players** on one device.
 - Pieces that may move are outlined; the chosen piece shows its targets, and pieces already jumped in a
   multi-capture are crossed out. The last move is highlighted.
+- **Capture trail:** after a capture the route stays on the board until the next move (a dashed line, numbered
+  landings for a multi-jump) and the pieces taken stay as faded, crossed-out ghosts.
 - Undo (against the computer it takes back your move and the reply), Hint, Flip the board, Resign.
 - Sounds for moves, captures, crowning and the result; wins, losses and draws against the computer are kept.
 - The game is saved after every move and survives a reload.

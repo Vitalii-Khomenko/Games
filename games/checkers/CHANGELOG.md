@@ -1,5 +1,11 @@
 # Changelog — Checkers
 
+## 1.1.0 — 2026-12-11
+
+- A capture now leaves a trail until the next move: a dashed line along the route, numbered landing squares
+  for a multi-jump, and faded, crossed-out ghosts of the pieces taken. Captures by the computer, especially
+  of several pieces at once, are easy to follow. It comes back with undo and after a reload.
+
 ## 1.0.0 — 2026-12-11
 
 First version.
