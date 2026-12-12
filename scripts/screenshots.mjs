@@ -228,6 +228,12 @@ const SCENES = {
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   mines: { save: ['games.mines.save', minesSave()] },
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
+  fifteen: {
+    save: ['games.fifteen.save', {
+      version: 1, active: true, size: 'classic', seed: 1515, moves: 64, elapsed: 83000, solved: false,
+      tiles: [1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 15, 11, 14, 10, 0, 12]
+    }]
+  },
   merge: {
     save: ['games.merge.save', {
       version: 1, active: true, history: [],

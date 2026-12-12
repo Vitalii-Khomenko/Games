@@ -1,0 +1,82 @@
+/* Fifteen: the sliding board. Tiles are placed by --r and --c and slide with a transform transition. */
+.game-fifteen {
+  --stage-width: 520px;
+  /* Row colours: game art (§6), one per home row. */
+  --row0: #38bdf8; --row1: #34d399; --row2: #facc15; --row3: #fb923c; --row4: #f472b6;
+}
+:root[data-theme="light"] .game-fifteen {
+  --row0: #0284c7; --row1: #059669; --row2: #ca8a04; --row3: #ea580c; --row4: #db2777;
+}
+
+.board-frame { padding: 8px; display: grid; justify-items: center; }
+.ff-board {
+  --size: 4;
+  --gap: 6px;
+  position: relative;
+  width: min(100%, max(280px, calc(100svh - 330px)));
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+  container-type: inline-size;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ff-tile {
+  --r: 0;
+  --c: 0;
+  --tone: var(--accent);
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  width: calc((100% - (var(--size) + 1) * var(--gap)) / var(--size));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--border));
+  border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 22%, var(--panel-2)), color-mix(in srgb, var(--tone) 8%, var(--panel-2)));
+  color: var(--text);
+  font: 800 calc(100cqi / var(--size) * 0.38) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+  transition: transform 0.1s ease-out, border-color 0.15s;
+}
+.ff-tile:hover { border-color: var(--tone); }
+.ff-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ff-tile.home::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 12%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 8px var(--tone);
+}
+.ff-board.plain .ff-tile { --tone: var(--accent); }
+.ff-tile[data-row="0"] { --tone: var(--row0); }
+.ff-tile[data-row="1"] { --tone: var(--row1); }
+.ff-tile[data-row="2"] { --tone: var(--row2); }
+.ff-tile[data-row="3"] { --tone: var(--row3); }
+.ff-tile[data-row="4"] { --tone: var(--row4); }
+.ff-board.solved .ff-tile { border-color: var(--ok); box-shadow: 0 0 14px color-mix(in srgb, var(--ok) 30%, transparent); }
+.ff-board.peek .ff-tile { opacity: 0.25; }
+.ff-goal { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--size), 1fr); gap: var(--gap); padding: var(--gap); pointer-events: none; }
+.ff-goal span { display: grid; place-items: center; border: 1px dashed var(--accent-line); border-radius: 8px; color: var(--accent); font: 700 calc(100cqi / var(--size) * 0.3) / 1 var(--mono); }
+
+.ff-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .ff-board { width: 100%; --gap: 5px; }
+}

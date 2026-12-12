@@ -1,0 +1,12 @@
+{
+  "name": "fifteen",
+  "title": "Fifteen",
+  "version": "1.0.0",
+  "order": 14,
+  "summary": "The sliding-tile puzzle: slide the tiles back into order, one row of tiles at a time. 3×3, 4×4 and 5×5, every shuffle solvable, tiles coloured by their home row.",
+  "tagline": "Sliding tiles",
+  "glyph": "⊞",
+  "icon": "M10 10 H44 V44 H10 Z M56 10 H90 V44 H56 Z M10 56 H44 V90 H10 Z M60 60 H86 V64 H60 Z M60 70 H86 V74 H60 Z M60 80 H86 V84 H60 Z",
+  "accent": "blue",
+  "tags": ["Puzzle", "Classic", "1 player"]
+}

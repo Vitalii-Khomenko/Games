@@ -24,6 +24,7 @@ runs on a phone, a tablet or a desktop: no install, no account, no network, no t
 | <img src="games/mines/docs/screenshot-mobile.png" width="120" alt="Mines on a phone"> | **[Mines](games/mines)** v1.0 | Open every safe cell; numbers tell how many mines are around. Safe first tap, No-guessing boards solved by logic, flags by long-press, hints, three sizes. | [apps/mines.html](apps/mines.html) |
 | <img src="games/nonogram/docs/screenshot-mobile.png" width="120" alt="Nonogram on a phone"> | **[Nonogram](games/nonogram)** v1.0 | Fill the grid so each row and column shows its runs of cells, and a picture appears. New pictures every time, 5×5 to 12×12, solvable line by line; drag strokes, crosses, hints. | [apps/nonogram.html](apps/nonogram.html) |
 | <img src="games/merge/docs/screenshot-mobile.png" width="120" alt="Merge on a phone"> | **[Merge](games/merge)** v1.0 | Slide all the tiles at once; equal tiles merge into their sum. Reach the goal tile, then play on for a record. 3×3, 4×4 and 5×5, swipes, two undos per game. | [apps/merge.html](apps/merge.html) |
+| <img src="games/fifteen/docs/screenshot-mobile.png" width="120" alt="Fifteen on a phone"> | **[Fifteen](games/fifteen)** v1.0 | The sliding-tile puzzle: put the tiles back in order. 3×3, 4×4 and 5×5, multi-slide taps, every shuffle solvable, tiles coloured by their home row. | [apps/fifteen.html](apps/fifteen.html) |
 
 Progress, settings and best times are saved in the browser (`localStorage`) on your device.
 

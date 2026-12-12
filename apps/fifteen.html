@@ -1,0 +1,1438 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-m5U6NSXpyZU+9NjBo6XfNHgRYeBpQyzCgGTrQYJke+E='; style-src 'sha256-fC8Qm+cdu9OZbO8A0Fhe2nmQMofRutY8si9xAAL9XNg='; worker-src 'none'">
+<meta name="description" content="The sliding-tile puzzle: slide the tiles back into order, one row of tiles at a time. 3×3, 4×4 and 5×5, every shuffle solvable, tiles coloured by their home row.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fifteen">
+<meta name="format-detection" content="telephone=no">
+<title>Fifteen · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%2360a5fa%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20transform%3D%27translate(12%2010)%20scale(.4)%27%20fill%3D%27%2360a5fa%27%20d%3D%27M10%2010%20H44%20V44%20H10%20Z%20M56%2010%20H90%20V44%20H56%20Z%20M10%2056%20H44%20V90%20H10%20Z%20M60%2060%20H86%20V64%20H60%20Z%20M60%2070%20H86%20V74%20H60%20Z%20M60%2080%20H86%20V84%20H60%20Z%27%2F%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+[data-accent="teal"] { --accent-d: #2dd4bf; --accent-l: #0f766e; }
+[data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
+[data-accent="sky"] { --accent-d: #38bdf8; --accent-l: #0369a1; }
+[data-accent="rose"] { --accent-d: #fb7185; --accent-l: #e11d48; }
+[data-accent="red"] { --accent-d: #f87171; --accent-l: #b91c1c; }
+[data-accent="emerald"] { --accent-d: #34d399; --accent-l: #047857; }
+[data-accent="fuchsia"] { --accent-d: #e879f9; --accent-l: #a21caf; }
+[data-accent="blue"] { --accent-d: #60a5fa; --accent-l: #1d4ed8; }
+[data-accent="yellow"] { --accent-d: #facc15; --accent-l: #a16207; }
+[data-accent="purple"] { --accent-d: #c084fc; --accent-l: #7e22ce; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Fifteen: the sliding board. Tiles are placed by --r and --c and slide with a transform transition. */
+.game-fifteen {
+  --stage-width: 520px;
+  /* Row colours: game art (§6), one per home row. */
+  --row0: #38bdf8; --row1: #34d399; --row2: #facc15; --row3: #fb923c; --row4: #f472b6;
+}
+:root[data-theme="light"] .game-fifteen {
+  --row0: #0284c7; --row1: #059669; --row2: #ca8a04; --row3: #ea580c; --row4: #db2777;
+}
+
+.board-frame { padding: 8px; display: grid; justify-items: center; }
+.ff-board {
+  --size: 4;
+  --gap: 6px;
+  position: relative;
+  width: min(100%, max(280px, calc(100svh - 330px)));
+  aspect-ratio: 1;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+  container-type: inline-size;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ff-tile {
+  --r: 0;
+  --c: 0;
+  --tone: var(--accent);
+  position: absolute;
+  top: var(--gap);
+  left: var(--gap);
+  width: calc((100% - (var(--size) + 1) * var(--gap)) / var(--size));
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--border));
+  border-radius: 8px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--tone) 22%, var(--panel-2)), color-mix(in srgb, var(--tone) 8%, var(--panel-2)));
+  color: var(--text);
+  font: 800 calc(100cqi / var(--size) * 0.38) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+  transition: transform 0.1s ease-out, border-color 0.15s;
+}
+.ff-tile:hover { border-color: var(--tone); }
+.ff-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ff-tile.home::after {
+  content: "";
+  position: absolute;
+  right: 12%;
+  bottom: 12%;
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 8px var(--tone);
+}
+.ff-board.plain .ff-tile { --tone: var(--accent); }
+.ff-tile[data-row="0"] { --tone: var(--row0); }
+.ff-tile[data-row="1"] { --tone: var(--row1); }
+.ff-tile[data-row="2"] { --tone: var(--row2); }
+.ff-tile[data-row="3"] { --tone: var(--row3); }
+.ff-tile[data-row="4"] { --tone: var(--row4); }
+.ff-board.solved .ff-tile { border-color: var(--ok); box-shadow: 0 0 14px color-mix(in srgb, var(--ok) 30%, transparent); }
+.ff-board.peek .ff-tile { opacity: 0.25; }
+.ff-goal { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--size), 1fr); gap: var(--gap); padding: var(--gap); pointer-events: none; }
+.ff-goal span { display: grid; place-items: center; border: 1px dashed var(--accent-line); border-radius: 8px; color: var(--accent); font: 700 calc(100cqi / var(--size) * 0.3) / 1 var(--mono); }
+
+.ff-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .ff-board { width: 100%; --gap: 5px; }
+}
+</style>
+</head>
+<body class="game game-fifteen">
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M10 10 H44 V44 H10 Z M56 10 H90 V44 H56 Z M10 56 H44 V90 H10 Z M60 60 H86 V64 H60 Z M60 70 H86 V74 H60 Z M60 80 H86 V84 H60 Z"/></svg></span>
+    <div class="brand-text">
+      <h1>Fifteen</h1>
+      <p class="brand-sub">Sliding tiles</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Shuffling…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Puzzle">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudMoves">0</span><span class="hud-label">Moves</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTime">0:00</span><span class="hud-label">Time</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudPlaced">0/15</span><span class="hud-label">In place</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudBest">—</span><span class="hud-label">Best</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="ff-board" role="group" aria-label="Sliding puzzle"></div>
+      </div>
+
+      <div class="actions ff-actions" role="toolbar" aria-label="Actions">
+        <button id="peekBtn" class="button" type="button" aria-pressed="false">Show goal</button>
+        <button id="newBtn" class="button primary" type="button">Shuffle</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">Board</h2>
+          <span id="puzzleCode" class="chip push" title="Puzzle number"></span>
+        </header>
+        <div id="sizes" class="segmented" role="radiogroup" aria-label="Size">
+          <button type="button" role="radio" aria-checked="false" data-value="small">3×3</button>
+          <button type="button" role="radio" aria-checked="true" data-value="classic">4×4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="large">5×5</button>
+        </div>
+        <p id="sizeHelper" class="helper"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Colour tiles by row<input id="optColors" type="checkbox" checked></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Put the tiles in order — 1, 2, 3 … row by row — with the gap in the bottom-right corner.</li>
+          <li>Tap a tile in the same row or column as the gap: it slides into the gap, and so do the tiles between them (one move each).</li>
+          <li>Every shuffle can be solved. <b>Colour tiles by row</b> paints each tile in the colour of the row it belongs in; tiles at home get a dot.</li>
+        </ul>
+        <p class="helper keys">Keyboard: <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> slide a tile into the gap, <kbd>G</kbd> show the goal, <kbd>N</kbd> shuffle.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · fifteen v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Fifteen: pure rules of the sliding puzzle. No DOM; unit-tested in tests/core.test.mjs.
+//
+// The board is a list of tile numbers by cell, row by row; 0 is the gap. Solved: 1, 2, … n²−1, then the gap.
+
+const SIZES = {
+  small: { label: '3×3', size: 3 },
+  classic: { label: '4×4', size: 4 },
+  large: { label: '5×5', size: 5 }
+};
+
+const solvedBoard = (size) => Array.from({ length: size * size }, (_, i) => (i === size * size - 1 ? 0 : i + 1));
+const isSolved = (tiles) => tiles.every((tile, i) => tile === (i === tiles.length - 1 ? 0 : i + 1));
+
+/** Inversions among the tiles (the gap left out). */
+function inversions(tiles) {
+  const list = tiles.filter(Boolean);
+  let count = 0;
+  for (let i = 0; i < list.length; i += 1) for (let j = i + 1; j < list.length; j += 1) if (list[i] > list[j]) count += 1;
+  return count;
+}
+
+/**
+ * Whether a board can be slid back to solved. Odd width: the inversions are even. Even width: inversions plus
+ * the gap's row counted from the bottom (1-based) is odd.
+ */
+function isSolvable(tiles) {
+  const size = Math.round(Math.sqrt(tiles.length));
+  const inv = inversions(tiles);
+  if (size % 2) return inv % 2 === 0;
+  const gapRowFromBottom = size - Math.floor(tiles.indexOf(0) / size);
+  return (inv + gapRowFromBottom) % 2 === 1;
+}
+
+/** A random solvable board that is not already solved, from a seed. */
+function shuffleBoard(size, seed) {
+  const rng = createRng(seed);
+  for (;;) {
+    const tiles = solvedBoard(size);
+    for (let i = tiles.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rng() * (i + 1));
+      [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+    }
+    if (!isSolvable(tiles)) {
+      // Swapping two tiles (not the gap) flips the parity.
+      const [a, b] = tiles.map((tile, i) => (tile ? i : -1)).filter((i) => i >= 0);
+      [tiles[a], tiles[b]] = [tiles[b], tiles[a]];
+    }
+    if (!isSolved(tiles) && manhattan(tiles) >= size * 2) return tiles;
+  }
+}
+
+/** The sum of every tile's distance from its home: a lower bound for the moves still needed. */
+function manhattan(tiles) {
+  const size = Math.round(Math.sqrt(tiles.length));
+  return tiles.reduce((sum, tile, i) => {
+    if (!tile) return sum;
+    const home = tile - 1;
+    return sum + Math.abs(Math.floor(home / size) - Math.floor(i / size)) + Math.abs((home % size) - (i % size));
+  }, 0);
+}
+
+/** How many tiles sit at home. */
+const inPlace = (tiles) => tiles.reduce((sum, tile, i) => sum + (tile && tile === i + 1 ? 1 : 0), 0);
+
+/**
+ * Slides toward the gap every tile between `index` and the gap, if they share a row or column. Returns
+ * { tiles, moved: [tile numbers that moved] }, or null if `index` is not in line with the gap.
+ */
+function slide(tiles, index) {
+  const size = Math.round(Math.sqrt(tiles.length));
+  const gap = tiles.indexOf(0);
+  if (index === gap || index < 0 || index >= tiles.length) return null;
+  const sameRow = Math.floor(index / size) === Math.floor(gap / size);
+  const sameCol = index % size === gap % size;
+  if (!sameRow && !sameCol) return null;
+  const step = sameRow ? Math.sign(index - gap) : Math.sign(index - gap) * size;
+  const next = tiles.slice();
+  const moved = [];
+  for (let cell = gap; cell !== index; cell += step) {
+    next[cell] = next[cell + step];
+    moved.push(next[cell]);
+  }
+  next[index] = 0;
+  return { tiles: next, moved };
+}
+
+/**
+ * The cell whose tile an arrow key moves: the arrow is the direction the tile travels, so ← takes the tile to
+ * the right of the gap. Returns -1 at the edge.
+ */
+function arrowTarget(tiles, dir) {
+  const size = Math.round(Math.sqrt(tiles.length));
+  const gap = tiles.indexOf(0);
+  const r = Math.floor(gap / size);
+  const c = gap % size;
+  const [tr, tc] = { left: [r, c + 1], right: [r, c - 1], up: [r + 1, c], down: [r - 1, c] }[dir];
+  return tr >= 0 && tr < size && tc >= 0 && tc < size ? tr * size + tc : -1;
+}
+
+/** Validates a saved board: a permutation of 0 … n²−1 that can be solved. */
+function validBoard(tiles, size) {
+  if (!Array.isArray(tiles) || tiles.length !== size * size) return false;
+  const seen = new Set(tiles);
+  return seen.size === tiles.length && tiles.every((tile) => Number.isInteger(tile) && tile >= 0 && tile < tiles.length) && isSolvable(tiles);
+}
+
+// Fifteen: DOM wiring. The rules live in core.js.
+
+const SAVE_KEY = 'games.fifteen.save';
+const SETTINGS_KEY = 'games.fifteen.settings';
+const BEST_KEY = 'games.fifteen.best';
+const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = { size: 'classic', colors: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+if (!Object.hasOwn(SIZES, settings.size)) settings.size = 'classic';
+for (const key of ['colors', 'sound']) if (typeof settings[key] !== 'boolean') settings[key] = true;
+
+const ui = { board: $('board'), sizes: $('sizes') };
+const game = { size: 'classic', seed: 0, tiles: [], moves: 0, solved: false, peek: false };
+const elements = new Map(); // tile number → button
+let goal = null;
+
+const watch = createStopwatch((ms) => {
+  $('hudTime').textContent = formatClock(ms);
+});
+pauseWhenHidden(watch, () => !game.solved && game.moves > 0);
+
+/* ---------- sounds ---------- */
+
+const SOUNDS = {
+  slide: [{ frequency: 360, slide: 300, ms: 50, type: 'triangle', gain: 0.045 }],
+  blocked: [{ frequency: 170, ms: 60, type: 'square', gain: 0.02 }],
+  shuffle: [{ frequency: 300, slide: 600, ms: 160, type: 'triangle', gain: 0.04 }, { frequency: 450, slide: 900, ms: 140, at: 90, type: 'sine', gain: 0.03 }],
+  win: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 340, at: 330 }]
+};
+function sound(name, pitch = 1) {
+  if (!settings.sound) return;
+  playTones(pitch === 1 ? SOUNDS[name] : SOUNDS[name].map((note) => ({ ...note, frequency: note.frequency * pitch, slide: note.slide && note.slide * pitch })));
+}
+
+/* ---------- storage ---------- */
+
+const saveSettings = () => storageSet(SETTINGS_KEY, settings);
+
+function readBest() {
+  const raw = storageGet(BEST_KEY, {});
+  const ok = (value) => Number.isInteger(value) && value > 0;
+  return Object.fromEntries(Object.keys(SIZES).map((size) => [size, { time: ok(raw?.[size]?.time) ? raw[size].time : 0, moves: ok(raw?.[size]?.moves) ? raw[size].moves : 0 }]));
+}
+const best = readBest();
+
+function persist() {
+  storageSet(SAVE_KEY, {
+    version: 1, active: !game.solved && game.moves > 0, size: game.size, seed: game.seed, tiles: game.tiles, moves: game.moves,
+    elapsed: Math.round(watch.elapsed()), solved: game.solved
+  });
+}
+
+/* ---------- board ---------- */
+
+const width = () => SIZES[game.size].size;
+
+function build() {
+  const size = width();
+  ui.board.style.setProperty('--size', String(size));
+  ui.board.replaceChildren();
+  elements.clear();
+  for (let tile = 1; tile < size * size; tile += 1) {
+    const button = createNode('button', 'ff-tile');
+    button.type = 'button';
+    button.dataset.tile = String(tile);
+    button.append(createNode('span', '', String(tile)));
+    button.addEventListener('click', () => tap(tile));
+    elements.set(tile, button);
+    ui.board.append(button);
+  }
+  goal = createNode('div', 'ff-goal');
+  goal.setAttribute('aria-hidden', 'true');
+  for (let tile = 1; tile < size * size; tile += 1) goal.append(createNode('span', '', String(tile)));
+  goal.hidden = true;
+  ui.board.append(goal);
+}
+
+function render() {
+  const size = width();
+  game.tiles.forEach((tile, index) => {
+    if (!tile) return;
+    const button = elements.get(tile);
+    const r = Math.floor(index / size);
+    const c = index % size;
+    button.style.setProperty('--r', String(r));
+    button.style.setProperty('--c', String(c));
+    if (settings.colors) button.dataset.row = String(Math.floor((tile - 1) / size));
+    else delete button.dataset.row;
+    const home = tile === index + 1;
+    button.classList.toggle('home', settings.colors && home);
+    button.setAttribute('aria-label', 'Tile ' + tile + ', row ' + (r + 1) + ', column ' + (c + 1) + (home ? ', in place' : ''));
+    button.disabled = game.solved;
+  });
+  ui.board.classList.toggle('solved', game.solved);
+  ui.board.classList.toggle('peek', game.peek);
+  goal.hidden = !game.peek;
+  $('peekBtn').setAttribute('aria-pressed', String(game.peek));
+  $('hudMoves').textContent = String(game.moves);
+  $('hudPlaced').textContent = inPlace(game.tiles) + '/' + (size * size - 1);
+  const record = best[game.size];
+  $('hudBest').textContent = record.time ? formatClock(record.time) : '—';
+  $('puzzleCode').textContent = '#' + seedCode(game.seed);
+  $('sizeHelper').textContent = SIZES[game.size].label + ': ' + (size * size - 1) + ' tiles. Best: ' +
+    (record.time ? formatClock(record.time) + ', fewest moves ' + record.moves : 'not solved yet') + '.';
+}
+
+/* ---------- play ---------- */
+
+function tap(tile) {
+  if (game.solved || dialogOpen()) return;
+  const index = game.tiles.indexOf(tile);
+  const result = slide(game.tiles, index);
+  if (!result) {
+    sound('blocked');
+    setStatus('Tile ' + tile + ' is not in line with the gap. Tap a tile in the gap\'s row or column.', 'warning');
+    return;
+  }
+  if (!game.moves) watch.start();
+  game.tiles = result.tiles;
+  game.moves += result.moved.length;
+  if (game.peek) game.peek = false;
+  sound('slide', 1 + Math.min(result.moved.length - 1, 3) * 0.08);
+  if (isSolved(game.tiles)) {
+    solved();
+    return;
+  }
+  render();
+  persist();
+  const placed = inPlace(game.tiles);
+  setStatus(placed + ' of ' + (game.tiles.length - 1) + ' tiles in place.', 'info');
+}
+
+async function solved() {
+  game.solved = true;
+  watch.stop();
+  const time = Math.round(watch.elapsed());
+  const record = best[game.size];
+  const newTime = !record.time || time < record.time;
+  const newMoves = !record.moves || game.moves < record.moves;
+  if (newTime) record.time = time;
+  if (newMoves) record.moves = game.moves;
+  if (newTime || newMoves) storageSet(BEST_KEY, best);
+  render();
+  persist();
+  sound('win');
+  vibrate([30, 60, 30]);
+  setStatus('Solved in ' + game.moves + ' moves and ' + formatClock(time) + (newTime ? ' — a new best time!' : newMoves ? ' — your fewest moves!' : '.'), 'success');
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  if (!game.solved || dialogOpen()) return;
+  const again = await openDialog({
+    title: newTime ? 'New best time' : 'Solved',
+    text: 'Every tile is home.',
+    details: [['Moves', String(game.moves)], ['Time', formatClock(time)], ['Best time', formatClock(record.time)], ['Fewest moves', String(record.moves)]],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, { label: 'Shuffle again', value: true, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (again) newGame();
+}
+
+function newGame(size = settings.size) {
+  Object.assign(game, { size, seed: randomSeed(), moves: 0, solved: false, peek: false });
+  game.tiles = shuffleBoard(SIZES[size].size, game.seed);
+  setSegmented(ui.sizes, size);
+  build();
+  watch.reset(0);
+  render();
+  persist();
+  sound('shuffle');
+  setStatus('Shuffled. Put the tiles in order, 1 to ' + (game.tiles.length - 1) + ', with the gap last.', 'info');
+}
+
+async function requestNew(size = settings.size) {
+  if (!game.solved && game.moves > 0) {
+    const ok = await openDialog({
+      title: 'Shuffle again?',
+      text: 'The current puzzle and its time are discarded.',
+      actions: [{ label: 'Keep playing', value: false, kind: 'ghost' }, { label: 'Shuffle', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) {
+      setSegmented(ui.sizes, game.size);
+      return;
+    }
+  }
+  settings.size = size;
+  saveSettings();
+  newGame(size);
+}
+
+function togglePeek() {
+  if (game.solved) return;
+  game.peek = !game.peek;
+  render();
+  setStatus(game.peek ? 'The goal: tiles in order, the gap last. Tap Show goal again (or any tile) to hide it.' : 'Back to the puzzle.', 'info');
+}
+
+/* ---------- input ---------- */
+
+const ARROWS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down' };
+document.addEventListener('keydown', (event) => {
+  if (dialogOpen() || event.altKey || event.metaKey || event.ctrlKey || event.target.closest?.('.segmented, input')) return;
+  const dir = ARROWS[event.key] ?? ARROWS[event.key.toLowerCase?.()];
+  if (dir) {
+    const index = arrowTarget(game.tiles, dir);
+    if (index >= 0) tap(game.tiles[index]);
+    else sound('blocked');
+  } else if (event.key === 'g' || event.key === 'G') togglePeek();
+  else if (event.key === 'n' || event.key === 'N') requestNew();
+  else return;
+  event.preventDefault();
+});
+
+$('peekBtn').addEventListener('click', togglePeek);
+$('newBtn').addEventListener('click', () => requestNew());
+bindSegmented(ui.sizes, (size) => requestNew(size));
+for (const [id, key] of [['optColors', 'colors'], ['optSound', 'sound']]) {
+  $(id).checked = settings[key];
+  $(id).addEventListener('change', (event) => {
+    settings[key] = event.target.checked;
+    saveSettings();
+    render();
+  });
+}
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+/* ---------- start ---------- */
+
+function restore() {
+  const saved = storageGet(SAVE_KEY, null);
+  if (!saved || saved.version !== 1 || !saved.active || !Object.hasOwn(SIZES, saved.size)) return false;
+  if (!validBoard(saved.tiles, SIZES[saved.size].size) || isSolved(saved.tiles)) return false;
+  Object.assign(game, {
+    size: saved.size, seed: Number.isInteger(saved.seed) ? saved.seed >>> 0 : 0, tiles: saved.tiles.slice(),
+    moves: Number.isInteger(saved.moves) && saved.moves >= 0 ? saved.moves : 0, solved: false, peek: false
+  });
+  settings.size = game.size;
+  setSegmented(ui.sizes, game.size);
+  build();
+  watch.reset(Math.max(0, Number(saved.elapsed) || 0));
+  if (game.moves) watch.start();
+  render();
+  setStatus('Welcome back — your puzzle is restored.', 'info');
+  return true;
+}
+
+setSegmented(ui.sizes, settings.size);
+if (!restore()) newGame();
+initPage();
+</script>
+</body>
+</html>
