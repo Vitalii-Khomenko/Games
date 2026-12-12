@@ -27,6 +27,9 @@ import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js'
 import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } from '../games/lights/src/core.js';
 import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
+import {
+  deal as mahjongDeal, findHint as mahjongHint, layoutById as mahjongLayout, takePair as mahjongPair, toTray as mahjongTray, LAYOUTS as MAHJONG_LAYOUTS
+} from '../games/mahjong/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -230,6 +233,21 @@ function solitaireSave() {
   return { version: 1, active: true, seed: 2026, state, hints: 0, elapsed: 247000, won: false };
 }
 
+/** A mahjong board part-cleared by following hints, with one tile parked in the tray. */
+function mahjongSave(layout, pairs) {
+  let state = mahjongDeal(layout, 2026);
+  for (let k = 0; k < pairs; k += 1) {
+    const hint = mahjongHint(state);
+    if (!hint?.pair) break;
+    state = mahjongPair(state, hint.pair[0], hint.pair[1], k * 2500);
+  }
+  const park = mahjongHint(state);
+  const free = state.faces.findIndex((f, i) => f >= 0 && mahjongTray(state, i) && i !== park?.pair?.[0]?.pos && i !== park?.pair?.[1]?.pos);
+  state = mahjongTray(state, free) ?? state;
+  const level = MAHJONG_LAYOUTS.indexOf(mahjongLayout(layout));
+  return { version: 1, active: true, mode: 'campaign', level, day: '', seed: 2026, state, hints: 0, elapsed: 312000, won: false };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -266,6 +284,12 @@ const SCENES = {
   lights: { save: ['games.lights.save', lightsSave()] },
   kakuro: { save: ['games.kakuro.save', kakuroSave()] },
   solitaire: { save: ['games.solitaire.save', solitaireSave()], wait: 900 },
+  mahjong: {
+    save: ['games.mahjong.save', mahjongSave('turtle', 14)],
+    mobileStorage: [['games.mahjong.save', mahjongSave('pyramid', 5)]], // a phone shows a smaller layout at its best
+    run: tap('#board .tile.free'),
+    wait: 700
+  },
   snake: {
     // Rooms, a long snake heading right through a door, an apple and a golden apple; resumed for a moment.
     save: ['games.snake.save', {

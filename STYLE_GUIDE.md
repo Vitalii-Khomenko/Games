@@ -65,6 +65,7 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `purple` | `#c084fc` | `#7e22ce` | Kakuro |
 | `green` | `#4ade80` | `#15803d` | Snake |
 | `slate` | `#cbd5e1` | `#475569` | Solitaire |
+| `gold` | `#e9b949` | `#946200` | Mahjong |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.
 

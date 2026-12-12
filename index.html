@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-5AyMg7SwNTerfp2ROHC02mUDAzE4VrcUncfaMnwKxUQ='; worker-src 'self'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake and solitaire. One HTML file each, any device, no ads, no tracking.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-vL6KnpF/yk720RRNcx2EOpc+PWbJ2z9Mryb/POrwk5Q='; worker-src 'self'">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire and mahjong. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -77,6 +77,7 @@
 [data-accent="purple"] { --accent-d: #c084fc; --accent-l: #7e22ce; }
 [data-accent="green"] { --accent-d: #4ade80; --accent-l: #15803d; }
 [data-accent="slate"] { --accent-d: #cbd5e1; --accent-l: #475569; }
+[data-accent="gold"] { --accent-d: #e9b949; --accent-l: #946200; }
 
 [data-accent] {
   --accent: var(--accent-l);
@@ -678,7 +679,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 18 games · v1.14.0</p>
+        <p class="brand-sub">Offline arcade · 19 games · v1.15.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -866,6 +867,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.2.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/mahjong.html" data-accent="gold" data-game="mahjong">
+  <span class="card-index">19</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M24 8 H70 A8 8 0 0 1 78 16 V78 A8 8 0 0 1 70 86 H24 A8 8 0 0 1 16 78 V16 A8 8 0 0 1 24 8 Z M28 30 V58 H66 V30 Z M35 37 H59 V51 H35 Z M43 18 H51 V76 H43 Z"/></svg></span>
+  <span class="card-title">Mahjong</span>
+  <span class="card-tagline">Tile-matching solitaire</span>
+  <span class="card-summary">Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts up to the 144-tile turtle, a daily challenge, a four-slot holding tray, combos, hints and a shuffle — every deal can be cleared.</span>
+  <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -875,7 +885,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.14.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.15.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

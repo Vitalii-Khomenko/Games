@@ -61,6 +61,7 @@
 [data-accent="purple"] { --accent-d: #c084fc; --accent-l: #7e22ce; }
 [data-accent="green"] { --accent-d: #4ade80; --accent-l: #15803d; }
 [data-accent="slate"] { --accent-d: #cbd5e1; --accent-l: #475569; }
+[data-accent="gold"] { --accent-d: #e9b949; --accent-l: #946200; }
 
 [data-accent] {
   --accent: var(--accent-l);

@@ -1,0 +1,79 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting the tiles…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-value" id="hudLevel">1</span><span class="hud-label" id="hudLevelLabel">Level</span></div>
+        <div class="hud-item key"><span class="hud-value" id="hudTiles">0</span><span class="hud-label">Tiles left</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTime">0:00</span><span class="hud-label">Time</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+      </div>
+
+      <div id="tray" class="tray" role="group" aria-label="Holding tray: four slots, the tiles in it are always free"></div>
+
+      <div class="frame board-frame">
+        <div id="board" class="mj-board" role="application" aria-label="Mahjong board">
+          <p id="combo" class="combo" aria-hidden="true"></p>
+          <div id="cover" class="mj-cover" hidden>
+            <p class="cover-title">Paused</p>
+            <button id="resumeBtn" class="button primary" type="button">Resume</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions grid-4" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="hintBtn" class="button" type="button">Hint</button>
+        <button id="shuffleBtn" class="button" type="button">Shuffle</button>
+        <button id="pauseBtn" class="button" type="button">Pause</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepPlay">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepPlay">Play</h2>
+          <span id="record" class="chip push" title="Campaign levels cleared"></span>
+        </header>
+        <div id="modes" class="segmented" role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="true" data-value="campaign">Campaign</button>
+          <button type="button" role="radio" aria-checked="false" data-value="daily">Daily</button>
+        </div>
+        <div id="levels" class="segmented levels" role="radiogroup" aria-label="Level"></div>
+        <p id="playHelper" class="helper"></p>
+        <button id="newBtn" class="button primary wide" type="button">New game</button>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Dim tiles that are blocked<input id="optDim" type="checkbox" checked></label>
+        <label class="switch">Numbers in the tile corners<input id="optMarks" type="checkbox" checked></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Clear the board by taking <b>pairs</b> of the same tile. Any two <b>flowers</b> pair, and any two <b>seasons</b>.</li>
+          <li>A tile is <b>free</b> when no tile lies on it and its left or right side is open. Only free tiles can be taken.</li>
+          <li>The <b>tray</b> above the board holds up to four tiles. Pick a free tile, then tap an empty slot: it leaves the board and uncovers what was under it. Tiles in the tray are always free.</li>
+          <li>Pairs within four seconds of each other build a <b>combo</b> that multiplies the points.</li>
+          <li><b>Shuffle</b> deals the tiles left (and the tray) anew over the same places, so they can be cleared again; it costs 30 points.</li>
+        </ul>
+        <p class="helper keys">Keyboard: <kbd>Tab</kbd> to a free tile, <kbd>Enter</kbd> to pick it, <kbd>T</kbd> to send it to the tray, <kbd>Esc</kbd> to let go, <kbd>H</kbd> hint, <kbd>S</kbd> shuffle, <kbd>P</kbd> pause, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>N</kbd> new game.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>
