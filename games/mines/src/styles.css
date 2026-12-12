@@ -1,0 +1,77 @@
+/* Mines: the minefield. Number colours are game art (§6), with a value per theme. */
+.game-mines {
+  --stage-width: 560px;
+  --n1: #60a5fa; --n2: #34d399; --n3: #f87171; --n4: #c084fc;
+  --n5: #fbbf24; --n6: #22d3ee; --n7: #f472b6; --n8: #e2e8f0;
+}
+:root[data-theme="light"] .game-mines {
+  --n1: #1d4ed8; --n2: #047857; --n3: #b91c1c; --n4: #7e22ce;
+  --n5: #a16207; --n6: #0e7490; --n7: #be185d; --n8: #334155;
+}
+
+.board-frame { padding: 8px; display: grid; justify-items: center; }
+.mn-board {
+  --cols: 9;
+  --rows: 9;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 3px;
+  /* As wide as the stage, but never taller than the screen leaves room for. */
+  width: min(100%, calc((100svh - 330px) * var(--cols) / var(--rows)));
+  min-width: min(100%, 260px);
+  container-type: inline-size;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.mn-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 13%, var(--panel-2)), color-mix(in srgb, var(--text) 4%, var(--panel-2)));
+  color: var(--text);
+  font: 700 calc(100cqi / var(--cols) * 0.5) / 1 var(--mono);
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.mn-cell:hover:not(.open) { border-color: var(--accent); }
+.mn-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mn-cell.open { background: color-mix(in srgb, var(--bg) 70%, transparent); border-color: var(--border); cursor: default; }
+.mn-cell.open.chord { cursor: pointer; }
+.mn-cell svg { width: 72%; height: 72%; }
+.mn-cell.boom { background: color-mix(in srgb, var(--err) 45%, transparent); border-color: var(--err); }
+.mn-cell.wrong { background: color-mix(in srgb, var(--warn) 18%, var(--panel-2)); border-color: var(--warn); }
+.mn-cell.hinted { border-color: var(--ok); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok) 40%, transparent), 0 0 14px color-mix(in srgb, var(--ok) 35%, transparent); }
+.mn-cell.hinted.mine-hint { border-color: var(--err); box-shadow: 0 0 0 2px color-mix(in srgb, var(--err) 40%, transparent); }
+.mn-cell[data-n="1"] { color: var(--n1); }
+.mn-cell[data-n="2"] { color: var(--n2); }
+.mn-cell[data-n="3"] { color: var(--n3); }
+.mn-cell[data-n="4"] { color: var(--n4); }
+.mn-cell[data-n="5"] { color: var(--n5); }
+.mn-cell[data-n="6"] { color: var(--n6); }
+.mn-cell[data-n="7"] { color: var(--n7); }
+.mn-cell[data-n="8"] { color: var(--n8); }
+
+/* Art: flag and mine (inline SVG symbols). */
+.mn-pole { fill: none; stroke: var(--text); stroke-width: 6; stroke-linecap: round; }
+.mn-cloth { fill: var(--accent); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+.mn-spikes { fill: none; stroke: var(--text); stroke-width: 7; stroke-linecap: round; }
+.mn-body { fill: var(--text); }
+.mn-shine { fill: var(--bg); opacity: 0.8; }
+.mn-cell.wrong .mn-cloth { fill: none; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .mn-board { gap: 2px; width: 100%; }
+  .mn-cell { border-radius: 4px; }
+}

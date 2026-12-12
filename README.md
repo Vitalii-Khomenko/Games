@@ -21,6 +21,7 @@ runs on a phone, a tablet or a desktop: no install, no account, no network, no t
 | <img src="games/blockfall/docs/screenshot-mobile.png" width="120" alt="Blockfall on a phone"> | **[Blockfall](games/blockfall)** v1.0 | Falling blocks in five levels, each with a fixed number of pieces and faster than the last; junk rows from level 3. Hold, next pieces, keyboard, touch pad and swipes. | [apps/blockfall.html](apps/blockfall.html) |
 | <img src="games/orbs/docs/screenshot-mobile.png" width="120" alt="Orbs on a phone"> | **[Orbs](games/orbs)** v1.0 | Swap two neighbouring orbs, but only if it makes a line of three. Lines vanish, new orbs fall in, chains score more; the game ends when no swap is left. Three modes (5–7 colours). | [apps/orbs.html](apps/orbs.html) |
 | <img src="games/bricks/docs/screenshot-mobile.png" width="120" alt="Bricks on a phone"> | **[Bricks](games/bricks)** v1.1 | The classic brick breaker: steer the paddle, keep the ball in play and break every brick. Bricks of 1–3 hits and steel, power-ups, eight levels plus endless random ones, a touch strip for the thumb. | [apps/bricks.html](apps/bricks.html) |
+| <img src="games/mines/docs/screenshot-mobile.png" width="120" alt="Mines on a phone"> | **[Mines](games/mines)** v1.0 | Open every safe cell; numbers tell how many mines are around. Safe first tap, No-guessing boards solved by logic, flags by long-press, hints, three sizes. | [apps/mines.html](apps/mines.html) |
 
 Progress, settings and best times are saved in the browser (`localStorage`) on your device.
 

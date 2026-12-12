@@ -1,0 +1,16 @@
+{
+  "name": "mines",
+  "title": "Mines",
+  "version": "1.0.0",
+  "order": 11,
+  "summary": "Open every safe cell; the numbers tell how many mines are around. The first tap is always safe, and with No guessing every board can be solved by logic alone. Three sizes, flags, hints.",
+  "tagline": "Logic minefield",
+  "glyph": "✹",
+  "icon": "M46 12 H54 V92 H46 Z M10 48 H90 V56 H10 Z M24.8 21.2 L80.8 77.2 L75.2 82.8 L19.2 26.8 Z M75.2 21.2 L80.8 26.8 L24.8 82.8 L19.2 77.2 Z M26 52 A24 24 0 1 1 74 52 A24 24 0 1 1 26 52 Z",
+  "accent": "red",
+  "tags": [
+    "Puzzle",
+    "Logic",
+    "1 player"
+  ]
+}

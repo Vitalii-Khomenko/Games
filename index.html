@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-q6z+SqKqBknLPkAe8kK8+yimw+Xv9wArQlTfCPQyYK4='; worker-src 'none'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs and bricks. One HTML file each, any device, no ads, no tracking.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-PWuHlDDB+IMq5lY7MO9vZsJRGQ5Xt6z5nr7RdqHkDyo='; worker-src 'none'">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks and mines. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -69,6 +69,12 @@
 [data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
 [data-accent="sky"] { --accent-d: #38bdf8; --accent-l: #0369a1; }
 [data-accent="rose"] { --accent-d: #fb7185; --accent-l: #e11d48; }
+[data-accent="red"] { --accent-d: #f87171; --accent-l: #b91c1c; }
+[data-accent="emerald"] { --accent-d: #34d399; --accent-l: #047857; }
+[data-accent="fuchsia"] { --accent-d: #e879f9; --accent-l: #a21caf; }
+[data-accent="blue"] { --accent-d: #60a5fa; --accent-l: #1d4ed8; }
+[data-accent="yellow"] { --accent-d: #facc15; --accent-l: #a16207; }
+[data-accent="purple"] { --accent-d: #c084fc; --accent-l: #7e22ce; }
 
 [data-accent] {
   --accent: var(--accent-l);
@@ -638,7 +644,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 10 games · v1.5.0</p>
+        <p class="brand-sub">Offline arcade · 11 games · v1.6.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -745,6 +751,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Arcade</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.1.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/mines.html" data-accent="red" data-game="mines">
+  <span class="card-index">11</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M46 12 H54 V92 H46 Z M10 48 H90 V56 H10 Z M24.8 21.2 L80.8 77.2 L75.2 82.8 L19.2 26.8 Z M75.2 21.2 L80.8 26.8 L24.8 82.8 L19.2 77.2 Z M26 52 A24 24 0 1 1 74 52 A24 24 0 1 1 26 52 Z"/></svg></span>
+  <span class="card-title">Mines</span>
+  <span class="card-tagline">Logic minefield</span>
+  <span class="card-summary">Open every safe cell; the numbers tell how many mines are around. The first tap is always safe, and with No guessing every board can be solved by logic alone. Three sizes, flags, hints.</span>
+  <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Logic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -754,7 +769,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.5.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.6.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

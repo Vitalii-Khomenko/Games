@@ -20,6 +20,9 @@ import { generatePuzzle as crossnumberPuzzle } from '../games/crossnumber/src/co
 import { RED as DOTS_RED, chooseMove as dotsMove, createGame as dotsGame, play as dotsPlay, score as dotsScore } from '../games/dots/src/core.js';
 import { createBoard, fire, randomFleet, shipCells } from '../games/sea-battle/src/core.js';
 import { generatePuzzle as sudokuPuzzle } from '../games/sudoku/src/core.js';
+import {
+  createGame as minesGame, hint as minesHint, reveal as minesReveal, serialize as minesSerialize, toggleFlag as minesFlag
+} from '../games/mines/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -164,6 +167,26 @@ function bricksSave() {
   return { version: 1, active: true, world: bricksSerialize(world) };
 }
 
+function minesSave() {
+  const game = minesGame({ level: 'medium', seed: 2026 });
+  minesReveal(game, 72);
+  for (let step = 0; step < 34 && game.state === 'play'; step += 1) {
+    const found = minesHint(game);
+    if (!found) break;
+    if (found.type === 'safe') minesReveal(game, found.index);
+    else minesFlag(game, found.index);
+  }
+  // A few flags on mines next to open cells, as a player would have put them.
+  let flags = 0;
+  for (let index = 0; index < game.mines.length && flags < 7; index += 1) {
+    if (game.mines[index] && !game.flags[index] && [index - 1, index + 1, index - 10, index + 10].some((n) => game.open[n])) {
+      minesFlag(game, index);
+      flags += 1;
+    }
+  }
+  return { version: 1, active: true, game: minesSerialize(game), elapsed: 74000, hints: 0, assisted: false, undo: null };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -195,6 +218,7 @@ const SCENES = {
   orbs: { save: ['games.orbs.save', orbsSave()], run: '(() => { document.querySelector(\'#board .orb[data-cell="27"]\').click(); return true; })()' },
   blockfall: { save: ['games.blockfall.save', blockfallSave()], run: '(() => { document.getElementById("overlayBtn").click(); return true; })()', wait: 250 },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
+  mines: { save: ['games.mines.save', minesSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };
 

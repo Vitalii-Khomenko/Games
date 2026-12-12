@@ -57,6 +57,12 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `sky` | `#38bdf8` | `#0369a1` | Orbs |
 | `rose` | `#fb7185` | `#e11d48` | Bricks |
 | `orange` | `#fb923c` | `#c2410c` | Sea Battle |
+| `red` | `#f87171` | `#b91c1c` | Mines |
+| `emerald` | `#34d399` | `#047857` | (free) |
+| `fuchsia` | `#e879f9` | `#a21caf` | (free) |
+| `blue` | `#60a5fa` | `#1d4ed8` | (free) |
+| `yellow` | `#facc15` | `#a16207` | (free) |
+| `purple` | `#c084fc` | `#7e22ce` | (free) |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.
 
