@@ -25,6 +25,7 @@ import {
 } from '../games/mines/src/core.js';
 import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js';
 import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } from '../games/lights/src/core.js';
+import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -204,6 +205,19 @@ function lightsSave() {
   return { version: 1, active: true, level: 'medium', pattern: 'plus', seed: 5050, start, lights, history, hints: 0, elapsed: 41000, solved: false };
 }
 
+function kakuroSave() {
+  const puzzle = kakuroPuzzle('medium', 8080);
+  // About half filled, run by run, with pencil notes in one empty cell.
+  const entries = puzzle.solution.map((d, i) => (puzzle.given[i] ? d : 0));
+  const notes = new Array(entries.length).fill(0);
+  puzzle.runs.filter((run) => run.dir === 'across').slice(0, Math.ceil(puzzle.runs.length / 4)).forEach((run) => {
+    for (const cell of run.cells) entries[cell] = puzzle.solution[cell];
+  });
+  const empty = entries.findIndex((d, i) => puzzle.open[i] && !d);
+  if (empty >= 0) notes[empty] = (1 << puzzle.solution[empty]) | (1 << (puzzle.solution[empty] === 9 ? 8 : puzzle.solution[empty] + 1));
+  return { version: 1, active: true, level: 'medium', seed: 8080, entries, notes, hints: 0, hinted: [], elapsed: 312000, solved: false };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -238,6 +252,7 @@ const SCENES = {
   mines: { save: ['games.mines.save', minesSave()] },
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
   lights: { save: ['games.lights.save', lightsSave()] },
+  kakuro: { save: ['games.kakuro.save', kakuroSave()] },
   fifteen: {
     save: ['games.fifteen.save', {
       version: 1, active: true, size: 'classic', seed: 1515, moves: 64, elapsed: 83000, solved: false,

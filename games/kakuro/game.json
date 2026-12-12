@@ -1,0 +1,12 @@
+{
+  "name": "kakuro",
+  "title": "Kakuro",
+  "version": "1.0.0",
+  "order": 16,
+  "summary": "The sum-crossword: fill the cells with 1–9 so every run adds up to its clue, no digit twice. Generated puzzles with one solution, sum combinations, notes, hints.",
+  "tagline": "Sum crossword",
+  "glyph": "◪",
+  "icon": "M12 8 H46 V42 Z M8 12 L42 46 H8 Z M54 8 H92 V46 H54 Z M8 54 H46 V92 H8 Z M54 54 H92 V92 H54 Z",
+  "accent": "purple",
+  "tags": ["Puzzle", "Logic", "Numbers"]
+}

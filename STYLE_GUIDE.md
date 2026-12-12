@@ -62,7 +62,7 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `fuchsia` | `#e879f9` | `#a21caf` | Merge |
 | `blue` | `#60a5fa` | `#1d4ed8` | Fifteen |
 | `yellow` | `#facc15` | `#a16207` | Lights |
-| `purple` | `#c084fc` | `#7e22ce` | (free) |
+| `purple` | `#c084fc` | `#7e22ce` | Kakuro |
 
 A new accent is added to `ACCENTS` in `scripts/build.mjs` and to the palette in `shared/game.css` together.
 

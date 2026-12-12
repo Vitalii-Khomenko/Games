@@ -1,0 +1,104 @@
+/* Kakuro: a sum-crossword. Block cells carry clues split by a diagonal; white cells take digits and notes. */
+.game-kakuro { --stage-width: min(560px, max(380px, calc(100svh - 360px))); }
+
+.board-frame { padding: 8px; }
+.kk-board {
+  --size: 8;
+  display: grid;
+  grid-template-columns: repeat(var(--size), minmax(0, 1fr));
+  gap: 2px;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.kk-block, .kk-cell { aspect-ratio: 1; min-width: 0; border-radius: 4px; }
+.kk-block { position: relative; background: color-mix(in srgb, var(--text) 9%, var(--bg)); }
+.kk-block.clue {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 0.6px), var(--border-strong) 50%, transparent calc(50% + 0.6px)),
+    color-mix(in srgb, var(--text) 9%, var(--bg));
+}
+.kk-sum {
+  position: absolute;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: calc(100cqi / var(--size) * 0.27);
+  line-height: 1;
+  color: var(--text);
+}
+.kk-sum.across { right: 9%; top: 9%; }
+.kk-sum.down { left: 9%; bottom: 9%; }
+.kk-sum.ok { color: var(--ok); }
+.kk-sum.bad { color: var(--err); }
+.kk-sum.focus { color: var(--accent); text-decoration: underline; text-underline-offset: 0.15em; }
+
+.kk-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: calc(100cqi / var(--size) * 0.5);
+  cursor: pointer;
+}
+.kk-cell.run { background: color-mix(in srgb, var(--accent) 9%, var(--panel)); }
+.kk-cell.selected { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+.kk-cell.given { color: var(--muted); }
+.kk-cell.given::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 22%;
+  height: 2px;
+  margin-left: -11%;
+  border-radius: 1px;
+  background: var(--muted);
+}
+.kk-cell.user { color: var(--accent); }
+.kk-cell.clash { color: var(--err); background: color-mix(in srgb, var(--err) 14%, var(--panel)); }
+.kk-cell.wrong { color: var(--err); text-decoration: line-through; text-decoration-thickness: 2px; }
+.kk-cell.hinted .v { text-decoration: underline dotted; text-underline-offset: 0.18em; }
+.kk-board.solved .kk-cell { color: var(--ok); cursor: default; }
+.kk-cell .v { grid-area: 1 / 1; }
+.kk-notes {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 6%;
+  pointer-events: none;
+}
+.kk-n { display: grid; place-items: center; font-size: calc(100cqi / var(--size) * 0.2); font-weight: 600; color: var(--muted); }
+.kk-board.notes-mode .kk-cell.selected { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--accent-soft); }
+
+.kk-combos {
+  min-height: 2.6em;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.kk-combos b { color: var(--accent); font-weight: 700; }
+.kk-combos[hidden] { display: none; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .kk-board { gap: 1px; }
+}
