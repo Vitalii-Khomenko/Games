@@ -1,0 +1,12 @@
+{
+  "name": "snake",
+  "title": "Snake",
+  "version": "1.0.0",
+  "order": 17,
+  "summary": "The classic snake through eight mazes: eat the apples a maze asks for to open the next one, or play endless on any maze. Three speeds, golden apples, swipes or an arrow pad.",
+  "tagline": "8 mazes · endless",
+  "glyph": "∿",
+  "icon": "M20 14 H80 V32 H38 V41 H80 V86 H20 V68 H62 V59 H20 Z",
+  "accent": "green",
+  "tags": ["Arcade", "Classic", "1 player"]
+}

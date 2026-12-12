@@ -1,0 +1,86 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Hatching…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudLevel">1</span><span class="hud-label">Level</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudApples">0/10</span><span class="hud-label">Apples</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLives">3</span><span class="hud-label">Lives</span></div>
+      </div>
+
+      <div class="frame field-frame">
+        <canvas id="field" class="field" width="480" height="480" role="img" aria-label="Playing field"></canvas>
+        <div id="overlay" class="overlay">
+          <p id="overlayKicker" class="overlay-kicker">Level 1</p>
+          <h2 id="overlayTitle">Ready?</h2>
+          <p id="overlayText" class="overlay-text"></p>
+          <button id="overlayBtn" class="button primary" type="button">Start</button>
+        </div>
+      </div>
+
+      <div class="actions controls" role="toolbar" aria-label="Actions">
+        <button id="pauseBtn" class="button" type="button">Pause</button>
+      </div>
+
+      <div id="dpad" class="dpad" role="group" aria-label="Direction" hidden>
+        <button class="button dpad-up" type="button" data-dir="up" aria-label="Up">▲</button>
+        <button class="button dpad-left" type="button" data-dir="left" aria-label="Left">◀</button>
+        <button class="button dpad-mid" type="button" data-dir="pause" aria-label="Pause">❚❚</button>
+        <button class="button dpad-right" type="button" data-dir="right" aria-label="Right">▶</button>
+        <button class="button dpad-down" type="button" data-dir="down" aria-label="Down">▼</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Best score"></span>
+        </header>
+        <div id="modes" class="segmented" role="radiogroup" aria-label="Mode">
+          <button type="button" role="radio" aria-checked="true" data-value="levels">Levels</button>
+          <button type="button" role="radio" aria-checked="false" data-value="endless">Endless</button>
+        </div>
+        <div id="speeds" class="segmented" role="radiogroup" aria-label="Speed">
+          <button type="button" role="radio" aria-checked="false" data-value="slow">Slow</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+          <button type="button" role="radio" aria-checked="false" data-value="fast">Fast</button>
+        </div>
+        <div id="levels" class="segmented levels" role="radiogroup" aria-label="Level"></div>
+        <p id="levelHelper" class="helper"></p>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Arrow pad under the field<input id="optPad" type="checkbox"></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Steer the snake to the apples; each one makes it longer.</li>
+          <li>Hitting a <b>wall</b> costs points and two segments, and the snake turns away; when it is too short for that, the hit costs a life. Biting yourself always costs a life.</li>
+          <li><b>Levels:</b> eat the apples a maze asks for to open the next one — eight mazes, three lives. <b>Endless:</b> one life on any maze you have reached, faster with every apple.</li>
+          <li>A <b>golden apple</b> shows up after every fifth apple, for a few seconds: 50 points. Faster speeds score more.</li>
+          <li>On a dashed edge the field wraps around: leave on one side, come back on the other.</li>
+        </ul>
+        <p class="helper keys">Steer with swipes, the arrow pad, or <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> / <kbd>WASD</kbd>. <kbd>Space</kbd> pause, <kbd>Enter</kbd> start.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

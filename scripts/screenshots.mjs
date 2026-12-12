@@ -253,6 +253,20 @@ const SCENES = {
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
   lights: { save: ['games.lights.save', lightsSave()] },
   kakuro: { save: ['games.kakuro.save', kakuroSave()] },
+  snake: {
+    // Rooms, a long snake heading right through a door, an apple and a golden apple; resumed for a moment.
+    save: ['games.snake.save', {
+      version: 1, active: true, phase: 'paused',
+      game: {
+        mode: 'levels', level: 4, speed: 'slow', seed: 77, dir: 'right', queue: [], grow: 0, bonus: { cell: 15 * 20 + 4, ticks: 34 },
+        snake: [[5, 4], [4, 4], [3, 4], [2, 4], [2, 5], [2, 6], [2, 7], [3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [7, 8], [6, 8], [5, 8]].map(([x, y]) => y * 20 + x),
+        food: 7 * 20 + 15, score: 230, eaten: 11, total: 46, lives: 2, ticks: 900, placed: 50, over: false, cleared: false
+      }
+    }],
+    run: '(() => { document.getElementById("overlayBtn").click(); return true; })()',
+    mobileStorage: [['games.snake.settings', { pad: true }]],
+    wait: 420
+  },
   fifteen: {
     save: ['games.fifteen.save', {
       version: 1, active: true, size: 'classic', seed: 1515, moves: 64, elapsed: 83000, solved: false,

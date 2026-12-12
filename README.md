@@ -27,6 +27,7 @@ runs on a phone, a tablet or a desktop: no install, no account, no network, no t
 | <img src="games/fifteen/docs/screenshot-mobile.png" width="120" alt="Fifteen on a phone"> | **[Fifteen](games/fifteen)** v1.0 | The sliding-tile puzzle: put the tiles back in order. 3×3, 4×4 and 5×5, multi-slide taps, every shuffle solvable, tiles coloured by their home row. | [apps/fifteen.html](apps/fifteen.html) |
 | <img src="games/lights/docs/screenshot-mobile.png" width="120" alt="Lights on a phone"> | **[Lights](games/lights)** v1.0 | Switch every light off; a press flips a light and its neighbours in a plus or a cross. 4×4 to 7×7, par from an exact solver, stars, hints. | [apps/lights.html](apps/lights.html) |
 | <img src="games/kakuro/docs/screenshot-mobile.png" width="120" alt="Kakuro on a phone"> | **[Kakuro](games/kakuro)** v1.0 | The sum-crossword: every run adds up to its clue, no digit twice. Generated puzzles with one solution, sum combinations, notes, hints. | [apps/kakuro.html](apps/kakuro.html) |
+| <img src="games/snake/docs/screenshot-mobile.png" width="120" alt="Snake on a phone"> | **[Snake](games/snake)** v1.0 | The classic snake through eight mazes with walls: clear them one by one, or play endless. Three speeds, golden apples, swipes or an arrow pad. | [apps/snake.html](apps/snake.html) |
 
 Progress, settings and best times are saved in the browser (`localStorage`) on your device.
 
