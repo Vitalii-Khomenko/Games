@@ -4,25 +4,16 @@
 // (1 ace … 11 jack, 12 queen, 13 king). The state is plain JSON:
 //   { draw: 1 | 3, stock: [cards, top last], waste: [cards, top last], foundations: [[cards] × 4, by suit],
 //     tableau: [[cards] × 7, top last], hidden: [face-down count per column], score, moves, passes }
+// Cards, suits and ranks come from the cards kit (shared/cards/cards.js).
 import { createRng } from '../../../shared/kit.js';
-
-export const SUITS = ['spades', 'hearts', 'diamonds', 'clubs'];
-export const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-export const suitOf = (card) => Math.floor(card / 13);
-export const rankOf = (card) => (card % 13) + 1;
-export const isRed = (card) => suitOf(card) === 1 || suitOf(card) === 2;
-export const cardName = (card) => RANKS[rankOf(card) - 1] + ' of ' + SUITS[suitOf(card)];
+import { isRed, rankOf, shuffleDeck, suitOf } from '../../../shared/cards/cards.js';
 
 export const POINTS = { toFoundation: 10, wasteToTableau: 5, turnOver: 5, fromFoundation: -15, recycle: { 1: -100, 3: -20 } };
 
 /** A shuffled deal from a seed: 28 cards in seven columns (1 … 7, only the top face up), the rest in the stock. */
 export function deal(seed, draw = 1) {
   const rng = createRng(seed >>> 0);
-  const deck = Array.from({ length: 52 }, (_, i) => i);
-  for (let i = deck.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(rng() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
+  const deck = shuffleDeck(Array.from({ length: 52 }, (_, i) => i), rng);
   const tableau = [];
   for (let col = 0; col < 7; col += 1) tableau.push(deck.splice(0, col + 1));
   return {

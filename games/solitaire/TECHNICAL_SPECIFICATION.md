@@ -1,15 +1,15 @@
 # Solitaire — technical specification
 
-> Solitaire · v1.2.0
+> Solitaire · v1.2.1
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `src/core.js` | Cards, the seeded deal, drawing, legal moves, scoring, tap targets, hints, safe moves, finishing, save checks |
-| `src/app.js` | 52 card buttons with SVG suits, layout, taps and drags, undo, hints, finish, timer, records, sounds, storage |
+| `src/core.js` | The seeded deal, drawing, legal moves, scoring, tap targets, hints, safe moves, finishing, save checks |
+| `src/app.js` | 52 card buttons (from the cards kit), layout, taps and drags, undo, hints, finish, timer, records, sounds, storage |
 | `src/template.html` | HUD, table, actions, panels |
-| `src/styles.css` | Felt, slots, card faces and backs (CSS only), hint and drag states |
+| `src/styles.css` | The table height and the stock; felt, slots, cards, hint and drag states are in `shared/cards/cards.css` |
 | `tests/core.test.mjs` | Deal, drawing and recycling, building rules, runs, foundations, tap targets, hints, safe moves, finish, saves |
 | `tests/e2e.test.mjs` | Real browsers: deal, stock, tap, a refused tap, drag, undo, hint, help off (pick and put), Finish to a win, Draw 3 |
 
@@ -30,7 +30,8 @@
 
 ## Drawing the cards
 
-The cards are buttons with three parts: two corners (rank and a small suit) and a centre (a large suit; a framed
+The cards come from the **cards kit** (`shared/cards/`, listed in `game.json` `"kits"`), shared with FreeCell:
+`cards.js` (suits, ranks, names, shuffle), `faces.js` (`makeCardElement`, `suitIcon`) and `cards.css`. The cards are buttons with three parts: two corners (rank and a small suit) and a centre (a large suit; a framed
 letter on J, Q, K when there is no picture). Suits are SVG shapes made in code (`createSvg`): a heart and a spade from Bézier curves, a
 diamond, and a club from three circles and a stem. Card backs are CSS gradients. Sizes follow the table's width
 (`--cw`, `--ch`); cards are placed with `--x` / `--y` and glide between piles with a CSS transition. Columns
@@ -48,14 +49,14 @@ squeeze their face-up step when they would run past the screen.
 
 ## Court-card pictures
 
-- `assets/{jack,queen,king}-{spades,hearts,diamonds,clubs}.webp`, 240 × 320, about 13 KB each. The build embeds
-  every file in `assets/` as a data: URI in `GAME_ASSETS` (STYLE_GUIDE.md §8); the app puts the picture in an
-  `<img>` that fills the card, under the corners.
+- `shared/cards/art/{jack,queen,king}-{spades,hearts,diamonds,clubs}.webp`, 240 × 320, about 13 KB each. The build
+  embeds a kit's `art/` pictures as data: URIs in `GAME_ASSETS` (STYLE_GUIDE.md §8); `makeCardElement` puts the
+  picture in an `<img>` that fills the card, under the corners.
 - Made with Gemini (Nano Banana image model) through Antigravity, from a brief that asked for original artwork
   (no copied deck), a fixed palette and no text; two anchor portraits set the style, the other ten used them as
-  references. The prompts and the post-processing are in [`assets/ART_NOTES.md`](assets/ART_NOTES.md).
+  references. The prompts and the post-processing are in [`shared/cards/ART_NOTES.md`](../../shared/cards/ART_NOTES.md).
 - To replace them: put new 3 : 4 PNGs with the same names in a folder and run
-  `node scripts/import-art.mjs solitaire <folder>`, then `npm run build`.
+  `node scripts/import-art.mjs solitaire <folder>`, move the files to `shared/cards/art/`, then `npm run build`.
 
 ## Storage
 

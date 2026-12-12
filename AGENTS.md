@@ -40,6 +40,7 @@ Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first: it is the contract for the look, th
 | --- | --- |
 | Change the shared look | `shared/game.css` (tokens §2, components §5 of the style guide) |
 | Shared helpers | `shared/kit.js` (pure), `shared/game.js` (DOM, storage, dialog, sounds) |
+| Playing cards (Solitaire, FreeCell) | `shared/cards/` kit: `cards.js`, `faces.js`, `cards.css`, `art/` (STYLE_GUIDE.md §8) |
 | Page head, CSP, top bar, footer, hub cards | `scripts/build.mjs` |
 | Test harness (browsers) | `shared/test-kit.mjs`, `scripts/test.mjs` |
 | Chess engine and rules | `games/chess/src/core.js` (`chessKernel`, also run in a Worker via `toString()`) |

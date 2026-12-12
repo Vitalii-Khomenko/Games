@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  bestTarget, canFinish, cardName, deal, drawCards, findHint, finishStep, fitsTableau, isRed, isWon, lifted, move, rankOf, safeHome, suitOf,
-  validState
+  bestTarget, canFinish, deal, drawCards, findHint, finishStep, fitsTableau, isWon, lifted, move, safeHome, validState
 } from '../src/core.js';
+import { cardName, isRed, rankOf, suitOf } from '../../../shared/cards/cards.js';
 
 const card = (rank, suit) => suit * 13 + rank - 1; // suit: 0 spades, 1 hearts, 2 diamonds, 3 clubs
 /** An empty table with every card in the stock, to set up positions by hand. */

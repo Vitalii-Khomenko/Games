@@ -27,6 +27,7 @@ import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js'
 import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } from '../games/lights/src/core.js';
 import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
+import { deal as freecellDeal, move as freecellMove, solve as freecellSolve } from '../games/freecell/src/core.js';
 import {
   deal as mahjongDeal, findHint as mahjongHint, layoutById as mahjongLayout, takePair as mahjongPair, toTray as mahjongTray, LAYOUTS as MAHJONG_LAYOUTS
 } from '../games/mahjong/src/core.js';
@@ -233,6 +234,13 @@ function solitaireSave() {
   return { version: 1, active: true, seed: 2026, state, hints: 0, elapsed: 247000, won: false };
 }
 
+function freecellSave() {
+  // Deal #1, part played along the solver's line: a few cards home, a card in a cell, runs built.
+  let state = freecellDeal(1);
+  for (const step of freecellSolve(state).slice(0, 22)) state = freecellMove(state, step.from, step.to);
+  return { version: 1, active: true, state, hints: 0, elapsed: 198000, won: false };
+}
+
 /** A mahjong board part-cleared by following hints, with one tile parked in the tray. */
 function mahjongSave(layout, pairs) {
   let state = mahjongDeal(layout, 2026);
@@ -284,6 +292,7 @@ const SCENES = {
   lights: { save: ['games.lights.save', lightsSave()] },
   kakuro: { save: ['games.kakuro.save', kakuroSave()] },
   solitaire: { save: ['games.solitaire.save', solitaireSave()], wait: 900 },
+  freecell: { save: ['games.freecell.save', freecellSave()], wait: 900 },
   mahjong: {
     save: ['games.mahjong.save', mahjongSave('turtle', 14)],
     mobileStorage: [['games.mahjong.save', mahjongSave('pyramid', 5)]], // a phone shows a smaller layout at its best

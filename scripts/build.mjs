@@ -6,8 +6,9 @@
 //
 // Each page is one self-contained HTML file. The build writes the <head> (meta tags, CSP, favicon) and
 // wraps the game's src/template.html, so every game shares the same frame. Script = shared/kit.js +
-// shared/game.js + src/core.js + src/app.js joined into one classic <script> (import lines and export
-// keywords removed). Styles = shared/game.css + src/styles.css. The CSP allows the inline script and
+// shared/game.js + (kits) + src/core.js + src/app.js joined into one classic <script> (import lines and export
+// keywords removed). Styles = shared/game.css + (kits) + src/styles.css. A kit is a folder of shared/ that games
+// list in game.json "kits" (e.g. shared/cards): its *.js, its *.css and the pictures in its art/ folder. The CSP allows the inline script and
 // style only by their SHA-256 hashes, so a stale or hand-edited page is blocked by the browser.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
@@ -20,6 +21,8 @@ export const gamesDirectory = resolve(root, 'games');
 export const appsDirectory = resolve(root, 'apps');
 const sharedDirectory = resolve(root, 'shared');
 const hubDirectory = resolve(root, 'hub');
+/** Shared kits a game may include (folders of shared/ with their own scripts, styles and pictures). */
+export const KITS = ['cards'];
 
 export const AUTHOR = 'Vitalii Khomenko';
 export const REPOSITORY = 'https://github.com/Vitalii-Khomenko/Games';
@@ -85,6 +88,9 @@ export async function readManifest(name) {
   if (!Array.isArray(manifest.tags) || !manifest.tags.length) throw new Error(name + '/game.json: "tags" must be a non-empty array.');
   if (manifest.icon !== undefined && (typeof manifest.icon !== 'string' || !/^[MmLlHhVvCcSsQqTtAaZz0-9 .,-]+$/.test(manifest.icon))) {
     throw new Error(name + '/game.json: "icon" must be SVG path data (viewBox 0 0 100 100).');
+  }
+  if (manifest.kits !== undefined && (!Array.isArray(manifest.kits) || !manifest.kits.every((kit) => KITS.includes(kit)))) {
+    throw new Error(name + '/game.json: "kits" must list folders of shared/: ' + KITS.join(', ') + '.');
   }
   if (typeof manifest.order !== 'number') throw new Error(name + '/game.json: "order" (number) is required.');
   for (const [directive, sources] of Object.entries(manifest.csp ?? {})) {
@@ -227,18 +233,33 @@ const [sharedKit, sharedGame, sharedStyles] = await Promise.all([
 
 const ASSET_TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 
-/**
- * Pictures in games/<name>/assets/ (WebP, PNG, JPEG, SVG), embedded in the page as data: URIs, so the page stays
- * one self-contained file: `GAME_ASSETS['king-spades']` is the data: URI of assets/king-spades.webp.
- */
-async function readAssets(name) {
-  const directory = resolve(gamesDirectory, name, 'assets');
-  if (!existsSync(directory)) return '';
+async function pictures(directory) {
+  if (!existsSync(directory)) return [];
   const files = (await readdir(directory)).filter((file) => ASSET_TYPES[extname(file)]).sort();
-  if (!files.length) return '';
-  const entries = await Promise.all(files.map(async (file) =>
+  return Promise.all(files.map(async (file) =>
     [basename(file, extname(file)), 'data:' + ASSET_TYPES[extname(file)] + ';base64,' + (await readFile(resolve(directory, file))).toString('base64')]));
-  return '// Pictures from assets/, embedded as data: URIs by the build.\nconst GAME_ASSETS = Object.freeze(' + JSON.stringify(Object.fromEntries(entries)) + ');';
+}
+
+/**
+ * Pictures of the game's kits (shared/<kit>/art/) and of the game (games/<name>/assets/, WebP, PNG, JPEG, SVG),
+ * embedded in the page as data: URIs, so the page stays one self-contained file: `GAME_ASSETS['king-spades']` is
+ * the data: URI of king-spades.webp. A game's own picture wins over a kit's of the same name.
+ */
+async function readAssets(name, kits) {
+  const entries = [];
+  for (const kit of kits) entries.push(...(await pictures(resolve(sharedDirectory, kit, 'art'))));
+  entries.push(...(await pictures(resolve(gamesDirectory, name, 'assets'))));
+  if (!entries.length) return '';
+  return '// Pictures, embedded as data: URIs by the build.\nconst GAME_ASSETS = Object.freeze(' + JSON.stringify(Object.fromEntries(entries)) + ');';
+}
+
+/** A kit's scripts and styles, each in file-name order. */
+async function readKit(kit) {
+  const directory = resolve(sharedDirectory, kit);
+  const files = (await readdir(directory)).sort();
+  const scripts = await Promise.all(files.filter((file) => file.endsWith('.js')).map((file) => read(resolve(directory, file))));
+  const styles = await Promise.all(files.filter((file) => file.endsWith('.css')).map((file) => read(resolve(directory, file))));
+  return { scripts, styles };
 }
 
 export async function buildGame(name) {
@@ -247,8 +268,9 @@ export async function buildGame(name) {
   const [template, styles, core, app] = await Promise.all(
     ['template.html', 'styles.css', 'core.js', 'app.js'].map((file) => read(resolve(src, file)))
   );
-  const script = assemble(name, [sharedKit, sharedGame, await readAssets(name), core, app]);
-  const style = sharedStyles.trim() + '\n\n' + styles.trim() + '\n';
+  const kits = await Promise.all((manifest.kits ?? []).map(readKit));
+  const script = assemble(name, [sharedKit, sharedGame, await readAssets(name, manifest.kits ?? []), ...kits.flatMap((kit) => kit.scripts), core, app]);
+  const style = [sharedStyles, ...kits.flatMap((kit) => kit.styles), styles].map((part) => part.trim()).join('\n\n') + '\n';
   const body = template
     .replace('__TOPBAR__', () => topbar(manifest))
     .replace('__FOOTER__', () => footer(name, manifest.version))

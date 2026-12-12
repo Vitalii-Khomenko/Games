@@ -1,12 +1,11 @@
-// Solitaire: the table, cards (drawn with CSS and SVG suit shapes), taps, drags, undo, hints, records.
-// The rules live in core.js.
-import {
-  RANKS, SUITS, bestTarget, canFinish, cardName, deal, drawCards, findHint, finishStep, isRed, isWon, lifted, move, rankOf, safeHome, suitOf,
-  validState
-} from './core.js';
+// Solitaire: the table, taps, drags, undo, hints, records. The rules live in core.js; the cards themselves
+// (drawing, court pictures) come from the cards kit in shared/cards.
+import { bestTarget, canFinish, deal, drawCards, findHint, finishStep, isWon, lifted, move, safeHome, validState } from './core.js';
+import { SUITS, cardName, suitOf } from '../../../shared/cards/cards.js';
+import { makeCardElement, suitIcon } from '../../../shared/cards/faces.js';
 import { formatClock, randomSeed } from '../../../shared/kit.js';
 import {
-  bindSegmented, createNode, createStopwatch, createSvg, dialogOpen, initPage, openDialog, pauseWhenHidden, playTones, setSegmented,
+  bindSegmented, createNode, createStopwatch, dialogOpen, initPage, openDialog, pauseWhenHidden, playTones, setSegmented,
   setStatus, storageGet, storageSet, vibrate
 } from '../../../shared/game.js';
 
@@ -55,55 +54,7 @@ function sound(name) {
 
 /* ---------- cards, drawn once ---------- */
 
-const SUIT_SHAPES = [
-  [['path', { d: 'M50 6 C64 28 92 40 92 61 C92 75 82 83 70 83 C62 83 56 79 53 73 C54 83 58 90 66 96 H34 C42 90 46 83 47 73 C44 79 38 83 30 83 C18 83 8 75 8 61 C8 40 36 28 50 6 Z' }]],
-  [['path', { d: 'M50 90 C22 66 6 50 6 31 C6 17 17 7 30 7 C40 7 47 13 50 21 C53 13 60 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 90 Z' }]],
-  [['path', { d: 'M50 4 L86 50 L50 96 L14 50 Z' }]],
-  [
-    ['circle', { cx: 50, cy: 29, r: 19 }], ['circle', { cx: 28, cy: 60, r: 19 }], ['circle', { cx: 72, cy: 60, r: 19 }],
-    ['path', { d: 'M45 50 H55 C55 74 59 86 67 95 H33 C41 86 45 74 45 50 Z' }]
-  ]
-];
-function suitIcon(suit) {
-  const svg = createSvg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' });
-  for (const [tag, attrs] of SUIT_SHAPES[suit]) svg.append(createSvg(tag, attrs));
-  return svg;
-}
-
-// Court-card pictures (assets/*.webp, embedded by the build); without them J, Q, K show a framed letter.
-const ART = typeof GAME_ASSETS === 'object' ? GAME_ASSETS : {};
-const COURT = { 11: 'jack', 12: 'queen', 13: 'king' };
-
-const cardEls = [];
-for (let card = 0; card < 52; card += 1) {
-  const el = createNode('button', 'card' + (isRed(card) ? ' red' : ''));
-  el.type = 'button';
-  el.dataset.card = String(card);
-  const rank = RANKS[rankOf(card) - 1];
-  for (const cls of ['corner', 'corner end']) {
-    const corner = createNode('span', cls);
-    corner.append(createNode('span', '', rank), suitIcon(suitOf(card)));
-    el.append(corner);
-  }
-  const picture = ART[COURT[rankOf(card)] + '-' + SUITS[suitOf(card)]];
-  if (picture) {
-    const img = createNode('img', 'art');
-    img.src = picture;
-    img.alt = '';
-    img.draggable = false;
-    el.classList.add('pictured');
-    el.prepend(img);
-  } else if (rankOf(card) > 10) {
-    const face = createNode('span', 'face', rank);
-    face.append(suitIcon(suitOf(card)));
-    el.append(face);
-  } else {
-    const pip = createNode('span', 'pip');
-    pip.append(suitIcon(suitOf(card)));
-    el.append(pip);
-  }
-  cardEls.push(el);
-}
+const cardEls = Array.from({ length: 52 }, (_, card) => makeCardElement(card));
 
 const stockSlot = createNode('button', 'slot stock');
 stockSlot.type = 'button';

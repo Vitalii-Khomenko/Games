@@ -1,5 +1,10 @@
 # Changelog — Solitaire
 
+## 1.2.1 — 2026-12-12
+
+- The cards (drawing, court pictures, styles) moved to the shared cards kit in `shared/cards/`, so FreeCell and
+  the next card games use the very same deck. Nothing changes in play.
+
 ## 1.2.0 — 2026-12-12
 
 - Help can be switched off (Options → Help) for classic play: a tap only picks a card (or a run) up and a second

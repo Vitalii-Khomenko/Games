@@ -176,6 +176,11 @@ These are enforced by the build and `tests/build.test.mjs`:
   available to the game as `GAME_ASSETS['<file name without extension>']`; the page stays one file. Keep them
   small (WebP, a few hundred pixels, `node scripts/import-art.mjs <game> <folder>`), credit where they come from in
   the game's technical specification, and fall back to drawing when a picture is missing.
+- **Kits.** A folder of `shared/` that several games use, listed in `game.json` as `"kits": ["cards"]`: the build
+  adds the kit's `*.js` (after `shared/game.js`, before `core.js`), its `*.css` (before the game's styles) and the
+  pictures in its `art/` folder (to `GAME_ASSETS`). `shared/cards/` is the deck: `cards.js` (pure: suits, ranks,
+  names, shuffle; `core.js` imports it), `faces.js` (`makeCardElement`, `suitIcon`), `cards.css` (felt, slots,
+  cards) and the twelve court portraits. New kits are added to `KITS` in `scripts/build.mjs`.
 - **Install as an app.** Served over https (GitHub Pages), every page links `manifest.webmanifest` and registers
   `sw.js`; `shared/game.js` adds both from script, only when `location.protocol` is https (or the host is
   localhost), so a page opened from a file makes no requests. The CSP allows exactly this:

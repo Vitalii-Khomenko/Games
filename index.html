@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-vL6KnpF/yk720RRNcx2EOpc+PWbJ2z9Mryb/POrwk5Q='; worker-src 'self'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire and mahjong. One HTML file each, any device, no ads, no tracking.">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire, freecell and mahjong. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -679,7 +679,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 19 games · v1.15.0</p>
+        <p class="brand-sub">Offline arcade · 20 games · v1.16.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -865,7 +865,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tagline">Klondike patience</span>
   <span class="card-summary">Klondike patience: build the four suits from ace to king. Draw 1 or Draw 3, tap or drag, undo, hints, safe cards home by themselves, a one-tap finish.</span>
   <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
-  <span class="card-foot"><span class="card-version">v1.2.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+  <span class="card-foot"><span class="card-version">v1.2.1</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
 <a class="card" href="apps/mahjong.html" data-accent="gold" data-game="mahjong">
   <span class="card-index">19</span>
@@ -876,6 +876,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.1.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/freecell.html" data-accent="sky" data-game="freecell">
+  <span class="card-index">20</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 4 L86 50 L50 96 L14 50 Z M50 26 L33 50 L50 74 L67 50 Z"/></svg></span>
+  <span class="card-title">FreeCell</span>
+  <span class="card-tagline">Patience of skill</span>
+  <span class="card-summary">The patience of skill: every card face up, four free cells to park cards in. Numbered deals (try #1 or #11982), hints from a built-in solver, tap or drag, undo.</span>
+  <span class="card-tags"><span class="chip">Cards</span><span class="chip">Logic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -885,7 +894,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.15.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.16.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
