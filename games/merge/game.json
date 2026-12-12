@@ -1,0 +1,12 @@
+{
+  "name": "merge",
+  "title": "Merge",
+  "version": "1.0.0",
+  "order": 13,
+  "summary": "Slide all the tiles at once; equal tiles that meet merge into their sum. Reach the goal tile, then keep going for a record. 3×3, 4×4 and 5×5 boards, swipes, two undos per game.",
+  "tagline": "Slide and merge",
+  "glyph": "⧉",
+  "icon": "M10 10 H46 V46 H10 Z M54 10 H90 V46 H54 Z M54 54 H90 V90 H54 Z M18 62 H38 V82 H18 Z",
+  "accent": "fuchsia",
+  "tags": ["Puzzle", "Numbers", "1 player"]
+}

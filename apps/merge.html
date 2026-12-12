@@ -1,0 +1,1631 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="fuchsia">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-+OtD9AGIDVrkWxlNhvcrgtdpEGg/BOmw7cUvS2+PI5Q='; style-src 'sha256-wBK0cdd6yhHpe6Ir19o4Wx6CGV6YZuPOT7bk9KjDHbo='; worker-src 'none'">
+<meta name="description" content="Slide all the tiles at once; equal tiles that meet merge into their sum. Reach the goal tile, then keep going for a record. 3×3, 4×4 and 5×5 boards, swipes, two undos per game.">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Merge">
+<meta name="format-detection" content="telephone=no">
+<title>Merge · Games</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23070a12%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%272%27%20width%3D%2760%27%20height%3D%2760%27%20rx%3D%2712%27%20fill%3D%27none%27%20stroke%3D%27%23e879f9%27%20stroke-opacity%3D%27.55%27%20stroke-width%3D%272%27%2F%3E%3Cpath%20transform%3D%27translate(12%2010)%20scale(.4)%27%20fill%3D%27%23e879f9%27%20d%3D%27M10%2010%20H46%20V46%20H10%20Z%20M54%2010%20H90%20V46%20H54%20Z%20M54%2054%20H90%20V90%20H54%20Z%20M18%2062%20H38%20V82%20H18%20Z%27%2F%3E%3C%2Fsvg%3E">
+<style>/* Neon Grid — shared tokens and components for every game (STYLE_GUIDE.md §2–§5).
+   The build puts this file before each game's src/styles.css, which holds only game-specific rules. */
+
+/* ---------- tokens ---------- */
+:root {
+  --bg: #eef2f8;
+  --grid-line: rgb(15 23 42 / 6%);
+  --panel: #ffffff;
+  --panel-2: #f2f5fa;
+  --panel-glass: rgb(255 255 255 / 84%);
+  --border: #d3dbe7;
+  --border-strong: #b3c0d2;
+  --text: #0b1220;
+  --muted: #56667d;
+  --ok: #059669;
+  --warn: #b45309;
+  --err: #dc2626;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 10px 30px rgb(15 23 42 / 8%);
+  --mono: ui-monospace, "JetBrains Mono", "SF Mono", "Cascadia Code", "Roboto Mono", Menlo, Consolas, monospace;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 12px;
+  --tap: 44px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #05070d;
+  --grid-line: rgb(125 211 252 / 5%);
+  --panel: #0b1019;
+  --panel-2: #111827;
+  --panel-glass: rgb(11 16 25 / 80%);
+  --border: #1b2536;
+  --border-strong: #2a3850;
+  --text: #e6edf7;
+  --muted: #8794a9;
+  --ok: #34d399;
+  --warn: #fbbf24;
+  --err: #fb7185;
+  --on-accent: #03111a;
+  --shadow: 0 0 0 1px rgb(255 255 255 / 2%), 0 16px 40px rgb(0 0 0 / 45%);
+  color-scheme: dark;
+}
+
+/* Accent palette: one per game (game.json "accent"). Dark value / light value. */
+[data-accent="cyan"] { --accent-d: #22d3ee; --accent-l: #0891b2; }
+[data-accent="violet"] { --accent-d: #a78bfa; --accent-l: #7c3aed; }
+[data-accent="magenta"] { --accent-d: #f472b6; --accent-l: #db2777; }
+[data-accent="lime"] { --accent-d: #a3e635; --accent-l: #4d7c0f; }
+[data-accent="amber"] { --accent-d: #fbbf24; --accent-l: #b45309; }
+[data-accent="orange"] { --accent-d: #fb923c; --accent-l: #c2410c; }
+[data-accent="teal"] { --accent-d: #2dd4bf; --accent-l: #0f766e; }
+[data-accent="indigo"] { --accent-d: #818cf8; --accent-l: #4f46e5; }
+[data-accent="sky"] { --accent-d: #38bdf8; --accent-l: #0369a1; }
+[data-accent="rose"] { --accent-d: #fb7185; --accent-l: #e11d48; }
+[data-accent="red"] { --accent-d: #f87171; --accent-l: #b91c1c; }
+[data-accent="emerald"] { --accent-d: #34d399; --accent-l: #047857; }
+[data-accent="fuchsia"] { --accent-d: #e879f9; --accent-l: #a21caf; }
+[data-accent="blue"] { --accent-d: #60a5fa; --accent-l: #1d4ed8; }
+[data-accent="yellow"] { --accent-d: #facc15; --accent-l: #a16207; }
+[data-accent="purple"] { --accent-d: #c084fc; --accent-l: #7e22ce; }
+
+[data-accent] {
+  --accent: var(--accent-l);
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --accent-glow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent), 0 0 32px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+:root[data-theme="dark"][data-accent], :root[data-theme="dark"] [data-accent] { --accent: var(--accent-d); }
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -200px, var(--accent-soft), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-repeat: no-repeat, repeat, repeat;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { touch-action: manipulation; }
+svg { display: block; }
+a { color: var(--accent); }
+code, kbd {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  padding: 0.05em 0.4em;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.shell {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+/* ---------- top bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0 16px;
+}
+.back {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back:hover { color: var(--accent); border-color: var(--accent-line); }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.brand-mark svg, .card-glyph svg { width: 62%; height: 62%; fill: currentColor; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  box-shadow: var(--accent-glow);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.brand-text { min-width: 0; }
+h1 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.brand-sub {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-glass);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+
+/* ---------- status line ---------- */
+.status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  background: var(--panel-glass);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+.status::before { content: ">"; color: var(--accent); font-weight: 700; }
+.status[data-status="success"] { border-left-color: var(--ok); }
+.status[data-status="success"]::before { content: "✓"; color: var(--ok); }
+.status[data-status="warning"] { border-left-color: var(--warn); }
+.status[data-status="warning"]::before { content: "!"; color: var(--warn); }
+.status[data-status="error"] { border-left-color: var(--err); }
+.status[data-status="error"]::before { content: "✕"; color: var(--err); }
+
+/* ---------- layout: stage (board) + side panels ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+.stage { display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 0; }
+.stage > * { width: min(100%, var(--stage-width, 620px)); }
+.side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.panel-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.panel-head h2 { margin: 0; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.02em; }
+.push { margin-left: auto; }
+.step {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+}
+.helper, .muted { margin: 0; color: var(--muted); font-size: 0.84rem; }
+.label {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* Board frame with HUD corner brackets. */
+.frame {
+  position: relative;
+  padding: 10px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--panel-glass);
+  box-shadow: var(--accent-glow), var(--shadow);
+}
+.frame::before, .frame::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+.frame::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: var(--radius); }
+.frame::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: var(--radius); }
+
+/* ---------- HUD (stat tiles) ---------- */
+.hud { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.hud-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-glass);
+}
+.hud-value {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hud-item.key { border-color: var(--accent-line); }
+.hud-item.key .hud-value { color: var(--accent); }
+.hud-value.warn { color: var(--warn); }
+.hud-value.err { color: var(--err); }
+.hud-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- fields ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); font-weight: 500; min-width: 0; }
+.field-row { display: flex; flex-direction: column; gap: 6px; }
+
+input, select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+input[aria-invalid="true"] { border-color: var(--err); }
+
+/* Switch: label.switch > input[type=checkbox] + span */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 0.88rem; cursor: pointer; }
+.switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  min-height: 0;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel-2);
+  cursor: pointer;
+}
+.switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s, background-color 0.15s;
+}
+.switch input:checked { border-color: var(--accent); background: var(--accent-soft); }
+.switch input:checked::after { transform: translateX(20px); background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+/* ---------- buttons ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 30%, transparent); }
+.button.primary:hover:not(:disabled) { color: var(--on-accent); filter: brightness(1.08); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+.button.ghost { background: transparent; }
+.button.danger:hover:not(:disabled) { border-color: var(--err); color: var(--err); }
+.button.small { min-height: 34px; padding: 4px 12px; font-size: 0.8rem; }
+.button[aria-pressed="true"].toggle { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.button:disabled { opacity: 0.4; cursor: not-allowed; }
+.button .key-hint { font-family: var(--mono); font-size: 0.7rem; opacity: 0.6; }
+
+:is(button, a, select, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.grid-4, .actions.grid-5 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.actions.grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+:is(.grid-4, .grid-5) .button { padding-left: 4px; padding-right: 4px; }
+
+/* Segmented control: div.segmented[role=radiogroup] > button[role=radio] */
+.segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--panel-2);
+}
+.segmented [role="radio"] {
+  min-height: 38px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.segmented [role="radio"]:hover { color: var(--text); }
+.segmented [role="radio"][aria-checked="true"] { color: var(--accent); background: var(--panel); border-color: var(--accent-line); box-shadow: 0 0 12px var(--accent-soft); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- keypad (number games) ---------- */
+.keypad { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+.keypad .key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.08s;
+}
+.keypad .key:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.keypad .key:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 0 16px var(--accent-soft); }
+.keypad .key:disabled { opacity: 0.25; cursor: default; }
+.keypad .key .count { position: absolute; right: 5px; bottom: 2px; font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+
+/* ---------- dialog ---------- */
+.dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 22px;
+  border: 1px solid var(--accent-line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--accent-glow), 0 30px 80px rgb(0 0 0 / 50%);
+}
+.dialog::backdrop { background: rgb(2 4 8 / 62%); backdrop-filter: blur(3px); }
+.dialog-title { margin: 0 0 6px; font-family: var(--mono); font-size: 1.05rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.dialog-text { margin: 0 0 14px; color: var(--muted); }
+.dialog-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 0 0 18px; }
+.dialog-details div { padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+.dialog-details dt { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.dialog-details dd { margin: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dialog-actions .button { flex: 1 1 auto; }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  padding: 22px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .shell { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  .topbar { gap: 10px; padding-bottom: 12px; }
+  .back { padding: 0 10px; }
+  .back-text, .badge { display: none; }
+  .brand-mark { width: 36px; height: 36px; font-size: 20px; }
+  h1 { font-size: 1rem; letter-spacing: 0.14em; }
+  .brand-sub { font-size: 0.64rem; }
+  .status { font-size: 0.78rem; margin-bottom: 12px; }
+  .panel { padding: 14px; }
+  .frame { padding: 6px; }
+  .hud { grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 6px; }
+  .hud-item { padding: 6px 8px; }
+  .hud-value { font-size: 0.98rem; }
+  .hud-label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .keypad { gap: 4px; }
+  .keypad .key { min-height: 48px; font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Merge: the board. Tiles are placed by --r and --c and slide with a transform transition. */
+.game-merge {
+  --stage-width: 520px;
+  /* Tile colours: game art (§6), a ramp through the hues as values grow. */
+  --t2: #1f2a3d; --t2-text: #cbd5e1;
+  --t4: #2a3a55; --t4-text: #e2e8f0;
+  --t8: #0e7490; --t16: #0f766e; --t32: #15803d; --t64: #4d7c0f;
+  --t128: #a16207; --t256: #c2410c; --t512: #be123c; --t1024: #a21caf; --t2048: #6d28d9; --tmax: #f8fafc;
+  --t-text: #f8fafc; --tmax-text: #0b1020;
+}
+:root[data-theme="light"] .game-merge {
+  --t2: #e2e8f0; --t2-text: #334155;
+  --t4: #cbd5e1; --t4-text: #1e293b;
+  --t8: #22d3ee; --t16: #2dd4bf; --t32: #4ade80; --t64: #a3e635;
+  --t128: #facc15; --t256: #fb923c; --t512: #fb7185; --t1024: #e879f9; --t2048: #a78bfa; --tmax: #0f172a;
+  --t-text: #0b1020; --tmax-text: #f8fafc;
+}
+
+.board-frame { padding: 8px; display: grid; justify-items: center; }
+.mg-board {
+  --size: 4;
+  --gap: 8px;
+  position: relative;
+  width: min(100%, max(280px, calc(100svh - 340px)));
+  aspect-ratio: 1;
+  padding: var(--gap);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 65%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  container-type: inline-size;
+}
+.mg-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mg-cells, .mg-tiles { position: absolute; inset: var(--gap); }
+.mg-cells { display: grid; grid-template-columns: repeat(var(--size), 1fr); gap: var(--gap); }
+.mg-cells span { border-radius: 8px; background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--border); }
+
+.mg-tile {
+  --r: 0;
+  --c: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc((100% - (var(--size) - 1) * var(--gap)) / var(--size));
+  aspect-ratio: 1;
+  --tb: var(--t2);
+  --tf: var(--t2-text);
+  --tg: transparent;
+  font: 800 calc(100cqi / var(--size) * 0.36) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  transform: translate(calc(var(--c) * (100% + var(--gap))), calc(var(--r) * (100% + var(--gap))));
+  transition: transform 0.11s ease-out;
+  will-change: transform;
+}
+.mg-face {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--tb);
+  color: var(--tf);
+  box-shadow: 0 0 18px var(--tg);
+}
+.mg-tile.pop .mg-face { animation: mg-pop 0.18s ease-out; }
+.mg-tile.merged .mg-face { animation: mg-bump 0.2s ease-out; }
+.mg-tile.gone { z-index: 0; }
+.mg-tile[data-len="3"] { font-size: calc(100cqi / var(--size) * 0.3); }
+.mg-tile[data-len="4"] { font-size: calc(100cqi / var(--size) * 0.24); }
+.mg-tile[data-len="5"], .mg-tile[data-len="6"], .mg-tile[data-len="7"] { font-size: calc(100cqi / var(--size) * 0.19); }
+.mg-tile[data-v="4"] { --tb: var(--t4); --tf: var(--t4-text); }
+.mg-tile[data-v="8"] { --tb: var(--t8); --tf: var(--t-text); }
+.mg-tile[data-v="16"] { --tb: var(--t16); --tf: var(--t-text); }
+.mg-tile[data-v="32"] { --tb: var(--t32); --tf: var(--t-text); }
+.mg-tile[data-v="64"] { --tb: var(--t64); --tf: var(--t-text); }
+.mg-tile[data-v="128"] { --tb: var(--t128); --tf: var(--t-text); --tg: color-mix(in srgb, var(--t128) 45%, transparent); }
+.mg-tile[data-v="256"] { --tb: var(--t256); --tf: var(--t-text); --tg: color-mix(in srgb, var(--t256) 45%, transparent); }
+.mg-tile[data-v="512"] { --tb: var(--t512); --tf: var(--t-text); --tg: color-mix(in srgb, var(--t512) 45%, transparent); }
+.mg-tile[data-v="1024"] { --tb: var(--t1024); --tf: var(--t-text); --tg: color-mix(in srgb, var(--t1024) 50%, transparent); }
+.mg-tile[data-v="2048"] { --tb: var(--t2048); --tf: var(--t-text); --tg: color-mix(in srgb, var(--t2048) 55%, transparent); }
+.mg-tile.max { --tb: var(--tmax); --tf: var(--tmax-text); --tg: color-mix(in srgb, var(--accent) 60%, transparent); }
+
+.mg-board.over .mg-tiles { opacity: 0.45; filter: saturate(0.6); transition: opacity 0.4s; }
+
+@keyframes mg-pop { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes mg-bump { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+.mg-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mg-pad .button { font-size: 1.2rem; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .mg-board { --gap: 6px; width: 100%; }
+}
+</style>
+</head>
+<body class="game game-merge">
+<div class="shell">
+  <header class="topbar">
+  <a class="back" href="../index.html" aria-label="All games"><span aria-hidden="true">◂</span><span class="back-text">Games</span></a>
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M10 10 H46 V46 H10 Z M54 10 H90 V46 H54 Z M54 54 H90 V90 H54 Z M18 62 H38 V82 H18 Z"/></svg></span>
+    <div class="brand-text">
+      <h1>Merge</h1>
+      <p class="brand-sub">Slide and merge</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="badge" title="Runs in your browser. Nothing is sent anywhere."><span class="dot ok" aria-hidden="true"></span>Offline</span>
+    <button id="themeToggle" class="button ghost small" type="button" aria-pressed="true">Light</button>
+  </div>
+</header>
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Setting the tiles…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Game">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudBest">0</span><span class="hud-label">Best</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTile">2</span><span class="hud-label">Top tile</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudMoves">0</span><span class="hud-label">Moves</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="mg-board" role="application" aria-roledescription="sliding tiles" aria-label="Board: swipe or use the arrow keys">
+          <div id="cells" class="mg-cells" aria-hidden="true"></div>
+          <div id="tiles" class="mg-tiles"></div>
+        </div>
+      </div>
+
+      <div class="actions grid-4 mg-pad" role="toolbar" aria-label="Moves">
+        <button class="button" type="button" data-dir="left" aria-label="Slide left">←</button>
+        <button class="button" type="button" data-dir="up" aria-label="Slide up">↑</button>
+        <button class="button" type="button" data-dir="down" aria-label="Slide down">↓</button>
+        <button class="button" type="button" data-dir="right" aria-label="Slide right">→</button>
+      </div>
+      <div class="actions mg-actions" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="newBtn" class="button primary" type="button">New game</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">Board</h2>
+        </header>
+        <div id="boards" class="segmented" role="radiogroup" aria-label="Board">
+          <button type="button" role="radio" aria-checked="false" data-value="small">3×3</button>
+          <button type="button" role="radio" aria-checked="true" data-value="classic">4×4</button>
+          <button type="button" role="radio" aria-checked="false" data-value="large">5×5</button>
+        </div>
+        <p id="boardHelper" class="helper"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Arrow buttons under the board<input id="optPad" type="checkbox"></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+        <label class="switch">Vibration<input id="optVibrate" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Swipe (or press an arrow key) to slide every tile to one side. Two equal tiles that meet merge into one with their sum, and you score that sum.</li>
+          <li>After every move a new 2 (sometimes a 4) appears in an empty cell.</li>
+          <li>Reach the goal tile to win — then keep going as long as you can. The game ends when no move is left.</li>
+          <li>You have <b>2 undos</b> per game. An undo cannot change the tile that comes next.</li>
+        </ul>
+        <p class="helper keys">Keyboard: <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> slide, <kbd>Ctrl</kbd>+<kbd>Z</kbd> or <kbd>U</kbd> undo, <kbd>N</kbd> new game.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span>games · merge v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+</div>
+<script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
+// run in Node tests. The build places this file first in every page script, so these names are reserved.
+
+/** Seeded pseudo-random generator (mulberry32): same seed, same numbers. Returns floats in [0, 1). */
+function createRng(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = state;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A fresh 32-bit seed from the platform's crypto source (Math.random as a fallback). */
+function randomSeed() {
+  if (globalThis.crypto?.getRandomValues) return globalThis.crypto.getRandomValues(new Uint32Array(1))[0];
+  return Math.floor(Math.random() * 4294967296);
+}
+
+/** Integer in [0, count). */
+const randomInt = (rng, count) => Math.floor(rng() * count);
+
+/** Shuffles in place (Fisher–Yates) and returns the array. */
+function shuffle(array, rng = Math.random) {
+  for (let i = array.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+/**
+ * Milliseconds as a clock: "4:05", "1:02:09". With tenths, times under 20 s show "9.4".
+ * Rounds up, so a clock never shows 0:00 while time is left.
+ */
+function formatClock(ms, { tenths = false } = {}) {
+  const safe = Math.max(0, ms);
+  if (tenths && safe < 20000) return (Math.ceil(safe / 100) / 10).toFixed(1);
+  const total = tenths ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = String(total % 60).padStart(2, '0');
+  return hours ? hours + ':' + String(minutes).padStart(2, '0') + ':' + seconds : minutes + ':' + seconds;
+}
+
+/** A short code for a seed, shown to the player ("#3K9QZ"). */
+const seedCode = (seed) => (seed >>> 0).toString(36).toUpperCase().padStart(7, '0');
+
+// Shared DOM kit for every game (STYLE_GUIDE.md §10). app.js imports from here; the build places this
+// file after shared/kit.js in the page script. Names declared here are reserved in every game.
+
+const THEME_KEY = 'games.theme';
+
+/** The status line: one sentence, type = info | success | warning | error. */
+function setStatus(message, type = 'info') {
+  const status = document.getElementById('status');
+  if (!status) return;
+  status.textContent = message;
+  status.dataset.status = type;
+}
+
+/* ---------- theme ---------- */
+
+function applyTheme(theme, persist = false) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  const toggle = document.getElementById('themeToggle');
+  if (toggle) {
+    toggle.textContent = isDark ? 'Light' : 'Dark';
+    toggle.setAttribute('aria-pressed', String(isDark));
+    toggle.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', isDark ? '#05070d' : '#eef2f8');
+  if (persist) storageSet(THEME_KEY, isDark ? 'dark' : 'light');
+}
+
+/** Stored choice first, then prefers-color-scheme; dark when neither says otherwise. */
+function initTheme() {
+  const stored = storageGet(THEME_KEY, null);
+  const prefersLight = window.matchMedia?.('(prefers-color-scheme: light)').matches;
+  applyTheme(stored === 'dark' || stored === 'light' ? stored : prefersLight ? 'light' : 'dark');
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  });
+}
+
+/** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
+function initPage() {
+  initTheme();
+  document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- storage (private mode or blocked storage must not break a game) ---------- */
+
+function storageGet(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Persistence is a convenience only.
+  }
+}
+
+function storageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
+/* ---------- elements ---------- */
+
+/** Element with an optional class and text (text goes through textContent only). */
+function createNode(tag, className = '', text = '') {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== '') node.textContent = text;
+  return node;
+}
+
+/** SVG element with attributes. */
+function createSvg(tag, attributes = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, String(value));
+  return node;
+}
+
+/* ---------- segmented control: div.segmented[role=radiogroup] > button[role=radio][data-value] ---------- */
+
+function getSegmented(group) {
+  return group.querySelector('[aria-checked="true"]')?.dataset.value ?? null;
+}
+
+function setSegmented(group, value) {
+  for (const option of group.querySelectorAll('[role="radio"]')) {
+    const on = option.dataset.value === String(value);
+    option.setAttribute('aria-checked', String(on));
+    option.tabIndex = on ? 0 : -1;
+  }
+}
+
+function bindSegmented(group, onChange) {
+  const options = () => [...group.querySelectorAll('[role="radio"]:not(:disabled)')];
+  const choose = (option) => {
+    if (!option || option.getAttribute('aria-checked') === 'true') return;
+    setSegmented(group, option.dataset.value);
+    option.focus();
+    onChange(option.dataset.value);
+  };
+  group.addEventListener('click', (event) => choose(event.target.closest('[role="radio"]')));
+  group.addEventListener('keydown', (event) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const list = options();
+    const index = list.indexOf(document.activeElement);
+    choose(list[(index + step + list.length) % list.length]);
+  });
+  setSegmented(group, getSegmented(group));
+}
+
+/* ---------- dialog ---------- */
+
+/**
+ * Modal dialog. actions: [{ label, value, kind: 'primary' | 'ghost' | 'danger' }].
+ * Resolves to the chosen value, or to `dismissValue` on Escape.
+ */
+function openDialog({ title, text = '', details = [], actions = [{ label: 'OK', value: true, kind: 'primary' }], dismissValue = null }) {
+  return new Promise((resolve) => {
+    const dialog = createNode('dialog', 'dialog');
+    dialog.setAttribute('aria-labelledby', 'dialogTitle');
+    const titleNode = createNode('h2', 'dialog-title', title);
+    titleNode.id = 'dialogTitle';
+    dialog.append(titleNode);
+    if (text) dialog.append(createNode('p', 'dialog-text', text));
+    if (details.length) {
+      const list = createNode('dl', 'dialog-details');
+      for (const [label, value] of details) {
+        const row = createNode('div');
+        row.append(createNode('dt', '', label), createNode('dd', '', value));
+        list.append(row);
+      }
+      dialog.append(list);
+    }
+    const buttons = createNode('div', 'dialog-actions');
+    let done = false;
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      dialog.close();
+      dialog.remove();
+      resolve(value);
+    };
+    for (const action of actions) {
+      const button = createNode('button', 'button ' + (action.kind ?? ''), action.label);
+      button.type = 'button';
+      button.dataset.value = String(action.value);
+      button.addEventListener('click', () => finish(action.value));
+      buttons.append(button);
+    }
+    dialog.append(buttons);
+    dialog.addEventListener('cancel', (event) => {
+      event.preventDefault();
+      finish(dismissValue);
+    });
+    document.body.append(dialog);
+    dialog.showModal();
+    (buttons.querySelector('.primary') ?? buttons.querySelector('button'))?.focus();
+  });
+}
+
+/** True while a dialog from openDialog() is open. */
+const dialogOpen = () => Boolean(document.querySelector('dialog.dialog[open]'));
+
+/* ---------- time ---------- */
+
+/** Counts elapsed time; onTick(ms) runs about 4 times a second while running and on every change. */
+function createStopwatch(onTick) {
+  let base = 0;
+  let startedAt = null;
+  let timer = null;
+  const elapsed = () => base + (startedAt === null ? 0 : performance.now() - startedAt);
+  return {
+    elapsed,
+    get running() {
+      return startedAt !== null;
+    },
+    start() {
+      if (startedAt !== null) return;
+      startedAt = performance.now();
+      timer = setInterval(() => onTick(elapsed()), 250);
+      onTick(elapsed());
+    },
+    stop() {
+      if (startedAt === null) return;
+      base = elapsed();
+      startedAt = null;
+      clearInterval(timer);
+      onTick(base);
+    },
+    reset(ms = 0) {
+      this.stop();
+      base = ms;
+      onTick(base);
+    }
+  };
+}
+
+/** Pauses a running stopwatch while the page is hidden and resumes it afterwards. */
+function pauseWhenHidden(stopwatch, isActive) {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopwatch.stop();
+    else if (isActive()) stopwatch.start();
+  });
+}
+
+/* ---------- device ---------- */
+
+
+let audioContext = null;
+
+/**
+ * Short synthesized sounds: no audio files, nothing to download. notes = [{ frequency, ms, at = 0 (ms from now),
+ * gain = 0.06, type = 'sine' | 'triangle' | 'square' | 'sawtooth', slide (end frequency) }].
+ * Silent until the visitor has interacted with the page (browsers block audio before that).
+ */
+function playTones(notes) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime + 0.01;
+    for (const note of notes) {
+      const start = now + (note.at ?? 0) / 1000;
+      const end = start + note.ms / 1000;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      oscillator.type = note.type ?? 'sine';
+      oscillator.frequency.setValueAtTime(note.frequency, start);
+      if (note.slide) oscillator.frequency.exponentialRampToValueAtTime(note.slide, end);
+      volume.gain.setValueAtTime(0.0001, start);
+      volume.gain.exponentialRampToValueAtTime(note.gain ?? 0.06, start + 0.006);
+      volume.gain.exponentialRampToValueAtTime(0.0001, end);
+      oscillator.connect(volume).connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(end + 0.02);
+    }
+  } catch {
+    // No Web Audio on this device: play silently.
+  }
+}
+
+/** Short haptic feedback where the device supports it. */
+function vibrate(pattern = 12) {
+  // Browsers refuse (and log) vibration before the first real user gesture.
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // Not supported.
+  }
+}
+
+/** Clipboard API where allowed (secure context), otherwise a hidden-textarea copy. Resolves to true / false. */
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to the selection copy.
+    }
+  }
+  const area = createNode('textarea', 'visually-hidden');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  document.body.append(area);
+  area.select();
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+  area.remove();
+  return copied;
+}
+
+function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = createNode('a');
+  link.href = url;
+  link.download = fileName;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+// Merge: pure rules for sliding tiles that merge. No DOM; unit-tested in tests/core.test.mjs.
+//
+// Every move slides all tiles to one side; two equal tiles that meet become one with their sum. After a move a
+// new tile appears. Where and what it is comes from the seed and the move number, so a game replays the same
+// after a reload, and an undo cannot change what comes next.
+
+const BOARDS = {
+  small: { label: '3×3', size: 3, goal: 128 },
+  classic: { label: '4×4', size: 4, goal: 2048 },
+  large: { label: '5×5', size: 5, goal: 4096 }
+};
+const UNDOS = 2; // per game
+const DIRS = {
+  left: { dr: 0, dc: -1 },
+  right: { dr: 0, dc: 1 },
+  up: { dr: -1, dc: 0 },
+  down: { dr: 1, dc: 0 }
+};
+
+const mix = (seed, n) => {
+  let h = (seed ^ Math.imul(n + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b) >>> 0;
+  return (h ^ (h >>> 13)) >>> 0;
+};
+
+/** A tile on an empty cell: 2 (nine times in ten) or 4, chosen by the seed and a counter. */
+function spawn(state) {
+  const { size } = BOARDS[state.board];
+  const taken = new Set(state.tiles.map((tile) => tile.r * size + tile.c));
+  const empty = [];
+  for (let i = 0; i < size * size; i += 1) if (!taken.has(i)) empty.push(i);
+  if (!empty.length) return null;
+  const rng = createRng(mix(state.seed, state.spawns));
+  const cell = empty[Math.floor(rng() * empty.length)];
+  const tile = { id: state.nextId, value: rng() < 0.9 ? 2 : 4, r: Math.floor(cell / size), c: cell % size };
+  state.nextId += 1;
+  state.spawns += 1;
+  state.tiles.push(tile);
+  return tile;
+}
+
+function createGame({ board = 'classic', seed = 1 } = {}) {
+  const state = { board, seed: seed >>> 0, tiles: [], score: 0, moves: 0, spawns: 0, nextId: 1, undos: UNDOS, reached: false, over: false };
+  spawn(state);
+  spawn(state);
+  return state;
+}
+
+const clone = (state) => ({ ...state, tiles: state.tiles.map((tile) => ({ ...tile })) });
+
+const maxTile = (state) => state.tiles.reduce((max, tile) => Math.max(max, tile.value), 0);
+
+/**
+ * Slides every tile towards `dir`. Returns { state, moved, gained, merges: [{ id, into, value }], spawned }
+ * with a new state (the old one is untouched). A move that changes nothing returns moved: false.
+ */
+function move(state, dir) {
+  const { size } = BOARDS[state.board];
+  const { dr, dc } = DIRS[dir];
+  const next = clone(state);
+  const at = new Map(next.tiles.map((tile) => [tile.r * size + tile.c, tile]));
+  const merges = [];
+  let gained = 0;
+  let moved = false;
+  // Lines across the direction of travel; cells along each, from the far edge backwards.
+  for (let line = 0; line < size; line += 1) {
+    const cells = [];
+    for (let step = 0; step < size; step += 1) {
+      const lead = dr + dc > 0 ? size - 1 - step : step;
+      cells.push(dr ? [lead, line] : [line, lead]);
+    }
+    let target = 0; // the next free slot, counted from the far edge
+    let last = null; // the tile in the slot before, if it may still merge
+    for (const [r, c] of cells) {
+      const tile = at.get(r * size + c);
+      if (!tile) continue;
+      if (last && last.value === tile.value) {
+        last.value *= 2;
+        gained += last.value;
+        merges.push({ id: tile.id, into: last.id, value: last.value });
+        tile.gone = true;
+        tile.r = last.r;
+        tile.c = last.c;
+        last = null;
+        moved = true;
+        continue;
+      }
+      const [tr, tc] = cells[target];
+      if (tr !== tile.r || tc !== tile.c) moved = true;
+      tile.r = tr;
+      tile.c = tc;
+      target += 1;
+      last = tile;
+    }
+  }
+  if (!moved) return { state, moved: false, gained: 0, merges: [], spawned: null, removed: [] };
+  const removed = next.tiles.filter((tile) => tile.gone);
+  next.tiles = next.tiles.filter((tile) => !tile.gone);
+  next.score += gained;
+  next.moves += 1;
+  const spawned = spawn(next);
+  next.over = !canMove(next);
+  return { state: next, moved: true, gained, merges, spawned, removed };
+}
+
+/** Whether any move would change the board. */
+function canMove(state) {
+  const { size } = BOARDS[state.board];
+  if (state.tiles.length < size * size) return true;
+  const grid = new Map(state.tiles.map((tile) => [tile.r * size + tile.c, tile.value]));
+  for (let r = 0; r < size; r += 1) {
+    for (let c = 0; c < size; c += 1) {
+      const value = grid.get(r * size + c);
+      if ((c + 1 < size && grid.get(r * size + c + 1) === value) || (r + 1 < size && grid.get((r + 1) * size + c) === value)) return true;
+    }
+  }
+  return false;
+}
+
+/* ---------- saving ---------- */
+
+function serialize(state) {
+  return {
+    board: state.board, seed: state.seed, tiles: state.tiles.map((tile) => [tile.value, tile.r, tile.c]),
+    score: state.score, moves: state.moves, spawns: state.spawns, undos: state.undos, reached: state.reached
+  };
+}
+
+const isPower = (value) => Number.isInteger(value) && value >= 2 && value <= 2 ** 20 && (value & (value - 1)) === 0;
+
+/** Rebuilds a game from serialize(); null if anything does not fit. */
+function deserialize(data) {
+  if (!data || typeof data !== 'object' || !Object.hasOwn(BOARDS, data.board)) return null;
+  const { size } = BOARDS[data.board];
+  const { seed, tiles, score, moves, spawns, undos, reached } = data;
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !Array.isArray(tiles) || !tiles.length || tiles.length > size * size) return null;
+  for (const value of [score, moves, spawns, undos]) if (!Number.isInteger(value) || value < 0) return null;
+  if (undos > UNDOS || typeof reached !== 'boolean' || spawns < tiles.length) return null;
+  const seen = new Set();
+  const list = [];
+  for (const tile of tiles) {
+    if (!Array.isArray(tile) || tile.length !== 3) return null;
+    const [value, r, c] = tile;
+    if (!isPower(value) || !Number.isInteger(r) || !Number.isInteger(c) || r < 0 || c < 0 || r >= size || c >= size || seen.has(r * size + c)) return null;
+    seen.add(r * size + c);
+    list.push({ id: list.length + 1, value, r, c });
+  }
+  const state = { board: data.board, seed, tiles: list, score, moves, spawns, nextId: list.length + 1, undos, reached, over: false };
+  state.over = !canMove(state);
+  return state;
+}
+
+// Merge: DOM wiring. The rules live in core.js.
+
+const SAVE_KEY = 'games.merge.save';
+const SETTINGS_KEY = 'games.merge.settings';
+const BEST_KEY = 'games.merge.best';
+const SLIDE_MS = 110;
+const SWIPE = 26; // px a finger must travel to count as a swipe
+const $ = (id) => document.getElementById(id);
+
+const storedSettings = storageGet(SETTINGS_KEY, {});
+const settings = { board: 'classic', pad: false, sound: true, vibrate: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+if (!Object.hasOwn(BOARDS, settings.board)) settings.board = 'classic';
+for (const key of ['pad', 'sound', 'vibrate']) if (typeof settings[key] !== 'boolean') settings[key] = key !== 'pad';
+
+const ui = { board: $('board'), cells: $('cells'), tiles: $('tiles'), boards: $('boards') };
+let state = null;
+let history = []; // earlier states, for undo
+const elements = new Map(); // tile id → element
+
+/* ---------- sounds ---------- */
+
+const SOUNDS = {
+  slide: [{ frequency: 300, slide: 240, ms: 60, type: 'triangle', gain: 0.03 }],
+  blocked: [{ frequency: 160, ms: 70, type: 'square', gain: 0.02 }],
+  undo: [{ frequency: 520, slide: 380, ms: 60, type: 'triangle', gain: 0.045 }, { frequency: 380, slide: 300, ms: 50, at: 55, type: 'triangle', gain: 0.035 }],
+  goal: [{ frequency: 523, ms: 120 }, { frequency: 659, ms: 120, at: 110 }, { frequency: 784, ms: 120, at: 220 }, { frequency: 1047, ms: 340, at: 330 }],
+  over: [{ frequency: 392, ms: 160 }, { frequency: 330, ms: 160, at: 150 }, { frequency: 262, ms: 420, at: 300 }]
+};
+function sound(name) {
+  if (settings.sound) playTones(SOUNDS[name]);
+}
+/** A merge chimes higher the bigger the new tile. */
+function mergeSound(value) {
+  if (!settings.sound) return;
+  const step = Math.log2(value);
+  playTones([{ frequency: 330 * 2 ** (step / 6), ms: 90, type: 'triangle', gain: 0.05 }, { frequency: 330 * 2 ** ((step + 4) / 6), ms: 110, at: 60, type: 'sine', gain: 0.035 }]);
+}
+function buzz(pattern) {
+  if (settings.vibrate) vibrate(pattern);
+}
+
+/* ---------- storage ---------- */
+
+const saveSettings = () => storageSet(SETTINGS_KEY, settings);
+
+function readBest() {
+  const raw = storageGet(BEST_KEY, {});
+  const best = {};
+  for (const board of Object.keys(BOARDS)) {
+    const entry = raw?.[board];
+    const ok = (value) => Number.isInteger(value) && value >= 0;
+    best[board] = { score: ok(entry?.score) ? entry.score : 0, tile: ok(entry?.tile) ? entry.tile : 0 };
+  }
+  return best;
+}
+const best = readBest();
+
+function noteBest() {
+  const record = best[state.board];
+  let changed = false;
+  if (state.score > record.score) {
+    record.score = state.score;
+    changed = true;
+  }
+  if (maxTile(state) > record.tile) {
+    record.tile = maxTile(state);
+    changed = true;
+  }
+  if (changed) storageSet(BEST_KEY, best);
+}
+
+function persist() {
+  if (!state) return;
+  storageSet(SAVE_KEY, { version: 1, active: !state.over && state.moves > 0, game: serialize(state), history: history.map(serialize) });
+}
+
+/* ---------- drawing ---------- */
+
+function buildCells() {
+  const { size } = BOARDS[state.board];
+  ui.board.style.setProperty('--size', String(size));
+  ui.cells.replaceChildren(...Array.from({ length: size * size }, () => createNode('span')));
+}
+
+function placeTile(element, tile) {
+  element.style.setProperty('--r', String(tile.r));
+  element.style.setProperty('--c', String(tile.c));
+}
+
+function paintTile(element, value) {
+  const text = String(value);
+  element.dataset.v = String(value);
+  element.dataset.len = String(text.length);
+  element.classList.toggle('max', value > 2048);
+  element.firstChild.textContent = text;
+}
+
+function tileElement(tile, className = '') {
+  const element = createNode('div', 'mg-tile' + (className ? ' ' + className : ''));
+  element.append(createNode('span', 'mg-face'));
+  placeTile(element, tile);
+  paintTile(element, tile.value);
+  elements.set(tile.id, element);
+  ui.tiles.append(element);
+  return element;
+}
+
+/** Draws the board from scratch (start, restore, undo). */
+function rebuild() {
+  elements.clear();
+  ui.tiles.replaceChildren();
+  for (const tile of state.tiles) tileElement(tile);
+  renderHud();
+}
+
+/** Animates one move: tiles slide, merged ones fold into their partner, the new tile pops in. */
+function animate(result) {
+  const byId = new Map(result.state.tiles.map((tile) => [tile.id, tile]));
+  for (const tile of result.removed) {
+    const element = elements.get(tile.id);
+    if (!element) continue;
+    elements.delete(tile.id);
+    element.classList.add('gone');
+    placeTile(element, tile);
+    setTimeout(() => element.remove(), SLIDE_MS);
+  }
+  for (const [id, element] of elements) {
+    const tile = byId.get(id);
+    if (tile) placeTile(element, tile);
+  }
+  for (const merge of result.merges) {
+    const element = elements.get(merge.into);
+    if (!element) continue;
+    setTimeout(() => {
+      paintTile(element, merge.value);
+      element.classList.remove('merged');
+      void element.offsetWidth; // restart the animation
+      element.classList.add('merged');
+    }, SLIDE_MS);
+  }
+  if (result.spawned) {
+    const element = tileElement(result.spawned, 'pop');
+    element.hidden = true;
+    setTimeout(() => {
+      element.hidden = false;
+    }, SLIDE_MS);
+  }
+}
+
+function renderHud() {
+  const { goal } = BOARDS[state.board];
+  $('hudScore').textContent = state.score.toLocaleString('en-US');
+  $('hudBest').textContent = Math.max(best[state.board].score, state.score).toLocaleString('en-US');
+  $('hudTile').textContent = String(maxTile(state));
+  $('hudMoves').textContent = String(state.moves);
+  const undoBtn = $('undoBtn');
+  undoBtn.disabled = !history.length || state.undos <= 0;
+  undoBtn.textContent = 'Undo (' + state.undos + ')';
+  ui.board.classList.toggle('over', state.over);
+  $('boardHelper').textContent = BOARDS[state.board].label + ': reach ' + goal.toLocaleString('en-US') + ' to win, then play on. ' +
+    'Best here: ' + Math.max(best[state.board].score, state.score).toLocaleString('en-US') + ' points, top tile ' + Math.max(best[state.board].tile, maxTile(state)) + '.';
+  document.querySelector('.mg-pad').hidden = !settings.pad;
+}
+
+/* ---------- moves ---------- */
+
+const DIR_NAMES = { left: 'left', right: 'right', up: 'up', down: 'down' };
+
+function slide(dir) {
+  if (!state || state.over || dialogOpen()) return;
+  const result = move(state, dir);
+  if (!result.moved) {
+    sound('blocked');
+    setStatus('Nothing moves ' + DIR_NAMES[dir] + '. Try another direction.', 'warning');
+    return;
+  }
+  history.push(clone(state));
+  if (history.length > UNDOS) history.shift();
+  const before = maxTile(state);
+  state = result.state;
+  animate(result);
+  if (result.merges.length) {
+    mergeSound(Math.max(...result.merges.map((merge) => merge.value)));
+    buzz(result.merges.length > 1 ? [10, 30, 10] : 10);
+  } else sound('slide');
+  noteBest();
+  renderHud();
+  persist();
+  const top = maxTile(state);
+  const { goal } = BOARDS[state.board];
+  if (top >= goal && !state.reached) {
+    state.reached = true;
+    persist();
+    reachedGoal();
+  } else if (state.over) {
+    gameOver();
+  } else if (top > before && top >= 64) {
+    setStatus('New top tile: ' + top + '!', 'success');
+  } else if (result.gained) {
+    setStatus('+' + result.gained + (result.merges.length > 1 ? ' from ' + result.merges.length + ' merges.' : '.'), 'info');
+  } else {
+    setStatus('Moved ' + DIR_NAMES[dir] + '.', 'info');
+  }
+}
+
+async function reachedGoal() {
+  const { goal } = BOARDS[state.board];
+  sound('goal');
+  buzz([30, 60, 30]);
+  setStatus('You made ' + goal + '! You win — keep going for a bigger tile.', 'success');
+  await new Promise((resolve) => setTimeout(resolve, SLIDE_MS * 3));
+  const again = await openDialog({
+    title: 'You made ' + goal + '!',
+    text: 'You win. Keep sliding for a bigger tile and a higher score, or start again.',
+    details: [['Score', state.score.toLocaleString('en-US')], ['Moves', String(state.moves)]],
+    actions: [{ label: 'New game', value: true, kind: 'ghost' }, { label: 'Keep going', value: false, kind: 'primary' }],
+    dismissValue: false
+  });
+  if (again) newGame();
+}
+
+async function gameOver() {
+  const record = state.score >= best[state.board].score && state.score > 0;
+  sound('over');
+  buzz([60, 40, 60]);
+  setStatus('No moves left. Final score ' + state.score.toLocaleString('en-US') + (record ? ' — a new best!' : '.'), 'error');
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  if (!state.over || dialogOpen()) return;
+  const choice = await openDialog({
+    title: record ? 'New best score' : 'No moves left',
+    text: 'The board is full and no two neighbours match.',
+    details: [['Score', state.score.toLocaleString('en-US')], ['Top tile', String(maxTile(state))], ['Moves', String(state.moves)], ['Best', best[state.board].score.toLocaleString('en-US')]],
+    actions: [
+      ...(history.length && state.undos > 0 ? [{ label: 'Undo (' + state.undos + ')', value: 'undo', kind: 'ghost' }] : []),
+      { label: 'Close', value: 'close', kind: 'ghost' },
+      { label: 'New game', value: 'new', kind: 'primary' }
+    ],
+    dismissValue: 'close'
+  });
+  if (choice === 'undo') undo();
+  else if (choice === 'new') newGame();
+}
+
+function undo() {
+  if (!history.length || state.undos <= 0 || dialogOpen()) return;
+  const undos = state.undos - 1;
+  state = history.pop();
+  state.undos = undos;
+  state.over = false;
+  for (const earlier of history) earlier.undos = undos;
+  sound('undo');
+  rebuild();
+  persist();
+  setStatus('Move undone. ' + (undos ? undos + ' undo' + (undos === 1 ? '' : 's') + ' left.' : 'No undos left in this game.'), 'info');
+}
+
+function newGame(board = settings.board) {
+  state = createGame({ board, seed: randomSeed() });
+  history = [];
+  setSegmented(ui.boards, board);
+  buildCells();
+  rebuild();
+  persist();
+  setStatus('New ' + BOARDS[board].label + ' game. Swipe or use the arrow keys; reach ' + BOARDS[board].goal + ' to win.', 'info');
+}
+
+async function requestNew(board = settings.board) {
+  if (state && !state.over && state.moves > 0) {
+    const ok = await openDialog({
+      title: 'New game?',
+      text: 'The current game ends here. Its score still counts for your best.',
+      actions: [{ label: 'Keep playing', value: false, kind: 'ghost' }, { label: 'New game', value: true, kind: 'primary' }],
+      dismissValue: false
+    });
+    if (!ok) {
+      setSegmented(ui.boards, state.board);
+      return;
+    }
+  }
+  settings.board = board;
+  saveSettings();
+  newGame(board);
+}
+
+/* ---------- input ---------- */
+
+const KEYS = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down',
+  a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down'
+};
+document.addEventListener('keydown', (event) => {
+  if (!state || dialogOpen() || event.altKey || event.metaKey) return;
+  if (event.ctrlKey) {
+    if (event.key === 'z' || event.key === 'Z') {
+      event.preventDefault();
+      undo();
+    }
+    return;
+  }
+  if (event.target.closest?.('.segmented, input')) return;
+  if (KEYS[event.key]) slide(KEYS[event.key]);
+  else if (event.key === 'u' || event.key === 'U') undo();
+  else if (event.key === 'n' || event.key === 'N') requestNew();
+  else return;
+  event.preventDefault();
+});
+
+// Swipes: one move per touch, as soon as the finger has travelled far enough.
+const swipe = { id: -1, x: 0, y: 0, done: false };
+ui.board.addEventListener('pointerdown', (event) => {
+  Object.assign(swipe, { id: event.pointerId, x: event.clientX, y: event.clientY, done: false });
+  try {
+    ui.board.setPointerCapture(event.pointerId);
+  } catch {
+    // Synthetic pointers cannot be captured.
+  }
+});
+function trySwipe(event) {
+  if (event.pointerId !== swipe.id || swipe.done) return;
+  const dx = event.clientX - swipe.x;
+  const dy = event.clientY - swipe.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SWIPE) return;
+  swipe.done = true;
+  slide(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+}
+ui.board.addEventListener('pointermove', trySwipe);
+ui.board.addEventListener('pointerup', (event) => {
+  trySwipe(event);
+  swipe.id = -1;
+});
+ui.board.addEventListener('pointercancel', () => {
+  swipe.id = -1;
+});
+
+for (const button of document.querySelectorAll('.mg-pad [data-dir]')) button.addEventListener('click', () => slide(button.dataset.dir));
+$('undoBtn').addEventListener('click', undo);
+$('newBtn').addEventListener('click', () => requestNew());
+bindSegmented(ui.boards, (board) => requestNew(board));
+for (const [id, key] of [['optPad', 'pad'], ['optSound', 'sound'], ['optVibrate', 'vibrate']]) {
+  $(id).checked = settings[key];
+  $(id).addEventListener('change', (event) => {
+    settings[key] = event.target.checked;
+    saveSettings();
+    if (key === 'pad') renderHud();
+  });
+}
+window.addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) persist();
+});
+
+/* ---------- start ---------- */
+
+function restore() {
+  const saved = storageGet(SAVE_KEY, null);
+  if (!saved || typeof saved !== 'object' || saved.version !== 1 || !saved.active) return false;
+  const restored = deserialize(saved.game);
+  if (!restored || restored.over) return false;
+  state = restored;
+  history = (Array.isArray(saved.history) ? saved.history : []).map(deserialize).filter((earlier) => earlier && earlier.board === state.board).slice(-UNDOS);
+  settings.board = state.board;
+  setSegmented(ui.boards, state.board);
+  buildCells();
+  rebuild();
+  setStatus('Welcome back — your ' + BOARDS[state.board].label + ' game is restored.', 'info');
+  return true;
+}
+
+setSegmented(ui.boards, settings.board);
+if (!restore()) newGame();
+initPage();
+</script>
+</body>
+</html>

@@ -59,7 +59,7 @@ choice is shared by all games (`games.theme`). Every token has a value for both 
 | `orange` | `#fb923c` | `#c2410c` | Sea Battle |
 | `red` | `#f87171` | `#b91c1c` | Mines |
 | `emerald` | `#34d399` | `#047857` | Nonogram |
-| `fuchsia` | `#e879f9` | `#a21caf` | (free) |
+| `fuchsia` | `#e879f9` | `#a21caf` | Merge |
 | `blue` | `#60a5fa` | `#1d4ed8` | (free) |
 | `yellow` | `#facc15` | `#a16207` | (free) |
 | `purple` | `#c084fc` | `#7e22ce` | (free) |

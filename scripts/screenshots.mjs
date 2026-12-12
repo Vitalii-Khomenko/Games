@@ -228,6 +228,16 @@ const SCENES = {
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   mines: { save: ['games.mines.save', minesSave()] },
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
+  merge: {
+    save: ['games.merge.save', {
+      version: 1, active: true, history: [],
+      game: {
+        board: 'classic', seed: 909, score: 6248, moves: 412, spawns: 420, undos: 2, reached: false,
+        tiles: [[2, 0, 0], [8, 0, 1], [4, 1, 3], [16, 1, 0], [32, 1, 1], [8, 1, 2],
+          [64, 2, 0], [128, 2, 1], [16, 2, 2], [2, 2, 3], [1024, 3, 0], [512, 3, 1], [256, 3, 2], [8, 3, 3]]
+      }
+    }]
+  },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };
 
