@@ -8,7 +8,7 @@
 
 - [ ] "Winnable deals only": check a deal with a solver before dealing it.
 - [x] Other patience games on the same cards: FreeCell (its own game, sharing the cards kit).
-- [ ] Spider (one, two and four suits).
+- [x] Spider (one, two and four suits), its own game on the cards kit.
 
 ## Later
 

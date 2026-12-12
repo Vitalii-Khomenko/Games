@@ -1,0 +1,18 @@
+/* Spider: the table height, the stock and the finished runs. Cards, slots and felt come from the cards kit
+   (shared/cards/cards.css). Ten columns are narrow on a phone, so the corners grow a little. */
+.game-spider { --stage-width: 720px; }
+
+.table-frame { padding: 6px; }
+.sp-table {
+  --h: 520px;
+  height: var(--h);
+}
+.sp-table .card .corner { font-size: calc(var(--cw) * 0.3); }
+.sp-table .card .corner svg { width: calc(var(--cw) * 0.24); height: calc(var(--cw) * 0.24); }
+.slot.stock { cursor: pointer; padding: 0; background: transparent; font-family: var(--mono); font-weight: 700; font-size: calc(var(--cw) * 0.3); }
+.slot.done { border-style: dotted; }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }

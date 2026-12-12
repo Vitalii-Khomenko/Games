@@ -28,6 +28,7 @@ import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } f
 import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
 import { deal as freecellDeal, move as freecellMove, solve as freecellSolve } from '../games/freecell/src/core.js';
+import { deal as spiderDeal, dealRow as spiderDealRow, findHint as spiderHint, move as spiderMove } from '../games/spider/src/core.js';
 import {
   deal as mahjongDeal, findHint as mahjongHint, layoutById as mahjongLayout, takePair as mahjongPair, toTray as mahjongTray, LAYOUTS as MAHJONG_LAYOUTS
 } from '../games/mahjong/src/core.js';
@@ -241,6 +242,19 @@ function freecellSave() {
   return { version: 1, active: true, state, hints: 0, elapsed: 198000, won: false };
 }
 
+function spiderSave() {
+  // Two suits, played along the game's own hints until a run or two has left the table.
+  let state = spiderDeal(2026, 2);
+  const recent = [];
+  for (let k = 0; k < 96; k += 1) {
+    const hint = spiderHint(state, recent.slice(-8));
+    if (!hint) break;
+    recent.push(state);
+    state = hint.deal ? spiderDealRow(state) : spiderMove(state, hint.from, hint.to);
+  }
+  return { version: 1, active: true, seed: 2026, state, hints: 0, elapsed: 534000, won: false };
+}
+
 /** A mahjong board part-cleared by following hints, with one tile parked in the tray. */
 function mahjongSave(layout, pairs) {
   let state = mahjongDeal(layout, 2026);
@@ -293,6 +307,7 @@ const SCENES = {
   kakuro: { save: ['games.kakuro.save', kakuroSave()] },
   solitaire: { save: ['games.solitaire.save', solitaireSave()], wait: 900 },
   freecell: { save: ['games.freecell.save', freecellSave()], wait: 900 },
+  spider: { save: ['games.spider.save', spiderSave()], wait: 900 },
   mahjong: {
     save: ['games.mahjong.save', mahjongSave('turtle', 14)],
     mobileStorage: [['games.mahjong.save', mahjongSave('pyramid', 5)]], // a phone shows a smaller layout at its best
