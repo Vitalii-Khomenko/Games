@@ -154,7 +154,141 @@ export const LAYOUTS = [
   }
 ];
 
-export const layoutById = (id) => LAYOUTS.find((layout) => layout.id === id) ?? null;
+/* ---------- random layouts ---------- */
+
+/** Made-up boards for a quick game: size and layers by difficulty. Counts are tiles; w, h in tiles. */
+export const DIFFICULTIES = {
+  easy: { label: 'Easy', w: [5, 7], h: [4, 6], depth: [1, 2], tiles: [24, 48] },
+  medium: { label: 'Medium', w: [7, 9], h: [5, 7], depth: [2, 3], tiles: [50, 88] },
+  hard: { label: 'Hard', w: [9, 12], h: [6, 8], depth: [3, 4], tiles: [90, 144] }
+};
+const NAME_A = ['Jade', 'Misty', 'Golden', 'Silent', 'Crimson', 'Hidden', 'Moonlit', 'Windy', 'Amber', 'Ivory', 'Lotus', 'Cloud', 'Copper', 'Willow'];
+const NAME_B = ['Garden', 'Bridge', 'Temple', 'Terrace', 'Harbor', 'Pavilion', 'Valley', 'Gate', 'Courtyard', 'Lantern', 'Mountain', 'River', 'Tower', 'Market'];
+
+export const randomLayoutId = (difficulty, seed) => 'random-' + difficulty + '-' + (seed >>> 0);
+
+/** How far row y of the base is cut in from each side, for a few base shapes. */
+function baseProfile(shape, rows, half, rng) {
+  const mid = (rows - 1) / 2;
+  if (shape === 'diamond') return Array.from({ length: rows }, (_, y) => Math.round((Math.abs(y - mid) / Math.max(1, mid)) * Math.max(0, half - 2)));
+  if (shape === 'hourglass') return Array.from({ length: rows }, (_, y) => Math.round((1 - Math.abs(y - mid) / Math.max(1, mid)) * Math.max(0, half - 3)));
+  if (shape === 'steps') {
+    let cut = Math.floor(rng() * 2);
+    return Array.from({ length: rows }, () => {
+      cut = Math.max(0, Math.min(half - 2, cut + Math.floor(rng() * 3) - 1));
+      return cut;
+    });
+  }
+  // A block with a notch here and there.
+  return Array.from({ length: rows }, () => (rng() < 0.25 ? 1 : 0));
+}
+
+/** The next layer up: tiles (at half-tile steps) fully over the one below, kept `mx`, `my` half-tiles from its edges. */
+function upperLayer(below, mx, my, px, py) {
+  const covered = new Set();
+  for (const [x, y] of below) for (const dx of [0, 1]) for (const dy of [0, 1]) covered.add((x + dx) + ',' + (y + dy));
+  const xs = below.map((t) => t[0]);
+  const ys = below.map((t) => t[1]);
+  const out = [];
+  for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 2; y += 1) {
+    if (((y % 2) + 2) % 2 !== py) continue;
+    for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 2; x += 1) {
+      if (((x % 2) + 2) % 2 !== px) continue;
+      let ok = true;
+      for (let cx = x - mx; ok && cx <= x + 1 + mx; cx += 1) for (let cy = y - my; ok && cy <= y + 1 + my; cy += 1) ok = covered.has(cx + ',' + cy);
+      if (ok) out.push([x, y]);
+    }
+  }
+  return out;
+}
+
+/**
+ * A made-up layout, mirrored left to right: a base of some shape, then layers that shrink towards the middle, some
+ * set half a tile over, with a few holes, and on hard boards sometimes a lone tile on each side. Seeded; the tile
+ * count is even and within the difficulty's range.
+ */
+export function randomLayout(difficulty, seed) {
+  const p = DIFFICULTIES[difficulty];
+  if (!p) return null;
+  const rng = createRng(seed >>> 0);
+  const pick = ([a, b]) => a + Math.floor(rng() * (b - a + 1));
+  const name = NAME_A[Math.floor(rng() * NAME_A.length)] + ' ' + NAME_B[Math.floor(rng() * NAME_B.length)];
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const w = pick(p.w);
+    const h = pick(p.h);
+    const want = pick(p.depth);
+    const half = Math.ceil(w / 2);
+    const shape = ['block', 'diamond', 'hourglass', 'steps'][Math.floor(rng() * 4)];
+    const cuts = baseProfile(shape, h, half, rng);
+    let layer0 = [];
+    cuts.forEach((cut, y) => {
+      for (let x = cut; x < w - cut; x += 1) layer0.push([x * 2, y * 2]);
+    });
+    // Mirrored holes in the base (not on its outer rows) for the larger boards.
+    if (difficulty !== 'easy') {
+      const holes = new Set();
+      for (let k = Math.floor(rng() * 3); k > 0; k -= 1) {
+        const y = 1 + Math.floor(rng() * Math.max(1, h - 2));
+        const x = cuts[y] + 1 + Math.floor(rng() * Math.max(1, half - cuts[y] - 1));
+        holes.add(x * 2 + ',' + y * 2).add((w - 1 - x) * 2 + ',' + y * 2);
+      }
+      layer0 = layer0.filter(([x, y]) => !holes.has(x + ',' + y));
+    }
+    const tiles = layer0.map(([x, y]) => [x, y, 0]);
+    let below = layer0;
+    let px = 0;
+    let py = 0;
+    for (let z = 1; z < want && below.length; z += 1) {
+      const mx = 1 + Math.floor(rng() * 2);
+      const my = 2 + Math.floor(rng() * 2) - (rng() < 0.3 ? 1 : 0);
+      px = (px + mx) % 2;
+      py = (py + my) % 2;
+      let next = upperLayer(below, mx, my, px, py);
+      // A few mirrored holes in the upper layers too.
+      if (next.length > 6 && rng() < 0.5) {
+        const [hx, hy] = next[Math.floor(rng() * next.length)];
+        const maxX = Math.max(...next.map((t) => t[0]));
+        const minX = Math.min(...next.map((t) => t[0]));
+        next = next.filter(([x, y]) => !(y === hy && (x === hx || x === minX + maxX - hx)));
+      }
+      if (!next.length) break;
+      for (const [x, y] of next) tiles.push([x, y, z]);
+      below = next;
+    }
+    if (difficulty === 'hard' && rng() < 0.5) {
+      const midY = 2 * Math.floor(h / 2) - 1;
+      tiles.push([-2, midY, 0], [w * 2, midY, 0]);
+    }
+    if (tiles.length % 2) {
+      // Lift off the topmost tile nearest the middle: nothing rests on it.
+      const top = Math.max(...tiles.map((t) => t[2]));
+      let best = -1;
+      tiles.forEach((t, i) => {
+        if (t[2] === top && (best < 0 || Math.abs(t[0] + 1 - w) < Math.abs(tiles[best][0] + 1 - w))) best = i;
+      });
+      tiles.splice(best, 1);
+    }
+    const depth = Math.max(...tiles.map((t) => t[2])) + 1;
+    if (tiles.length >= p.tiles[0] && tiles.length <= p.tiles[1] && depth >= p.depth[0]) {
+      return { id: randomLayoutId(difficulty, seed), name, difficulty, tiles };
+    }
+  }
+  return null;
+}
+
+const randomLayouts = new Map();
+/** A campaign layout, or a random one from its id ("random-<difficulty>-<seed>"). */
+export function layoutById(id) {
+  const fixed = LAYOUTS.find((layout) => layout.id === id);
+  if (fixed) return fixed;
+  const match = /^random-(easy|medium|hard)-(\d+)$/.exec(String(id));
+  if (!match) return null;
+  if (!randomLayouts.has(id)) {
+    if (randomLayouts.size > 40) randomLayouts.clear();
+    randomLayouts.set(id, randomLayout(match[1], Number(match[2])));
+  }
+  return randomLayouts.get(id);
+}
 
 const geometries = new Map();
 /**
@@ -239,7 +373,19 @@ export function deal(layoutId, seed) {
   const rng = createRng(seed >>> 0);
   const pairs = shuffle(allPairs(rng), rng).slice(0, geo.pos.length / 2);
   const faces = arrange(geo, geo.pos.map((_, i) => i), pairs, rng);
+  if (!faces) return null;
   return { layout: layoutId, faces, tray: [null, null, null, null], score: 0, combo: 0, lastAt: -1, moves: 0, shuffles: 0 };
+}
+
+/** A random board of a difficulty: a made-up layout and a deal that can be cleared (another layout if one cannot). */
+export function dealRandom(difficulty, seed) {
+  for (let k = 0; k < 30; k += 1) {
+    const layoutSeed = (seed + Math.imul(k, 0x9e3779b1)) >>> 0;
+    if (!layoutById(randomLayoutId(difficulty, layoutSeed))) continue;
+    const state = deal(randomLayoutId(difficulty, layoutSeed), layoutSeed);
+    if (state) return state;
+  }
+  return null;
 }
 
 /* ---------- playing ---------- */

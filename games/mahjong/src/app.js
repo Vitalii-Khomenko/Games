@@ -1,7 +1,7 @@
 // Mahjong: the board of tiles, the holding tray, picking pairs, combo, hints, shuffle, pause, campaign and daily
 // challenge, records. The rules live in core.js.
 import {
-  FACES, LAYOUTS, TRAY_SIZE, canPair, dayKey, dayLayout, daySeed, deal, faceAt, faceLabel, faceName, findHint, geometry, isCleared, isFree,
+  DIFFICULTIES, FACES, LAYOUTS, TRAY_SIZE, canPair, dayKey, dayLayout, daySeed, deal, dealRandom, faceAt, faceLabel, faceName, findHint, geometry, isCleared, isFree,
   isStuck, layoutById, pairsNow, shuffleTiles, takePair, tilesLeft, toTray, validState
 } from './core.js';
 import { formatClock, randomSeed } from '../../../shared/kit.js';
@@ -16,8 +16,9 @@ const BEST_KEY = 'games.mahjong.best';
 const $ = (id) => document.getElementById(id);
 
 const storedSettings = storageGet(SETTINGS_KEY, {});
-const settings = { mode: 'campaign', level: 0, dim: true, marks: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
-if (settings.mode !== 'campaign' && settings.mode !== 'daily') settings.mode = 'campaign';
+const settings = { mode: 'campaign', level: 0, difficulty: 'medium', dim: true, marks: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+if (!['campaign', 'daily', 'random'].includes(settings.mode)) settings.mode = 'campaign';
+if (!Object.hasOwn(DIFFICULTIES, settings.difficulty)) settings.difficulty = 'medium';
 if (!Number.isInteger(settings.level) || settings.level < 0 || settings.level >= LAYOUTS.length) settings.level = 0;
 for (const key of ['dim', 'marks', 'sound']) if (typeof settings[key] !== 'boolean') settings[key] = true;
 const saveSettings = () => storageSet(SETTINGS_KEY, settings);
@@ -30,7 +31,13 @@ function readBest() {
   for (const [day, r] of Object.entries(raw?.daily && typeof raw.daily === 'object' ? raw.daily : {})) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(day) && result(r)) daily[day] = result(r);
   }
+  const random = {};
+  for (const key of Object.keys(DIFFICULTIES)) {
+    const r = raw?.random?.[key];
+    random[key] = { won: count(r?.won), ...(result(r) ?? { time: 0, score: 0 }) };
+  }
   return {
+    random,
     reached: count(raw?.reached, LAYOUTS.length - 1),
     levels: LAYOUTS.map((_, i) => result(Array.isArray(raw?.levels) ? raw.levels[i] : null)),
     daily
@@ -40,7 +47,7 @@ const best = readBest();
 
 const board = $('board');
 const trayEl = $('tray');
-const game = { mode: 'campaign', level: 0, day: '', seed: 0, state: null, history: [], hints: 0, won: false, paused: false, sel: null };
+const game = { mode: 'campaign', level: 0, difficulty: 'medium', day: '', seed: 0, state: null, history: [], hints: 0, won: false, paused: false, sel: null };
 const watch = createStopwatch((ms) => {
   $('hudTime').textContent = formatClock(ms);
 });
@@ -185,8 +192,8 @@ function render() {
   const left = tilesLeft(state);
   $('hudTiles').textContent = String(left);
   $('hudScore').textContent = String(state.score);
-  $('hudLevel').textContent = game.mode === 'daily' ? game.day.slice(5) : (game.level + 1) + '/' + LAYOUTS.length;
-  $('hudLevelLabel').textContent = game.mode === 'daily' ? 'Daily' : 'Level';
+  $('hudLevel').textContent = game.mode === 'daily' ? game.day.slice(5) : game.mode === 'random' ? DIFFICULTIES[game.difficulty].label : (game.level + 1) + '/' + LAYOUTS.length;
+  $('hudLevelLabel').textContent = game.mode === 'daily' ? 'Daily' : game.mode === 'random' ? 'Random' : 'Level';
   const busy = game.won || game.paused;
   $('undoBtn').disabled = !game.history.length || busy;
   $('hintBtn').disabled = busy || isCleared(state);
@@ -201,9 +208,18 @@ function renderSide() {
   $('record').textContent = cleared + '/' + LAYOUTS.length + ' cleared';
   setSegmented($('modes'), settings.mode);
   $('levels').hidden = settings.mode !== 'campaign';
+  $('difficulty').hidden = settings.mode !== 'random';
+  setSegmented($('difficulty'), settings.difficulty);
   for (const button of $('levels').querySelectorAll('button')) button.disabled = Number(button.dataset.value) > best.reached;
   setSegmented($('levels'), String(settings.level));
-  if (settings.mode === 'daily') {
+  if (settings.mode === 'random') {
+    const d = DIFFICULTIES[settings.difficulty];
+    const mine = best.random[settings.difficulty];
+    const now = game.mode === 'random' && game.difficulty === settings.difficulty ? layoutById(game.state.layout) : null;
+    $('playHelper').textContent = d.label + ': a made-up board of ' + d.tiles[0] + '–' + d.tiles[1] + ' tiles in ' + d.depth[0] + '–' + d.depth[1] +
+      ' layers, new every game' + (now ? ' — now ' + now.name + ', ' + now.tiles.length + ' tiles' : '') + '. ' +
+      (mine.won ? 'Cleared ' + mine.won + '; best ' + formatClock(mine.time) + ', ' + mine.score + ' points.' : 'None cleared yet.');
+  } else if (settings.mode === 'daily') {
     const today = dayKey();
     const layout = layoutById(dayLayout(today));
     const mine = best.daily[today];
@@ -394,7 +410,13 @@ async function won() {
   const result = { time, score: state.score };
   let isBest = false;
   let nextLevel = -1;
-  if (game.mode === 'daily') {
+  if (game.mode === 'random') {
+    const mine = best.random[game.difficulty];
+    isBest = mine.won > 0 && time < mine.time;
+    if (!mine.won || isBest) Object.assign(mine, result);
+    mine.score = Math.max(mine.score, result.score);
+    mine.won += 1;
+  } else if (game.mode === 'daily') {
     const old = best.daily[game.day];
     isBest = !old || time < old.time;
     if (isBest) best.daily[game.day] = result;
@@ -414,16 +436,19 @@ async function won() {
   render();
   sound('win');
   vibrate([20, 40, 20]);
-  const title = game.mode === 'daily' ? 'Daily challenge cleared' : nextLevel < 0 ? 'The turtle is cleared — campaign complete!' : 'Level ' + (game.level + 1) + ' cleared';
+  const layoutName = layoutById(state.layout)?.name ?? '';
+  const title = game.mode === 'random' ? layoutName + ' cleared' : game.mode === 'daily' ? 'Daily challenge cleared' : nextLevel < 0 ? 'The turtle is cleared — campaign complete!' : 'Level ' + (game.level + 1) + ' cleared';
   setStatus(title + ' in ' + formatClock(time) + '.', 'success');
   const go = await openDialog({
     title: isBest ? title + ' — new best' : title,
-    text: game.mode === 'daily' ? 'Come back tomorrow for a new board.' : nextLevel < 0 ? 'Every layout is open: play any of them again.' : 'Level ' + (nextLevel + 1) + ', ' + LAYOUTS[nextLevel].name + ', is open.',
+    text: game.mode === 'random' ? DIFFICULTIES[game.difficulty].label + ' board — ' + best.random[game.difficulty].won + ' cleared at this difficulty.' : game.mode === 'daily' ? 'Come back tomorrow for a new board.' : nextLevel < 0 ? 'Every layout is open: play any of them again.' : 'Level ' + (nextLevel + 1) + ', ' + LAYOUTS[nextLevel].name + ', is open.',
     details: [['Time', formatClock(time)], ['Score', String(state.score)], ['Shuffles', String(state.shuffles)], ['Hints', String(game.hints)]],
-    actions: [{ label: 'Close', value: false, kind: 'ghost' }, ...(nextLevel >= 0 ? [{ label: 'Next level', value: true, kind: 'primary' }] : [])],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, ...(nextLevel >= 0 ? [{ label: 'Next level', value: true, kind: 'primary' }] : []),
+      ...(game.mode === 'random' ? [{ label: 'Another board', value: true, kind: 'primary' }] : [])],
     dismissValue: false
   });
-  if (go && nextLevel >= 0) {
+  if (go && game.mode === 'random') newGame();
+  else if (go && nextLevel >= 0) {
     settings.level = nextLevel;
     saveSettings();
     newGame();
@@ -433,7 +458,7 @@ async function won() {
 function persist() {
   if (!game.state) return;
   storageSet(SAVE_KEY, {
-    version: 1, active: !game.won && game.state.moves > 0, mode: game.mode, level: game.level, day: game.day, seed: game.seed,
+    version: 1, active: !game.won && game.state.moves > 0, mode: game.mode, level: game.level, difficulty: game.difficulty, day: game.day, seed: game.seed,
     state: game.state, hints: game.hints, elapsed: Math.round(watch.elapsed()), won: game.won
   });
 }
@@ -441,17 +466,22 @@ function persist() {
 function newGame() {
   clearHint();
   const daily = settings.mode === 'daily';
+  const random = settings.mode === 'random';
   const day = dayKey();
   const level = Math.min(settings.level, best.reached);
-  const layout = daily ? dayLayout(day) : LAYOUTS[level].id;
   const seed = daily ? daySeed(day) : randomSeed();
-  Object.assign(game, { mode: settings.mode, level, day: daily ? day : '', seed, state: deal(layout, seed), history: [], hints: 0, won: false, paused: false, sel: null });
+  const state = random ? dealRandom(settings.difficulty, seed) : deal(daily ? dayLayout(day) : LAYOUTS[level].id, seed);
+  const layout = state.layout;
+  Object.assign(game, {
+    mode: settings.mode, level, difficulty: settings.difficulty, day: daily ? day : '', seed, state, history: [], hints: 0, won: false, paused: false, sel: null
+  });
   watch.reset(0);
   sound('shuffle');
   render();
   persist();
   const info = layoutById(layout);
-  setStatus((daily ? 'Daily challenge ' + day + ': ' : 'Level ' + (level + 1) + ': ') + info.name + ', ' + info.tiles.length + ' tiles. Tap two free tiles that match.', 'info');
+  const head = daily ? 'Daily challenge ' + day + ': ' : random ? DIFFICULTIES[settings.difficulty].label + ' random board: ' : 'Level ' + (level + 1) + ': ';
+  setStatus(head + info.name + ', ' + info.tiles.length + ' tiles in ' + geometry(layout).depth + (geometry(layout).depth > 1 ? ' layers' : ' layer') + '. Tap two free tiles that match.', 'info');
 }
 
 async function requestNew() {
@@ -465,6 +495,7 @@ async function requestNew() {
     if (!ok) {
       settings.mode = game.mode;
       if (game.mode === 'campaign') settings.level = game.level;
+      if (game.mode === 'random') settings.difficulty = game.difficulty;
       renderSide();
       return;
     }
@@ -486,6 +517,11 @@ for (const [i, layout] of LAYOUTS.entries()) {
 }
 bindSegmented($('modes'), (value) => {
   settings.mode = value;
+  saveSettings();
+  requestNew();
+});
+bindSegmented($('difficulty'), (value) => {
+  settings.difficulty = value;
   saveSettings();
   requestNew();
 });
@@ -543,11 +579,13 @@ document.addEventListener('visibilitychange', () => {
 function restore() {
   const saved = storageGet(SAVE_KEY, null);
   if (!saved || saved.version !== 1 || !saved.active || !validState(saved.state) || isCleared(saved.state)) return false;
-  const mode = saved.mode === 'daily' ? 'daily' : 'campaign';
+  const mode = ['daily', 'random'].includes(saved.mode) ? saved.mode : 'campaign';
   const level = Number.isInteger(saved.level) && saved.level >= 0 && saved.level < LAYOUTS.length ? saved.level : 0;
   if (mode === 'campaign' && LAYOUTS[level].id !== saved.state.layout) return false;
+  const randomDifficulty = layoutById(saved.state.layout)?.difficulty;
+  if ((mode === 'random') !== Boolean(randomDifficulty)) return false;
   Object.assign(game, {
-    mode, level, day: mode === 'daily' && typeof saved.day === 'string' ? saved.day : '', seed: Number.isInteger(saved.seed) ? saved.seed >>> 0 : 0,
+    mode, level, difficulty: randomDifficulty ?? settings.difficulty, day: mode === 'daily' && typeof saved.day === 'string' ? saved.day : '', seed: Number.isInteger(saved.seed) ? saved.seed >>> 0 : 0,
     state: saved.state, history: [], hints: Number.isInteger(saved.hints) && saved.hints >= 0 ? saved.hints : 0, won: false, paused: false, sel: null
   });
   settings.mode = mode;
@@ -555,6 +593,7 @@ function restore() {
     settings.level = level;
     best.reached = Math.max(best.reached, level);
   }
+  if (randomDifficulty) settings.difficulty = randomDifficulty;
   watch.reset(Math.max(0, Number(saved.elapsed) || 0));
   watch.start();
   render();

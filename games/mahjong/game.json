@@ -1,9 +1,9 @@
 {
   "name": "mahjong",
   "title": "Mahjong",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "order": 19,
-  "summary": "Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts up to the 144-tile turtle, a daily challenge, a four-slot holding tray, combos, hints and a shuffle — every deal can be cleared.",
+  "summary": "Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts up to the 144-tile turtle, random boards (easy, medium, hard), a daily challenge, a four-slot holding tray, combos, hints and a shuffle — every deal can be cleared.",
   "tagline": "Tile-matching solitaire",
   "glyph": "中",
   "icon": "M24 8 H70 A8 8 0 0 1 78 16 V78 A8 8 0 0 1 70 86 H24 A8 8 0 0 1 16 78 V16 A8 8 0 0 1 24 8 Z M28 30 V58 H66 V30 Z M35 37 H59 V51 H35 Z M43 18 H51 V76 H43 Z",

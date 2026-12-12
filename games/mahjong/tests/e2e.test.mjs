@@ -22,7 +22,7 @@ async function load(browser, state, extra = {}) {
 /** First steps (6 × 4, one layer) with faces set by hand: −1 is no tile. */
 const firstSteps = (faces) => ({ layout: 'first-steps', faces, tray: [null, null, null, null], score: 0, combo: 0, lastAt: -1, moves: 2, shuffles: 0 });
 
-runE2e('mahjong: pairs, tray, undo, hint, shuffle, pause, levels, daily', async (t, browser) => {
+runE2e('mahjong: pairs, tray, undo, hint, shuffle, pause, levels, daily, random', async (t, browser) => {
   await browser.open(appUrl('mahjong'));
   await assertStylesApplied(browser);
 
@@ -129,8 +129,37 @@ runE2e('mahjong: pairs, tray, undo, hint, shuffle, pause, levels, daily', async 
     assert.match(await browser.eval(text('playHelper')), /the same deal for everyone/);
   });
 
-  await t.test('theme, and no sideways scrolling on a phone', async () => {
+  await t.test('random boards: easy, medium, hard; a new one every game', async () => {
+    await browser.eval(click('#modes [data-value="random"]'));
+    assert.equal(await browser.eval(text('hudLevelLabel')), 'Random');
+    assert.equal(await browser.eval('document.getElementById("difficulty").hidden'), false);
+    await browser.eval(click('#difficulty [data-value="easy"]'));
+    assert.equal(await browser.eval(text('hudLevel')), 'Easy');
+    const tiles = () => browser.eval('document.querySelectorAll("#board .tile").length');
+    const easy = await tiles();
+    assert.ok(easy >= 24 && easy <= 48, easy + ' tiles');
+    const first = await browser.eval(saved + '.state.layout');
+    assert.match(first, /^random-easy-\d+$/);
+    await browser.eval(click('#newBtn'));
+    assert.notEqual(await browser.eval(saved + '.state.layout'), first, 'another board');
+    await browser.eval(click('#difficulty [data-value="hard"]'));
+    assert.ok(await tiles() >= 90, 'hard is big');
+    assert.match(await browser.eval(text('playHelper')), /^Hard: a made-up board/);
+    // A pair, then a reload: the random board comes back.
+    const [a, b] = await browser.eval(freePair);
+    await browser.eval(click(tile(a)));
+    await browser.eval(click(tile(b)));
+    const layout = await browser.eval(saved + '.state.layout');
+    await browser.open(appUrl('mahjong'));
+    await waitFor(browser, 'document.documentElement.dataset.ready === "true"', 'reloaded');
+    assert.equal(await browser.eval(saved + '.state.layout'), layout);
+    assert.equal(await browser.eval(text('hudLevel')), 'Hard');
     await browser.eval(click('#modes [data-value="campaign"]'));
+    await waitFor(browser, dialogShown, 'the confirm dialog');
+    await browser.eval(click('dialog[open] .dialog-actions .button.primary'));
+  });
+
+  await t.test('theme, and no sideways scrolling on a phone', async () => {
     await assertThemeToggles(browser);
     await assertNoHorizontalScroll(browser, 375);
   });

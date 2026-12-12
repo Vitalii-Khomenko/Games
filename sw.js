@@ -1,5 +1,5 @@
 // Service worker for the installed app (built by scripts/build.mjs; do not edit). Same-origin files only.
-const CACHE = 'games-7458a4c432a6';
+const CACHE = 'games-b5afd616b34c';
 const FILES = [
   "./",
   "./index.html",

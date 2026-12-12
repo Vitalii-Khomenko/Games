@@ -1,18 +1,18 @@
 # Mahjong — technical specification
 
-> Mahjong · v1.0.0
+> Mahjong · v1.1.0
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `src/core.js` | The 42 faces and what pairs, the ten layouts, neighbour geometry, the solvable deal, free tiles, pairs and combo, the tray, hints, shuffle, daily seed, save checks |
+| `src/core.js` | The 42 faces and what pairs, the ten layouts, random layouts, neighbour geometry, the solvable deal, free tiles, pairs and combo, the tray, hints, shuffle, daily seed, save checks |
 | `src/app.js` | Tile buttons placed by layer, the tray, picking and pairing, undo, hint, shuffle, pause, campaign and daily, records, sounds, storage |
 | `src/template.html` | HUD, tray, board, actions, panels |
 | `src/styles.css` | Jade table, ivory tiles with a 3D edge (CSS only), selected, hint, blocked and removed states, combo badge, pause cover |
 | `assets/*.webp` | The 42 tile faces (see below) |
-| `tests/core.test.mjs` | Faces and pairing, layouts, free rules, seeded deals, clearability by search, combo, tray, hints, shuffle, daily, saves |
-| `tests/e2e.test.mjs` | Real browsers: free and blocked tiles, a pair and undo, the tray (and keyboard), hint, shuffle, pause, a cleared level opening the next, daily |
+| `tests/core.test.mjs` | Faces and pairing, layouts, random boards, free rules, seeded deals, clearability by search, combo, tray, hints, shuffle, daily, saves |
+| `tests/e2e.test.mjs` | Real browsers: free and blocked tiles, a pair and undo, the tray (and keyboard), hint, shuffle, pause, a cleared level opening the next, daily, random boards and their reload |
 
 ## Model
 
@@ -27,6 +27,22 @@
 - **State** (plain JSON): `{ layout, faces[], tray[4], score, combo, lastAt, moves, shuffles }`. `faces[i]` is the
   face at position `i` or −1 when gone; a tray slot is `null` or `{ face, pos }` (where it came from). Every rule
   returns a new state or null; the app keeps the previous states for Undo (up to 300).
+
+## Random boards
+
+`randomLayout(difficulty, seed)` makes a layout up, mirrored left to right (`DIFFICULTIES` gives the ranges):
+
+1. A base `w × h` tiles in one of four shapes — a block with a notch here and there, a diamond, an hourglass, or
+   steps (a random walk of how far each row is cut in) — with a few mirrored holes on Medium and Hard.
+2. Layers above (`upperLayer`): every tile that lies wholly over the layer below and keeps 1–2 half-tiles from its
+   left and right edges and 1–3 from top and bottom, on the half-tile grid that keeps it centred — so each layer
+   shrinks towards the middle and some sit half a tile over. Sometimes a mirrored hole.
+3. On Hard, sometimes a lone tile on each side (like the turtle's). An odd count loses its topmost middle tile.
+4. Kept only if the tile count and number of layers are in the difficulty's range; else another try (up to 80).
+
+The id is `random-<difficulty>-<seed>`, so a save needs nothing more: `layoutById` rebuilds the layout from it
+(cached). The name ("Misty Garden") comes from the same seed. `dealRandom` deals it with `deal`; if a shape cannot
+be dealt clearable, it moves on to the next seed.
 
 ## The deal: always clearable
 
@@ -76,9 +92,9 @@ lower right, so stacks read as stacks. Stacking order is `z`, then `y`, then `x`
 
 | Key | Content |
 | --- | --- |
-| `games.mahjong.save` | `{ version: 1, active, mode, level, day, seed, state, hints, elapsed, won }` (checked: layout known, faces in range, tray places empty, every kind in pairs) |
-| `games.mahjong.settings` | `{ mode, level, dim, marks, sound }` |
-| `games.mahjong.best` | `{ reached, levels: [{ time, score } \| null] × 10, daily: { "YYYY-MM-DD": { time, score } } }` (the last 60 days) |
+| `games.mahjong.save` | `{ version: 1, active, mode, level, difficulty, day, seed, state, hints, elapsed, won }` (checked: layout known, faces in range, tray places empty, every kind in pairs) |
+| `games.mahjong.settings` | `{ mode, level, difficulty, dim, marks, sound }` |
+| `games.mahjong.best` | `{ random: { easy \| medium \| hard: { won, time, score } }, reached, levels: [{ time, score } \| null] × 10, daily: { "YYYY-MM-DD": { time, score } } }` (the last 60 days) |
 
 ## Tests
 

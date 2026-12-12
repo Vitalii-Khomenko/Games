@@ -1,7 +1,7 @@
 # Mahjong
 
 Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts from a flat block to the
-144-tile turtle, a daily challenge that is the same for everyone, a four-slot holding tray, combos, hints and a
+144-tile turtle, random boards in three difficulties, a daily challenge that is the same for everyone, a four-slot holding tray, combos, hints and a
 shuffle. Every deal can be cleared. The 42 tile faces are original artwork made for this game.
 
 **Play:** [apps/mahjong.html](../../apps/mahjong.html) · part of [Games](../../README.md)
@@ -25,6 +25,7 @@ shuffle. Every deal can be cleared. The 42 tile faces are original artwork made 
 | Feature | |
 | --- | --- |
 | **Campaign** | Ten layouts, each opening the next: First steps, Two floors, Pyramid, Twin towers, Fortress, Cross, Diamond, Pagoda, Gate, Turtle |
+| **Random boards** | A new made-up layout every game, with a name: Easy (24–48 tiles, 1–2 layers), Medium (50–88, 2–3) or Hard (90–144, 3–4) |
 | **Daily challenge** | One layout and one deal per date (`YYYY-MM-DD`), the same on every device; your best result per day is kept |
 | **Always solvable** | Each deal is built backwards from a way to clear it, so no board is lost from the start |
 | **Holding tray** | Four slots for tiles you want out of the way; Undo puts a tile back at its place |

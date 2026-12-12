@@ -158,7 +158,8 @@
 
 /* ---------- side ---------- */
 .segmented.levels { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 10px; }
-.segmented.levels[hidden] { display: none; }
+.segmented.levels[hidden], .segmented.difficulty[hidden] { display: none; }
+.segmented.difficulty { margin-top: 10px; }
 .segmented.levels button { padding-left: 0; padding-right: 0; min-width: 0; }
 .segmented.levels button:disabled { opacity: 0.35; cursor: not-allowed; }
 #newBtn { width: 100%; margin-top: 4px; }

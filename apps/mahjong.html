@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-/aDscZWztfocGTXI1UuZKrDvv1mVrvvra9vQHkhS4YE='; style-src 'sha256-fGPLz/IxbWQL75oVCQ1MXfcmmzKlngolf/jIekq0B1M='; worker-src 'self'">
-<meta name="description" content="Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts up to the 144-tile turtle, a daily challenge, a four-slot holding tray, combos, hints and a shuffle — every deal can be cleared.">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-gQ5cX1+sd2ie91qfRCbboXVEG5ngERs7mfjLKz5mBY8='; style-src 'sha256-2rO2ov1r1AHbCURV1cDn9kIADJg0dTojWeoQf0AWsHc='; worker-src 'self'">
+<meta name="description" content="Mahjong solitaire: take matching pairs of free tiles until the board is clear. Ten layouts up to the 144-tile turtle, random boards (easy, medium, hard), a daily challenge, a four-slot holding tray, combos, hints and a shuffle — every deal can be cleared.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -721,7 +721,8 @@ input[aria-invalid="true"] { border-color: var(--err); }
 
 /* ---------- side ---------- */
 .segmented.levels { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 10px; }
-.segmented.levels[hidden] { display: none; }
+.segmented.levels[hidden], .segmented.difficulty[hidden] { display: none; }
+.segmented.difficulty { margin-top: 10px; }
 .segmented.levels button { padding-left: 0; padding-right: 0; min-width: 0; }
 .segmented.levels button:disabled { opacity: 0.35; cursor: not-allowed; }
 #newBtn { width: 100%; margin-top: 4px; }
@@ -800,6 +801,12 @@ input[aria-invalid="true"] { border-color: var(--err); }
         <div id="modes" class="segmented" role="radiogroup" aria-label="Mode">
           <button type="button" role="radio" aria-checked="true" data-value="campaign">Campaign</button>
           <button type="button" role="radio" aria-checked="false" data-value="daily">Daily</button>
+          <button type="button" role="radio" aria-checked="false" data-value="random">Random</button>
+        </div>
+        <div id="difficulty" class="segmented difficulty" role="radiogroup" aria-label="Difficulty" hidden>
+          <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+          <button type="button" role="radio" aria-checked="true" data-value="medium">Medium</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
         </div>
         <div id="levels" class="segmented levels" role="radiogroup" aria-label="Level"></div>
         <p id="playHelper" class="helper"></p>
@@ -833,7 +840,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     </aside>
   </main>
 
-  <footer class="footer"><span>games · mahjong v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · mahjong v1.1.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
@@ -1394,7 +1401,141 @@ const LAYOUTS = [
   }
 ];
 
-const layoutById = (id) => LAYOUTS.find((layout) => layout.id === id) ?? null;
+/* ---------- random layouts ---------- */
+
+/** Made-up boards for a quick game: size and layers by difficulty. Counts are tiles; w, h in tiles. */
+const DIFFICULTIES = {
+  easy: { label: 'Easy', w: [5, 7], h: [4, 6], depth: [1, 2], tiles: [24, 48] },
+  medium: { label: 'Medium', w: [7, 9], h: [5, 7], depth: [2, 3], tiles: [50, 88] },
+  hard: { label: 'Hard', w: [9, 12], h: [6, 8], depth: [3, 4], tiles: [90, 144] }
+};
+const NAME_A = ['Jade', 'Misty', 'Golden', 'Silent', 'Crimson', 'Hidden', 'Moonlit', 'Windy', 'Amber', 'Ivory', 'Lotus', 'Cloud', 'Copper', 'Willow'];
+const NAME_B = ['Garden', 'Bridge', 'Temple', 'Terrace', 'Harbor', 'Pavilion', 'Valley', 'Gate', 'Courtyard', 'Lantern', 'Mountain', 'River', 'Tower', 'Market'];
+
+const randomLayoutId = (difficulty, seed) => 'random-' + difficulty + '-' + (seed >>> 0);
+
+/** How far row y of the base is cut in from each side, for a few base shapes. */
+function baseProfile(shape, rows, half, rng) {
+  const mid = (rows - 1) / 2;
+  if (shape === 'diamond') return Array.from({ length: rows }, (_, y) => Math.round((Math.abs(y - mid) / Math.max(1, mid)) * Math.max(0, half - 2)));
+  if (shape === 'hourglass') return Array.from({ length: rows }, (_, y) => Math.round((1 - Math.abs(y - mid) / Math.max(1, mid)) * Math.max(0, half - 3)));
+  if (shape === 'steps') {
+    let cut = Math.floor(rng() * 2);
+    return Array.from({ length: rows }, () => {
+      cut = Math.max(0, Math.min(half - 2, cut + Math.floor(rng() * 3) - 1));
+      return cut;
+    });
+  }
+  // A block with a notch here and there.
+  return Array.from({ length: rows }, () => (rng() < 0.25 ? 1 : 0));
+}
+
+/** The next layer up: tiles (at half-tile steps) fully over the one below, kept `mx`, `my` half-tiles from its edges. */
+function upperLayer(below, mx, my, px, py) {
+  const covered = new Set();
+  for (const [x, y] of below) for (const dx of [0, 1]) for (const dy of [0, 1]) covered.add((x + dx) + ',' + (y + dy));
+  const xs = below.map((t) => t[0]);
+  const ys = below.map((t) => t[1]);
+  const out = [];
+  for (let y = Math.min(...ys) - 2; y <= Math.max(...ys) + 2; y += 1) {
+    if (((y % 2) + 2) % 2 !== py) continue;
+    for (let x = Math.min(...xs) - 2; x <= Math.max(...xs) + 2; x += 1) {
+      if (((x % 2) + 2) % 2 !== px) continue;
+      let ok = true;
+      for (let cx = x - mx; ok && cx <= x + 1 + mx; cx += 1) for (let cy = y - my; ok && cy <= y + 1 + my; cy += 1) ok = covered.has(cx + ',' + cy);
+      if (ok) out.push([x, y]);
+    }
+  }
+  return out;
+}
+
+/**
+ * A made-up layout, mirrored left to right: a base of some shape, then layers that shrink towards the middle, some
+ * set half a tile over, with a few holes, and on hard boards sometimes a lone tile on each side. Seeded; the tile
+ * count is even and within the difficulty's range.
+ */
+function randomLayout(difficulty, seed) {
+  const p = DIFFICULTIES[difficulty];
+  if (!p) return null;
+  const rng = createRng(seed >>> 0);
+  const pick = ([a, b]) => a + Math.floor(rng() * (b - a + 1));
+  const name = NAME_A[Math.floor(rng() * NAME_A.length)] + ' ' + NAME_B[Math.floor(rng() * NAME_B.length)];
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const w = pick(p.w);
+    const h = pick(p.h);
+    const want = pick(p.depth);
+    const half = Math.ceil(w / 2);
+    const shape = ['block', 'diamond', 'hourglass', 'steps'][Math.floor(rng() * 4)];
+    const cuts = baseProfile(shape, h, half, rng);
+    let layer0 = [];
+    cuts.forEach((cut, y) => {
+      for (let x = cut; x < w - cut; x += 1) layer0.push([x * 2, y * 2]);
+    });
+    // Mirrored holes in the base (not on its outer rows) for the larger boards.
+    if (difficulty !== 'easy') {
+      const holes = new Set();
+      for (let k = Math.floor(rng() * 3); k > 0; k -= 1) {
+        const y = 1 + Math.floor(rng() * Math.max(1, h - 2));
+        const x = cuts[y] + 1 + Math.floor(rng() * Math.max(1, half - cuts[y] - 1));
+        holes.add(x * 2 + ',' + y * 2).add((w - 1 - x) * 2 + ',' + y * 2);
+      }
+      layer0 = layer0.filter(([x, y]) => !holes.has(x + ',' + y));
+    }
+    const tiles = layer0.map(([x, y]) => [x, y, 0]);
+    let below = layer0;
+    let px = 0;
+    let py = 0;
+    for (let z = 1; z < want && below.length; z += 1) {
+      const mx = 1 + Math.floor(rng() * 2);
+      const my = 2 + Math.floor(rng() * 2) - (rng() < 0.3 ? 1 : 0);
+      px = (px + mx) % 2;
+      py = (py + my) % 2;
+      let next = upperLayer(below, mx, my, px, py);
+      // A few mirrored holes in the upper layers too.
+      if (next.length > 6 && rng() < 0.5) {
+        const [hx, hy] = next[Math.floor(rng() * next.length)];
+        const maxX = Math.max(...next.map((t) => t[0]));
+        const minX = Math.min(...next.map((t) => t[0]));
+        next = next.filter(([x, y]) => !(y === hy && (x === hx || x === minX + maxX - hx)));
+      }
+      if (!next.length) break;
+      for (const [x, y] of next) tiles.push([x, y, z]);
+      below = next;
+    }
+    if (difficulty === 'hard' && rng() < 0.5) {
+      const midY = 2 * Math.floor(h / 2) - 1;
+      tiles.push([-2, midY, 0], [w * 2, midY, 0]);
+    }
+    if (tiles.length % 2) {
+      // Lift off the topmost tile nearest the middle: nothing rests on it.
+      const top = Math.max(...tiles.map((t) => t[2]));
+      let best = -1;
+      tiles.forEach((t, i) => {
+        if (t[2] === top && (best < 0 || Math.abs(t[0] + 1 - w) < Math.abs(tiles[best][0] + 1 - w))) best = i;
+      });
+      tiles.splice(best, 1);
+    }
+    const depth = Math.max(...tiles.map((t) => t[2])) + 1;
+    if (tiles.length >= p.tiles[0] && tiles.length <= p.tiles[1] && depth >= p.depth[0]) {
+      return { id: randomLayoutId(difficulty, seed), name, difficulty, tiles };
+    }
+  }
+  return null;
+}
+
+const randomLayouts = new Map();
+/** A campaign layout, or a random one from its id ("random-<difficulty>-<seed>"). */
+function layoutById(id) {
+  const fixed = LAYOUTS.find((layout) => layout.id === id);
+  if (fixed) return fixed;
+  const match = /^random-(easy|medium|hard)-(\d+)$/.exec(String(id));
+  if (!match) return null;
+  if (!randomLayouts.has(id)) {
+    if (randomLayouts.size > 40) randomLayouts.clear();
+    randomLayouts.set(id, randomLayout(match[1], Number(match[2])));
+  }
+  return randomLayouts.get(id);
+}
 
 const geometries = new Map();
 /**
@@ -1479,7 +1620,19 @@ function deal(layoutId, seed) {
   const rng = createRng(seed >>> 0);
   const pairs = shuffle(allPairs(rng), rng).slice(0, geo.pos.length / 2);
   const faces = arrange(geo, geo.pos.map((_, i) => i), pairs, rng);
+  if (!faces) return null;
   return { layout: layoutId, faces, tray: [null, null, null, null], score: 0, combo: 0, lastAt: -1, moves: 0, shuffles: 0 };
+}
+
+/** A random board of a difficulty: a made-up layout and a deal that can be cleared (another layout if one cannot). */
+function dealRandom(difficulty, seed) {
+  for (let k = 0; k < 30; k += 1) {
+    const layoutSeed = (seed + Math.imul(k, 0x9e3779b1)) >>> 0;
+    if (!layoutById(randomLayoutId(difficulty, layoutSeed))) continue;
+    const state = deal(randomLayoutId(difficulty, layoutSeed), layoutSeed);
+    if (state) return state;
+  }
+  return null;
 }
 
 /* ---------- playing ---------- */
@@ -1667,8 +1820,9 @@ const BEST_KEY = 'games.mahjong.best';
 const $ = (id) => document.getElementById(id);
 
 const storedSettings = storageGet(SETTINGS_KEY, {});
-const settings = { mode: 'campaign', level: 0, dim: true, marks: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
-if (settings.mode !== 'campaign' && settings.mode !== 'daily') settings.mode = 'campaign';
+const settings = { mode: 'campaign', level: 0, difficulty: 'medium', dim: true, marks: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+if (!['campaign', 'daily', 'random'].includes(settings.mode)) settings.mode = 'campaign';
+if (!Object.hasOwn(DIFFICULTIES, settings.difficulty)) settings.difficulty = 'medium';
 if (!Number.isInteger(settings.level) || settings.level < 0 || settings.level >= LAYOUTS.length) settings.level = 0;
 for (const key of ['dim', 'marks', 'sound']) if (typeof settings[key] !== 'boolean') settings[key] = true;
 const saveSettings = () => storageSet(SETTINGS_KEY, settings);
@@ -1681,7 +1835,13 @@ function readBest() {
   for (const [day, r] of Object.entries(raw?.daily && typeof raw.daily === 'object' ? raw.daily : {})) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(day) && result(r)) daily[day] = result(r);
   }
+  const random = {};
+  for (const key of Object.keys(DIFFICULTIES)) {
+    const r = raw?.random?.[key];
+    random[key] = { won: count(r?.won), ...(result(r) ?? { time: 0, score: 0 }) };
+  }
   return {
+    random,
     reached: count(raw?.reached, LAYOUTS.length - 1),
     levels: LAYOUTS.map((_, i) => result(Array.isArray(raw?.levels) ? raw.levels[i] : null)),
     daily
@@ -1691,7 +1851,7 @@ const best = readBest();
 
 const board = $('board');
 const trayEl = $('tray');
-const game = { mode: 'campaign', level: 0, day: '', seed: 0, state: null, history: [], hints: 0, won: false, paused: false, sel: null };
+const game = { mode: 'campaign', level: 0, difficulty: 'medium', day: '', seed: 0, state: null, history: [], hints: 0, won: false, paused: false, sel: null };
 const watch = createStopwatch((ms) => {
   $('hudTime').textContent = formatClock(ms);
 });
@@ -1836,8 +1996,8 @@ function render() {
   const left = tilesLeft(state);
   $('hudTiles').textContent = String(left);
   $('hudScore').textContent = String(state.score);
-  $('hudLevel').textContent = game.mode === 'daily' ? game.day.slice(5) : (game.level + 1) + '/' + LAYOUTS.length;
-  $('hudLevelLabel').textContent = game.mode === 'daily' ? 'Daily' : 'Level';
+  $('hudLevel').textContent = game.mode === 'daily' ? game.day.slice(5) : game.mode === 'random' ? DIFFICULTIES[game.difficulty].label : (game.level + 1) + '/' + LAYOUTS.length;
+  $('hudLevelLabel').textContent = game.mode === 'daily' ? 'Daily' : game.mode === 'random' ? 'Random' : 'Level';
   const busy = game.won || game.paused;
   $('undoBtn').disabled = !game.history.length || busy;
   $('hintBtn').disabled = busy || isCleared(state);
@@ -1852,9 +2012,18 @@ function renderSide() {
   $('record').textContent = cleared + '/' + LAYOUTS.length + ' cleared';
   setSegmented($('modes'), settings.mode);
   $('levels').hidden = settings.mode !== 'campaign';
+  $('difficulty').hidden = settings.mode !== 'random';
+  setSegmented($('difficulty'), settings.difficulty);
   for (const button of $('levels').querySelectorAll('button')) button.disabled = Number(button.dataset.value) > best.reached;
   setSegmented($('levels'), String(settings.level));
-  if (settings.mode === 'daily') {
+  if (settings.mode === 'random') {
+    const d = DIFFICULTIES[settings.difficulty];
+    const mine = best.random[settings.difficulty];
+    const now = game.mode === 'random' && game.difficulty === settings.difficulty ? layoutById(game.state.layout) : null;
+    $('playHelper').textContent = d.label + ': a made-up board of ' + d.tiles[0] + '–' + d.tiles[1] + ' tiles in ' + d.depth[0] + '–' + d.depth[1] +
+      ' layers, new every game' + (now ? ' — now ' + now.name + ', ' + now.tiles.length + ' tiles' : '') + '. ' +
+      (mine.won ? 'Cleared ' + mine.won + '; best ' + formatClock(mine.time) + ', ' + mine.score + ' points.' : 'None cleared yet.');
+  } else if (settings.mode === 'daily') {
     const today = dayKey();
     const layout = layoutById(dayLayout(today));
     const mine = best.daily[today];
@@ -2045,7 +2214,13 @@ async function won() {
   const result = { time, score: state.score };
   let isBest = false;
   let nextLevel = -1;
-  if (game.mode === 'daily') {
+  if (game.mode === 'random') {
+    const mine = best.random[game.difficulty];
+    isBest = mine.won > 0 && time < mine.time;
+    if (!mine.won || isBest) Object.assign(mine, result);
+    mine.score = Math.max(mine.score, result.score);
+    mine.won += 1;
+  } else if (game.mode === 'daily') {
     const old = best.daily[game.day];
     isBest = !old || time < old.time;
     if (isBest) best.daily[game.day] = result;
@@ -2065,16 +2240,19 @@ async function won() {
   render();
   sound('win');
   vibrate([20, 40, 20]);
-  const title = game.mode === 'daily' ? 'Daily challenge cleared' : nextLevel < 0 ? 'The turtle is cleared — campaign complete!' : 'Level ' + (game.level + 1) + ' cleared';
+  const layoutName = layoutById(state.layout)?.name ?? '';
+  const title = game.mode === 'random' ? layoutName + ' cleared' : game.mode === 'daily' ? 'Daily challenge cleared' : nextLevel < 0 ? 'The turtle is cleared — campaign complete!' : 'Level ' + (game.level + 1) + ' cleared';
   setStatus(title + ' in ' + formatClock(time) + '.', 'success');
   const go = await openDialog({
     title: isBest ? title + ' — new best' : title,
-    text: game.mode === 'daily' ? 'Come back tomorrow for a new board.' : nextLevel < 0 ? 'Every layout is open: play any of them again.' : 'Level ' + (nextLevel + 1) + ', ' + LAYOUTS[nextLevel].name + ', is open.',
+    text: game.mode === 'random' ? DIFFICULTIES[game.difficulty].label + ' board — ' + best.random[game.difficulty].won + ' cleared at this difficulty.' : game.mode === 'daily' ? 'Come back tomorrow for a new board.' : nextLevel < 0 ? 'Every layout is open: play any of them again.' : 'Level ' + (nextLevel + 1) + ', ' + LAYOUTS[nextLevel].name + ', is open.',
     details: [['Time', formatClock(time)], ['Score', String(state.score)], ['Shuffles', String(state.shuffles)], ['Hints', String(game.hints)]],
-    actions: [{ label: 'Close', value: false, kind: 'ghost' }, ...(nextLevel >= 0 ? [{ label: 'Next level', value: true, kind: 'primary' }] : [])],
+    actions: [{ label: 'Close', value: false, kind: 'ghost' }, ...(nextLevel >= 0 ? [{ label: 'Next level', value: true, kind: 'primary' }] : []),
+      ...(game.mode === 'random' ? [{ label: 'Another board', value: true, kind: 'primary' }] : [])],
     dismissValue: false
   });
-  if (go && nextLevel >= 0) {
+  if (go && game.mode === 'random') newGame();
+  else if (go && nextLevel >= 0) {
     settings.level = nextLevel;
     saveSettings();
     newGame();
@@ -2084,7 +2262,7 @@ async function won() {
 function persist() {
   if (!game.state) return;
   storageSet(SAVE_KEY, {
-    version: 1, active: !game.won && game.state.moves > 0, mode: game.mode, level: game.level, day: game.day, seed: game.seed,
+    version: 1, active: !game.won && game.state.moves > 0, mode: game.mode, level: game.level, difficulty: game.difficulty, day: game.day, seed: game.seed,
     state: game.state, hints: game.hints, elapsed: Math.round(watch.elapsed()), won: game.won
   });
 }
@@ -2092,17 +2270,22 @@ function persist() {
 function newGame() {
   clearHint();
   const daily = settings.mode === 'daily';
+  const random = settings.mode === 'random';
   const day = dayKey();
   const level = Math.min(settings.level, best.reached);
-  const layout = daily ? dayLayout(day) : LAYOUTS[level].id;
   const seed = daily ? daySeed(day) : randomSeed();
-  Object.assign(game, { mode: settings.mode, level, day: daily ? day : '', seed, state: deal(layout, seed), history: [], hints: 0, won: false, paused: false, sel: null });
+  const state = random ? dealRandom(settings.difficulty, seed) : deal(daily ? dayLayout(day) : LAYOUTS[level].id, seed);
+  const layout = state.layout;
+  Object.assign(game, {
+    mode: settings.mode, level, difficulty: settings.difficulty, day: daily ? day : '', seed, state, history: [], hints: 0, won: false, paused: false, sel: null
+  });
   watch.reset(0);
   sound('shuffle');
   render();
   persist();
   const info = layoutById(layout);
-  setStatus((daily ? 'Daily challenge ' + day + ': ' : 'Level ' + (level + 1) + ': ') + info.name + ', ' + info.tiles.length + ' tiles. Tap two free tiles that match.', 'info');
+  const head = daily ? 'Daily challenge ' + day + ': ' : random ? DIFFICULTIES[settings.difficulty].label + ' random board: ' : 'Level ' + (level + 1) + ': ';
+  setStatus(head + info.name + ', ' + info.tiles.length + ' tiles in ' + geometry(layout).depth + (geometry(layout).depth > 1 ? ' layers' : ' layer') + '. Tap two free tiles that match.', 'info');
 }
 
 async function requestNew() {
@@ -2116,6 +2299,7 @@ async function requestNew() {
     if (!ok) {
       settings.mode = game.mode;
       if (game.mode === 'campaign') settings.level = game.level;
+      if (game.mode === 'random') settings.difficulty = game.difficulty;
       renderSide();
       return;
     }
@@ -2137,6 +2321,11 @@ for (const [i, layout] of LAYOUTS.entries()) {
 }
 bindSegmented($('modes'), (value) => {
   settings.mode = value;
+  saveSettings();
+  requestNew();
+});
+bindSegmented($('difficulty'), (value) => {
+  settings.difficulty = value;
   saveSettings();
   requestNew();
 });
@@ -2194,11 +2383,13 @@ document.addEventListener('visibilitychange', () => {
 function restore() {
   const saved = storageGet(SAVE_KEY, null);
   if (!saved || saved.version !== 1 || !saved.active || !validState(saved.state) || isCleared(saved.state)) return false;
-  const mode = saved.mode === 'daily' ? 'daily' : 'campaign';
+  const mode = ['daily', 'random'].includes(saved.mode) ? saved.mode : 'campaign';
   const level = Number.isInteger(saved.level) && saved.level >= 0 && saved.level < LAYOUTS.length ? saved.level : 0;
   if (mode === 'campaign' && LAYOUTS[level].id !== saved.state.layout) return false;
+  const randomDifficulty = layoutById(saved.state.layout)?.difficulty;
+  if ((mode === 'random') !== Boolean(randomDifficulty)) return false;
   Object.assign(game, {
-    mode, level, day: mode === 'daily' && typeof saved.day === 'string' ? saved.day : '', seed: Number.isInteger(saved.seed) ? saved.seed >>> 0 : 0,
+    mode, level, difficulty: randomDifficulty ?? settings.difficulty, day: mode === 'daily' && typeof saved.day === 'string' ? saved.day : '', seed: Number.isInteger(saved.seed) ? saved.seed >>> 0 : 0,
     state: saved.state, history: [], hints: Number.isInteger(saved.hints) && saved.hints >= 0 ? saved.hints : 0, won: false, paused: false, sel: null
   });
   settings.mode = mode;
@@ -2206,6 +2397,7 @@ function restore() {
     settings.level = level;
     best.reached = Math.max(best.reached, level);
   }
+  if (randomDifficulty) settings.difficulty = randomDifficulty;
   watch.reset(Math.max(0, Number(saved.elapsed) || 0));
   watch.start();
   render();

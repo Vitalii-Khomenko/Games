@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  COMBO_MS, DAILY_LAYOUTS, FACES, FLOWER, LAYOUTS, POINTS, SEASON, canPair, dayKey, dayLayout, daySeed, deal, faceLabel, faceName, findHint,
+  COMBO_MS, DAILY_LAYOUTS, DIFFICULTIES, FACES, dealRandom, randomLayout, randomLayoutId, FLOWER, LAYOUTS, POINTS, SEASON, canPair, dayKey, dayLayout, daySeed, deal, faceLabel, faceName, findHint,
   geometry, isCleared, isFree, isStuck, layoutById, matchKey, pairsNow, shuffleTiles, takePair, takeable, tilesLeft, toTray, validState
 } from '../src/core.js';
 
@@ -223,4 +223,35 @@ test('saves: a deal is valid; broken ones are not', () => {
   assert.equal(validState({ ...state, tray: [null, null, null] }), false);
   assert.equal(validState({ ...state, tray: [{ face: 1, pos: 0 }, null, null, null] }), false, 'its place is taken');
   assert.equal(validState({ ...state, score: -1 }), false);
+});
+
+test('random boards: seeded, made-up names, even counts in each difficulty\'s range, harder is bigger', () => {
+  assert.deepEqual(randomLayout('medium', 42), randomLayout('medium', 42));
+  assert.notDeepEqual(randomLayout('medium', 42).tiles, randomLayout('medium', 43).tiles);
+  assert.match(randomLayout('hard', 9).name, /^[A-Z][a-z]+ [A-Z][a-z]+$/);
+  assert.equal(layoutById(randomLayoutId('easy', 5)).id, 'random-easy-5');
+  assert.equal(layoutById('random-insane-5'), null);
+  assert.equal(layoutById('random-easy-x'), null);
+  const average = {};
+  for (const [difficulty, p] of Object.entries(DIFFICULTIES)) {
+    let total = 0;
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const state = dealRandom(difficulty, seed * 1009);
+      assert.ok(state && validState(state), difficulty + ' #' + seed);
+      const geo = geometry(state.layout);
+      const n = geo.pos.length;
+      assert.ok(n % 2 === 0 && n >= p.tiles[0] && n <= p.tiles[1], difficulty + ' has ' + n + ' tiles');
+      assert.ok(geo.depth >= p.depth[0] && geo.depth <= p.depth[1], difficulty + ' depth ' + geo.depth);
+      assert.equal(new Set(geo.pos.map((q) => q.join())).size, n, 'no two tiles in one place');
+      total += n;
+    }
+    average[difficulty] = total / 60;
+  }
+  assert.ok(average.easy < average.medium && average.medium < average.hard);
+});
+
+test('random boards can be cleared (search on easy and medium)', () => {
+  for (const difficulty of ['easy', 'medium']) {
+    for (let seed = 1; seed <= 8; seed += 1) assert.ok(clearable(dealRandom(difficulty, seed * 31)), difficulty + ' #' + seed);
+  }
 });
