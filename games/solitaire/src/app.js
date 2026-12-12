@@ -290,13 +290,19 @@ function tap(card) {
 /* ---------- dragging ---------- */
 
 let drag = null;
+let stockPress = null; // a press on the stock (its top card or the empty spot) turns cards on release
 table.addEventListener('pointerdown', (event) => {
   if (event.button > 0 || game.won || dialogOpen()) return;
   const el = event.target.closest('.card');
+  const onStock = el ? locate(Number(el.dataset.card))?.pile === 'stock' : Boolean(event.target.closest('.stock'));
+  if (onStock) {
+    stockPress = event.pointerId;
+    return;
+  }
   if (!el) return;
   const card = Number(el.dataset.card);
   const from = locate(card);
-  if (!from || from.pile === 'stock') return;
+  if (!from) return;
   const cards = lifted(game.state, from);
   if (!cards.length) return;
   drag = { from, cards, x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
@@ -359,20 +365,24 @@ function endDrag(event, cancelled) {
     render();
   }
 }
-table.addEventListener('pointerup', (event) => endDrag(event, false));
-table.addEventListener('pointercancel', (event) => endDrag(event, true));
+table.addEventListener('pointerup', (event) => {
+  if (stockPress !== null && stockPress === event.pointerId) {
+    stockPress = null;
+    draw();
+    return;
+  }
+  endDrag(event, false);
+});
+table.addEventListener('pointercancel', (event) => {
+  stockPress = null;
+  endDrag(event, true);
+});
 // Keyboard: Enter or Space on a focused card (a click with no pointer).
 table.addEventListener('click', (event) => {
   if (event.detail !== 0) return;
   const el = event.target.closest('.card');
   if (el) tap(Number(el.dataset.card));
   else if (event.target.closest('.stock')) draw();
-});
-stockSlot.addEventListener('pointerup', (event) => {
-  if (!drag) {
-    event.stopPropagation();
-    draw();
-  }
 });
 
 /* ---------- hint, undo, finish ---------- */

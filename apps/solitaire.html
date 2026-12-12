@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-XK0jF1vQwmxR96D4p1cIexGrJRCJkjuXHE0xbAO/K14='; style-src 'sha256-Htz06IYoQFynfTi94Nza2tA+Sgi+WRZano9PMBP898k='; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-Rqv14HLVxKAfPAVWdsyi1lLRFhGAC2/EBaa8HKX1WQQ='; style-src 'sha256-Htz06IYoQFynfTi94Nza2tA+Sgi+WRZano9PMBP898k='; worker-src 'self'">
 <meta name="description" content="Klondike patience: build the four suits from ace to king. Draw 1 or Draw 3, tap or drag, undo, hints, safe cards home by themselves, a one-tap finish.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
@@ -779,7 +779,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     </aside>
   </main>
 
-  <footer class="footer"><span>games · solitaire v1.0.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · solitaire v1.0.1</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
@@ -1687,13 +1687,19 @@ function tap(card) {
 /* ---------- dragging ---------- */
 
 let drag = null;
+let stockPress = null; // a press on the stock (its top card or the empty spot) turns cards on release
 table.addEventListener('pointerdown', (event) => {
   if (event.button > 0 || game.won || dialogOpen()) return;
   const el = event.target.closest('.card');
+  const onStock = el ? locate(Number(el.dataset.card))?.pile === 'stock' : Boolean(event.target.closest('.stock'));
+  if (onStock) {
+    stockPress = event.pointerId;
+    return;
+  }
   if (!el) return;
   const card = Number(el.dataset.card);
   const from = locate(card);
-  if (!from || from.pile === 'stock') return;
+  if (!from) return;
   const cards = lifted(game.state, from);
   if (!cards.length) return;
   drag = { from, cards, x: event.clientX, y: event.clientY, id: event.pointerId, moved: false };
@@ -1756,20 +1762,24 @@ function endDrag(event, cancelled) {
     render();
   }
 }
-table.addEventListener('pointerup', (event) => endDrag(event, false));
-table.addEventListener('pointercancel', (event) => endDrag(event, true));
+table.addEventListener('pointerup', (event) => {
+  if (stockPress !== null && stockPress === event.pointerId) {
+    stockPress = null;
+    draw();
+    return;
+  }
+  endDrag(event, false);
+});
+table.addEventListener('pointercancel', (event) => {
+  stockPress = null;
+  endDrag(event, true);
+});
 // Keyboard: Enter or Space on a focused card (a click with no pointer).
 table.addEventListener('click', (event) => {
   if (event.detail !== 0) return;
   const el = event.target.closest('.card');
   if (el) tap(Number(el.dataset.card));
   else if (event.target.closest('.stock')) draw();
-});
-stockSlot.addEventListener('pointerup', (event) => {
-  if (!drag) {
-    event.stopPropagation();
-    draw();
-  }
 });
 
 /* ---------- hint, undo, finish ---------- */

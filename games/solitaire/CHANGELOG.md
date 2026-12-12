@@ -1,5 +1,10 @@
 # Changelog — Solitaire
 
+## 1.0.1 — 2026-12-12
+
+- Fixed: a mouse click (or a tap) on the stock did nothing while it held cards — only `D` and `Enter` turned
+  them. A press on the stock now turns cards for mouse, touch and pen.
+
 ## 1.0.0 — 2026-12-12
 
 First version.

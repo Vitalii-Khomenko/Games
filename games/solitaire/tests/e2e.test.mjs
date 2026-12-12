@@ -34,11 +34,28 @@ runE2e('solitaire: deal, draw, tap, drag, undo, hint, finish', async (t, browser
     assert.equal(await browser.eval('document.querySelectorAll("#table .card svg").length') > 52, true, 'suits are drawn');
   });
 
-  await t.test('the stock turns a card to the waste, and undo takes it back', async () => {
-    await browser.eval(click('#table .slot.stock'));
+  await t.test('a click on the stock turns a card to the waste, and undo takes it back', async () => {
+    // A real press: pointer down and up on the stock's top card (it lies over the stock's spot).
+    const top = await browser.eval(saved + '.state.stock.at(-1)');
+    await browser.eval(up(top));
     assert.equal(await browser.eval(saved + '.state.waste.length'), 1);
+    assert.equal(await browser.eval(saved + '.state.waste[0]'), top);
     await browser.eval(click('#undoBtn'));
     assert.equal(await browser.eval(saved + '.state.waste.length'), 0);
+    // Keyboard: Enter on the stock (a click with no pointer) and D.
+    await browser.eval(click(cardEl(top)));
+    await browser.eval('(() => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "d", bubbles: true })); return true; })()');
+    assert.equal(await browser.eval(saved + '.state.waste.length'), 2);
+  });
+
+  await t.test('with the stock used up, a click on its empty spot turns the waste over', async () => {
+    const waste = Array.from({ length: 52 }, (_, card) => card).filter((card) => card !== c(10, 0));
+    await load(browser, { draw: 1, stock: [], waste, foundations: [[], [], [], []], tableau: [[c(10, 0)], [], [], [], [], [], []], hidden: [0, 0, 0, 0, 0, 0, 0], score: 0, moves: 60, passes: 0 });
+    const press = '(() => { const el = document.querySelector("#table .slot.stock"); const r = el.getBoundingClientRect(); ' +
+      'for (const type of ["pointerdown", "pointerup"]) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 5, clientX: r.left + 5, clientY: r.top + 5 })); return true; })()';
+    await browser.eval(press);
+    assert.equal(await browser.eval(saved + '.state.waste.length'), 0);
+    assert.equal(await browser.eval(saved + '.state.stock.length'), 51);
   });
 
   await t.test('a tap sends a card where it fits; a card that fits nowhere shakes', async () => {

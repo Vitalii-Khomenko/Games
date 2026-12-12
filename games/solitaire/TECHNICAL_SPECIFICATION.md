@@ -1,6 +1,6 @@
 # Solitaire — technical specification
 
-> Solitaire · v1.0.0
+> Solitaire · v1.0.1
 
 ## Files
 
