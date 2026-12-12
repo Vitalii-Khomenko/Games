@@ -171,6 +171,10 @@ These are enforced by the build and `tests/build.test.mjs`:
 - A game may widen the CSP only for `worker-src blob:` (Chess runs its engine in a worker) or an `img-src`
   https host, declared in `game.json` and explained in its technical specification.
 - The built files in `apps/` and `index.html` are committed; `npm run verify` fails when they are stale.
+- **Pictures.** Images in `games/<name>/assets/` (WebP, PNG, JPEG, SVG) are embedded by the build as data: URIs,
+  available to the game as `GAME_ASSETS['<file name without extension>']`; the page stays one file. Keep them
+  small (WebP, a few hundred pixels, `node scripts/import-art.mjs <game> <folder>`), credit where they come from in
+  the game's technical specification, and fall back to drawing when a picture is missing.
 - **Install as an app.** Served over https (GitHub Pages), every page links `manifest.webmanifest` and registers
   `sw.js`; `shared/game.js` adds both from script, only when `location.protocol` is https (or the host is
   localhost), so a page opened from a file makes no requests. The CSP allows exactly this:

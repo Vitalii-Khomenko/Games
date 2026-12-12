@@ -1,7 +1,7 @@
 # Solitaire
 
 Klondike patience: build the four suits from ace to king. The cards are drawn by the game itself — CSS faces and
-SVG suit shapes, no images.
+SVG suit shapes — and the jacks, queens and kings carry twelve original portraits made for this game.
 
 **Play:** [apps/solitaire.html](../../apps/solitaire.html) · part of [Games](../../README.md)
 
@@ -22,6 +22,7 @@ SVG suit shapes, no images.
 
 | Feature | |
 | --- | --- |
+| **Court cards** | Twelve original portraits, one style for the deck: red suits in crimson and gold, black suits in ink, slate and cyan |
 | **Tap or drag** | A tap sends a card where it fits (its foundation first); or drag it to the pile you want |
 | **Draw 1 / Draw 3** | Easier or harder; records kept for each |
 | **Safe cards home** | Aces, twos, and cards no other card can still need go home by themselves (can be off) |

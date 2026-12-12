@@ -107,6 +107,26 @@
   background: color-mix(in srgb, currentColor 9%, transparent);
 }
 .card .face svg { position: absolute; width: 34%; height: 34%; right: 6%; bottom: 6%; opacity: 0.85; }
+/* Court cards with a picture: the picture fills the card, the corners sit on top of it. */
+.card .art {
+  position: absolute;
+  left: 4%;
+  top: 3%;
+  width: 92%;
+  height: 94%;
+  object-fit: cover;
+  object-position: 50% 0;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: calc(var(--cw) * 0.06);
+  background: #fff;
+  pointer-events: none;
+}
+.card.pictured .corner {
+  z-index: 1;
+  padding: 2px 2px 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #fff 86%, transparent);
+}
 .card.down {
   border-color: var(--back-line);
   background:

@@ -1,7 +1,7 @@
 // Solitaire: the table, cards (drawn with CSS and SVG suit shapes), taps, drags, undo, hints, records.
 // The rules live in core.js.
 import {
-  RANKS, bestTarget, canFinish, cardName, deal, drawCards, findHint, finishStep, isRed, isWon, lifted, move, rankOf, safeHome, suitOf,
+  RANKS, SUITS, bestTarget, canFinish, cardName, deal, drawCards, findHint, finishStep, isRed, isWon, lifted, move, rankOf, safeHome, suitOf,
   validState
 } from './core.js';
 import { formatClock, randomSeed } from '../../../shared/kit.js';
@@ -70,6 +70,10 @@ function suitIcon(suit) {
   return svg;
 }
 
+// Court-card pictures (assets/*.webp, embedded by the build); without them J, Q, K show a framed letter.
+const ART = typeof GAME_ASSETS === 'object' ? GAME_ASSETS : {};
+const COURT = { 11: 'jack', 12: 'queen', 13: 'king' };
+
 const cardEls = [];
 for (let card = 0; card < 52; card += 1) {
   const el = createNode('button', 'card' + (isRed(card) ? ' red' : ''));
@@ -81,7 +85,15 @@ for (let card = 0; card < 52; card += 1) {
     corner.append(createNode('span', '', rank), suitIcon(suitOf(card)));
     el.append(corner);
   }
-  if (rankOf(card) > 10) {
+  const picture = ART[COURT[rankOf(card)] + '-' + SUITS[suitOf(card)]];
+  if (picture) {
+    const img = createNode('img', 'art');
+    img.src = picture;
+    img.alt = '';
+    img.draggable = false;
+    el.classList.add('pictured');
+    el.prepend(img);
+  } else if (rankOf(card) > 10) {
     const face = createNode('span', 'face', rank);
     face.append(suitIcon(suitOf(card)));
     el.append(face);

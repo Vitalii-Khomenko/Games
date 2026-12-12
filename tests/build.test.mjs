@@ -14,6 +14,8 @@ for (const name of [...games, 'index']) {
     const html = await buildPage(name);
     const committed = await readFile(artifactPath(name), 'utf8').catch(() => '');
     assert.ok(committed === html, (name === 'index' ? 'index.html' : 'apps/' + name + '.html') + ' is stale: run npm run build');
+    // Pictures travel inside the page (STYLE_GUIDE.md §8): keep every page light enough for a phone.
+    assert.ok(Buffer.byteLength(html) < 512 * 1024, 'the page stays under 512 KB (' + Math.round(Buffer.byteLength(html) / 1024) + ' KB)');
 
     const styles = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((match) => match[1]);
     const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((match) => match[1]);

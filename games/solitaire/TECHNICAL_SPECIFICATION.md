@@ -1,6 +1,6 @@
 # Solitaire — technical specification
 
-> Solitaire · v1.0.1
+> Solitaire · v1.1.0
 
 ## Files
 
@@ -31,10 +31,21 @@
 ## Drawing the cards
 
 The cards are buttons with three parts: two corners (rank and a small suit) and a centre (a large suit; a framed
-letter on J, Q, K). Suits are SVG shapes made in code (`createSvg`): a heart and a spade from Bézier curves, a
+letter on J, Q, K when there is no picture). Suits are SVG shapes made in code (`createSvg`): a heart and a spade from Bézier curves, a
 diamond, and a club from three circles and a stem. Card backs are CSS gradients. Sizes follow the table's width
 (`--cw`, `--ch`); cards are placed with `--x` / `--y` and glide between piles with a CSS transition. Columns
 squeeze their face-up step when they would run past the screen.
+
+## Court-card pictures
+
+- `assets/{jack,queen,king}-{spades,hearts,diamonds,clubs}.webp`, 240 × 320, about 13 KB each. The build embeds
+  every file in `assets/` as a data: URI in `GAME_ASSETS` (STYLE_GUIDE.md §8); the app puts the picture in an
+  `<img>` that fills the card, under the corners.
+- Made with Gemini (Nano Banana image model) through Antigravity, from a brief that asked for original artwork
+  (no copied deck), a fixed palette and no text; two anchor portraits set the style, the other ten used them as
+  references. The prompts and the post-processing are in [`assets/ART_NOTES.md`](assets/ART_NOTES.md).
+- To replace them: put new 3 : 4 PNGs with the same names in a folder and run
+  `node scripts/import-art.mjs solitaire <folder>`, then `npm run build`.
 
 ## Storage
 

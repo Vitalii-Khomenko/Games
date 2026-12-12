@@ -12,7 +12,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, extname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -224,13 +224,29 @@ const [sharedKit, sharedGame, sharedStyles] = await Promise.all([
   read(resolve(sharedDirectory, 'game.css'))
 ]);
 
+const ASSET_TYPES = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+
+/**
+ * Pictures in games/<name>/assets/ (WebP, PNG, JPEG, SVG), embedded in the page as data: URIs, so the page stays
+ * one self-contained file: `GAME_ASSETS['king-spades']` is the data: URI of assets/king-spades.webp.
+ */
+async function readAssets(name) {
+  const directory = resolve(gamesDirectory, name, 'assets');
+  if (!existsSync(directory)) return '';
+  const files = (await readdir(directory)).filter((file) => ASSET_TYPES[extname(file)]).sort();
+  if (!files.length) return '';
+  const entries = await Promise.all(files.map(async (file) =>
+    [basename(file, extname(file)), 'data:' + ASSET_TYPES[extname(file)] + ';base64,' + (await readFile(resolve(directory, file))).toString('base64')]));
+  return '// Pictures from assets/, embedded as data: URIs by the build.\nconst GAME_ASSETS = Object.freeze(' + JSON.stringify(Object.fromEntries(entries)) + ');';
+}
+
 export async function buildGame(name) {
   const manifest = await readManifest(name);
   const src = resolve(gamesDirectory, name, 'src');
   const [template, styles, core, app] = await Promise.all(
     ['template.html', 'styles.css', 'core.js', 'app.js'].map((file) => read(resolve(src, file)))
   );
-  const script = assemble(name, [sharedKit, sharedGame, core, app]);
+  const script = assemble(name, [sharedKit, sharedGame, await readAssets(name), core, app]);
   const style = sharedStyles.trim() + '\n\n' + styles.trim() + '\n';
   const body = template
     .replace('__TOPBAR__', () => topbar(manifest))
