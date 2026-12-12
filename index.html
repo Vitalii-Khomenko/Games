@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-kRe8dmVgl9tia2IVK8xtIvIASnYo1i9WpeturJs2OOo='; worker-src 'none'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro and snake. One HTML file each, any device, no ads, no tracking.">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake and solitaire. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -646,7 +646,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 17 games · v1.12.0</p>
+        <p class="brand-sub">Offline arcade · 18 games · v1.13.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -816,6 +816,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Arcade</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/solitaire.html" data-accent="slate" data-game="solitaire">
+  <span class="card-index">18</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 6 C64 28 92 40 92 61 C92 75 82 83 70 83 C62 83 56 79 53 73 C54 83 58 90 66 96 H34 C42 90 46 83 47 73 C44 79 38 83 30 83 C18 83 8 75 8 61 C8 40 36 28 50 6 Z"/></svg></span>
+  <span class="card-title">Solitaire</span>
+  <span class="card-tagline">Klondike patience</span>
+  <span class="card-summary">Klondike patience: build the four suits from ace to king. Draw 1 or Draw 3, tap or drag, undo, hints, safe cards home by themselves, a one-tap finish.</span>
+  <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -825,7 +834,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.12.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.13.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

@@ -26,6 +26,7 @@ import {
 import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js';
 import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } from '../games/lights/src/core.js';
 import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
+import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -218,6 +219,17 @@ function kakuroSave() {
   return { version: 1, active: true, level: 'medium', seed: 8080, entries, notes, hints: 0, hinted: [], elapsed: 312000, solved: false };
 }
 
+function solitaireSave() {
+  // A natural mid-game: follow the game's own hints for a while from a fixed deal.
+  let state = solitaireDeal(2026, 1);
+  for (let k = 0; k < 46; k += 1) {
+    const hint = solitaireHint(state);
+    if (!hint) break;
+    state = hint.draw ? solitaireDraw(state) : solitaireMove(state, hint.from, hint.to);
+  }
+  return { version: 1, active: true, seed: 2026, state, hints: 0, elapsed: 247000, won: false };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -253,6 +265,7 @@ const SCENES = {
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
   lights: { save: ['games.lights.save', lightsSave()] },
   kakuro: { save: ['games.kakuro.save', kakuroSave()] },
+  solitaire: { save: ['games.solitaire.save', solitaireSave()], wait: 900 },
   snake: {
     // Rooms, a long snake heading right through a door, an apple and a golden apple; resumed for a moment.
     save: ['games.snake.save', {

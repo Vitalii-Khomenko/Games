@@ -46,6 +46,10 @@ Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first: it is the contract for the look, th
 
 ## Gotchas
 
+- The built page is one classic script, so a top-level name must not clash with a browser global either:
+  `const top`, `name`, `status`, `length`, `parent`, `self`, `close`… fail with "already declared" and the page
+  never sets `data-ready`. Use specific names (`topCard`).
+
 - `chessKernel` in `games/chess/src/core.js` must stay self-contained (no outer references): the worker is
   built from its source text.
 - E2E pages are opened from `file://`; every page sets `data-ready="true"` on `<html>` when its script has

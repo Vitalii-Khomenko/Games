@@ -1,0 +1,12 @@
+{
+  "name": "solitaire",
+  "title": "Solitaire",
+  "version": "1.0.0",
+  "order": 18,
+  "summary": "Klondike patience: build the four suits from ace to king. Draw 1 or Draw 3, tap or drag, undo, hints, safe cards home by themselves, a one-tap finish.",
+  "tagline": "Klondike patience",
+  "glyph": "♠",
+  "icon": "M50 6 C64 28 92 40 92 61 C92 75 82 83 70 83 C62 83 56 79 53 73 C54 83 58 90 66 96 H34 C42 90 46 83 47 73 C44 79 38 83 30 83 C18 83 8 75 8 61 C8 40 36 28 50 6 Z",
+  "accent": "slate",
+  "tags": ["Cards", "Classic", "1 player"]
+}
