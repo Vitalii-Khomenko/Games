@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import test from 'node:test';
-import { ACCENTS, artifactPath, buildPage, listGames, readManifest } from '../scripts/build.mjs';
+import { ACCENTS, ICONS, artifactPath, buildPage, buildServiceWorker, buildWebManifest, listGames, readManifest, root } from '../scripts/build.mjs';
 
 const sha256 = (value) => createHash('sha256').update(value, 'utf8').digest('base64');
 const games = await listGames();
@@ -26,8 +27,10 @@ for (const name of [...games, 'index']) {
       assert.ok(csp.includes(directive), 'CSP keeps ' + directive);
     }
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+    assert.ok(csp.includes("manifest-src 'self'"), 'the web manifest may load (install as an app)');
+    assert.match(csp, /worker-src 'self'/, 'the service worker may register (install as an app)');
 
-    assert.match(html, /<html lang="en" data-theme="dark" data-accent="[a-z]+">/);
+    assert.match(html, /<html lang="en" data-theme="dark" data-accent="[a-z]+" data-root="(\.\/|\.\.\/)">/);
     assert.ok(Object.keys(ACCENTS).includes(html.match(/data-accent="([a-z]+)"/)[1]), 'accent from the palette');
     assert.match(html, /viewport-fit=cover/, 'safe areas on phones');
     assert.ok(html.includes('id="status"') && html.includes('id="themeToggle"'), 'status line and theme toggle');
@@ -48,6 +51,27 @@ for (const name of [...games, 'index']) {
     assert.doesNotThrow(() => new Function(scripts[0]), 'the joined script is valid JavaScript');
   });
 }
+
+test('install as an app: manifest, service worker and icons are current', async () => {
+  const manifestText = await buildWebManifest();
+  assert.equal(await readFile(resolve(root, 'manifest.webmanifest'), 'utf8'), manifestText, 'manifest.webmanifest is stale: run npm run build');
+  assert.equal(await readFile(resolve(root, 'sw.js'), 'utf8'), await buildServiceWorker(), 'sw.js is stale: run npm run build');
+  const manifest = JSON.parse(manifestText);
+  for (const key of ['name', 'short_name', 'start_url', 'scope', 'display', 'icons']) assert.ok(manifest[key], 'manifest has ' + key);
+  assert.equal(manifest.display, 'standalone');
+  // Chrome needs a 192 px and a 512 px icon to offer "Install app"; Android launchers use the maskable one.
+  for (const icon of ICONS) {
+    const png = await readFile(resolve(root, icon.src));
+    assert.equal(png.toString('latin1', 1, 4), 'PNG', icon.src + ' is a PNG');
+    const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
+    assert.equal(width + 'x' + height, icon.sizes, icon.src + ' has its declared size');
+  }
+  assert.ok(manifest.icons.some((icon) => icon.sizes === '192x192') && manifest.icons.some((icon) => icon.sizes === '512x512'));
+  assert.ok(manifest.icons.some((icon) => icon.purpose === 'maskable'));
+  const worker = await readFile(resolve(root, 'sw.js'), 'utf8');
+  for (const game of games) assert.ok(worker.includes('"./apps/' + game + '.html"'), 'sw.js keeps ' + game + ' for offline play');
+  assert.doesNotMatch(worker, /https?:\/\//, 'the service worker never names another site');
+});
 
 test('manifests: unique order and names, accents from the palette', async () => {
   const manifests = await Promise.all(games.map(readManifest));

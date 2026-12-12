@@ -16,8 +16,17 @@
   <p id="status" class="status" role="status" aria-live="polite" data-status="info">Pick a game. Everything runs in your browser — on a phone, a tablet or a desktop.</p>
 
   <section class="intro" aria-label="About">
-    <p class="intro-title"><span class="glow">Play</span> anywhere. No install, no account, no network.</p>
-    <p class="helper">Each game is one HTML file. Open it from this page, or download it and open it offline. Progress is saved in your browser.</p>
+    <p class="intro-title"><span class="glow">Play</span> anywhere. No account, no ads, no network.</p>
+    <p class="helper">Each game is one HTML file. Open it from this page, download it, or install the whole arcade on your home screen. Progress is saved in your browser.</p>
+  </section>
+
+  <section id="install" class="install" data-install aria-labelledby="installTitle" hidden>
+    <span class="install-icon" aria-hidden="true">⤓</span>
+    <div class="install-text">
+      <p id="installTitle" class="install-title">Install Games on this device</p>
+      <p id="installHelp" class="helper"></p>
+    </div>
+    <button id="installBtn" class="button primary" type="button" hidden>Install</button>
   </section>
 
   <nav class="cards" aria-label="Games">
@@ -26,7 +35,7 @@ __GAMES__
 
   <section class="specs" aria-label="Features">
     <div class="spec"><span class="spec-icon" aria-hidden="true">▣</span><span class="spec-title">Any device</span><span class="spec-text">Touch first, keyboard ready, 320 px and up.</span></div>
-    <div class="spec"><span class="spec-icon" aria-hidden="true">⌁</span><span class="spec-title">Offline</span><span class="spec-text">No CDN, no fonts, no requests. Strict CSP.</span></div>
+    <div class="spec"><span class="spec-icon" aria-hidden="true">⌁</span><span class="spec-title">Offline</span><span class="spec-text">No CDN, no fonts, no requests. Strict CSP. Installable.</span></div>
     <div class="spec"><span class="spec-icon" aria-hidden="true">◎</span><span class="spec-title">Private</span><span class="spec-text">No ads, no analytics. Saves stay on the device.</span></div>
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>

@@ -54,8 +54,10 @@ const BASE_CSP = {
   'connect-src': ["'none'"],
   'form-action': ["'none'"],
   'img-src': ["'self'", 'data:', 'blob:'],
+  'manifest-src': ["'self'"],
   'object-src': ["'none'"],
-  'worker-src': ["'none'"]
+  // 'self': the service worker that lets the games be installed and work offline (sw.js, registered only over https).
+  'worker-src': ["'self'"]
 };
 const EXTENDABLE = {
   'img-src': (source) => /^https:\/\/[a-z0-9.-]+$/.test(source),
@@ -169,12 +171,12 @@ function footer(label, version) {
 }
 
 /** Wraps a page body into the standard document. */
-function page({ manifest, bodyClass, title, description, body, style, script }) {
+function page({ manifest, root, bodyClass, title, description, body, style, script }) {
   const [dark] = ACCENTS[manifest.accent];
   const csp = cspFor(manifest, script, style);
   return [
     '<!doctype html>',
-    '<html lang="en" data-theme="dark" data-accent="' + manifest.accent + '">',
+    '<html lang="en" data-theme="dark" data-accent="' + manifest.accent + '" data-root="' + root + '">',
     '<head>',
     '<meta charset="UTF-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
@@ -236,6 +238,7 @@ export async function buildGame(name) {
     .replaceAll('__VERSION__', () => manifest.version);
   const output = page({
     manifest,
+    root: '../',
     bodyClass: 'game game-' + name,
     title: manifest.title + ' · Games',
     description: manifest.summary,
@@ -269,12 +272,96 @@ export async function buildHub() {
     .replace('__COUNT__', () => String(games.length))
     .replace('__FOOTER__', () => footer('hub', manifest.version))
     .replaceAll('__VERSION__', () => manifest.version);
-  const output = page({ manifest, bodyClass: 'hub', title: manifest.title, description: manifest.summary, body, style, script });
+  const output = page({ manifest, root: './', bodyClass: 'hub', title: manifest.title, description: manifest.summary, body, style, script });
   checkOutput('hub', output);
   return output;
 }
 
 export const buildPage = (name) => (name === 'index' ? buildHub() : buildGame(name));
+
+/* ---------- install as an app: web manifest and service worker (served from GitHub Pages) ---------- */
+
+export const ICONS = [
+  { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+  { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+  { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  { src: 'icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png', purpose: 'any' }
+];
+
+/** manifest.webmanifest: the hub is the app; every game opens inside it. */
+export async function buildWebManifest() {
+  const hub = JSON.parse(await read(resolve(hubDirectory, 'hub.json')));
+  const manifest = {
+    id: './',
+    name: hub.title + ' · ' + hub.tagline,
+    short_name: hub.title,
+    description: hub.summary,
+    lang: 'en',
+    start_url: './index.html',
+    scope: './',
+    display: 'standalone',
+    orientation: 'any',
+    background_color: '#05070d',
+    theme_color: '#05070d',
+    categories: ['games', 'entertainment'],
+    icons: ICONS.filter((icon) => !icon.src.includes('apple'))
+  };
+  return JSON.stringify(manifest, null, 2) + '\n';
+}
+
+/**
+ * sw.js: keeps every page, the manifest and the icons in a cache, so the installed app works offline. Pages are
+ * fetched fresh when online (and the copy updated), and come from the cache when not. The cache name carries a
+ * hash of everything it holds: a new build installs a new cache and drops the old one.
+ */
+export async function buildServiceWorker() {
+  const games = await listGames();
+  const pages = ['index.html', ...games.map((game) => 'apps/' + game + '.html')];
+  const hash = createHash('sha256');
+  for (const name of ['index', ...games]) hash.update(await buildPage(name));
+  hash.update(await buildWebManifest());
+  for (const icon of ICONS) {
+    const file = resolve(root, icon.src);
+    if (!existsSync(file)) throw new Error(icon.src + ' missing: run node scripts/icons.mjs');
+    hash.update(await readFile(file));
+  }
+  const files = ['./', ...pages.map((page) => './' + page), './manifest.webmanifest', ...ICONS.map((icon) => './' + icon.src)];
+  return [
+    '// Service worker for the installed app (built by scripts/build.mjs; do not edit). Same-origin files only.',
+    "const CACHE = 'games-" + hash.digest('hex').slice(0, 12) + "';",
+    'const FILES = ' + JSON.stringify(files, null, 2) + ';',
+    '',
+    "self.addEventListener('install', (event) => {",
+    '  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));',
+    '});',
+    '',
+    "self.addEventListener('activate', (event) => {",
+    '  event.waitUntil(',
+    "    caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('games-') && key !== CACHE).map((key) => caches.delete(key))))",
+    '      .then(() => self.clients.claim())',
+    '  );',
+    '});',
+    '',
+    "self.addEventListener('fetch', (event) => {",
+    '  const { request } = event;',
+    "  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;",
+    '  event.respondWith(',
+    '    fetch(request)',
+    '      .then((response) => {',
+    '        if (response.ok) {',
+    '          const copy = response.clone();',
+    '          caches.open(CACHE).then((cache) => cache.put(request, copy));',
+    '        }',
+    '        return response;',
+    '      })',
+    "      .catch(() => caches.match(request, { ignoreSearch: true }).then((hit) => hit || caches.match('./index.html')))",
+    '  );',
+    '});',
+    ''
+  ].join('\n');
+}
+
+const INSTALL_FILES = { 'manifest.webmanifest': buildWebManifest, 'sw.js': buildServiceWorker };
 
 async function main() {
   const args = process.argv.slice(2);
@@ -303,6 +390,21 @@ async function main() {
     } else {
       await writeFile(target, output, 'utf8');
       console.log('built ' + label + '  (' + (Buffer.byteLength(output) / 1024).toFixed(1) + ' KB)');
+    }
+  }
+  for (const [file, make] of Object.entries(INSTALL_FILES)) {
+    const output = await make();
+    const target = resolve(root, file);
+    if (check) {
+      const current = await readFile(target, 'utf8').catch(() => '');
+      if (current === output) console.log('ok    ' + file);
+      else {
+        console.error('STALE ' + file + ' — run: npm run build');
+        stale += 1;
+      }
+    } else {
+      await writeFile(target, output, 'utf8');
+      console.log('built ' + file);
     }
   }
   if (stale) process.exit(1);

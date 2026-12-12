@@ -151,6 +151,8 @@ export async function launchChromium(profile, downloads) {
     async setColorScheme(value) {
       await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value }] });
     },
+    /** A raw DevTools command (Chromium only), e.g. Page.getInstallabilityErrors. */
+    command: (method, params = {}) => send(method, params),
     /** PNG of the top `height` CSS pixels of the page (used by scripts/screenshots.mjs). */
     async screenshot(width, height) {
       const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: 0, width, height, scale: 1 } });

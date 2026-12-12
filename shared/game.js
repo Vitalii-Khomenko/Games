@@ -40,7 +40,54 @@ export function initTheme() {
 /** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
 export function initPage() {
   initTheme();
+  initInstall();
   document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- install as an app (STYLE_GUIDE.md §8) ---------- */
+// Only where the pages are served over https (GitHub Pages) or from localhost: there the browser offers
+// "Install app" / "Add to Home Screen", and the service worker keeps every game for offline play. A page opened
+// from a file gets none of this and makes no requests.
+
+let installPrompt = null;
+
+export const isServed = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+export const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone);
+export const isAppleMobile = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function initInstall() {
+  if (!isServed()) return;
+  const base = document.documentElement.dataset.root || './';
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/apple-touch-icon.png']]) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = base + href;
+    document.head.append(link);
+  }
+  navigator.serviceWorker?.register(base + 'sw.js', { scope: base }).catch(() => {
+    // Offline play is a convenience; the page works without it.
+  });
+  window.addEventListener('beforeinstallprompt', (event) => {
+    // Pages with an install button (the hub) show their own; elsewhere the browser's own prompt stays.
+    if (!document.querySelector('[data-install]')) return;
+    event.preventDefault();
+    installPrompt = event;
+    document.dispatchEvent(new CustomEvent('installable'));
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    document.dispatchEvent(new CustomEvent('installed'));
+  });
+}
+
+/** Shows the browser's install dialog (after a beforeinstallprompt); true if the app was installed. */
+export async function promptInstall() {
+  const event = installPrompt;
+  installPrompt = null;
+  if (!event) return false;
+  event.prompt();
+  const choice = await event.userChoice.catch(() => null);
+  return choice?.outcome === 'accepted';
 }
 
 /* ---------- storage (private mode or blocked storage must not break a game) ---------- */

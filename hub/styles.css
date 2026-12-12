@@ -75,3 +75,35 @@
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card { min-height: 0; }
 }
+
+/* Install on the home screen: shown only where the browser can do it. */
+.install {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -8px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--accent-soft), transparent 70%), var(--panel);
+}
+.install[hidden] { display: none; }
+.install-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+.install-text { flex: 1; min-width: 0; }
+.install-title { margin: 0 0 2px; font-weight: 700; }
+.install .helper { margin: 0; }
+.install .button { flex: none; }
+@media (max-width: 520px) {
+  .install { flex-wrap: wrap; }
+  .install .button { width: 100%; }
+}

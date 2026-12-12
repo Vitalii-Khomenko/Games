@@ -34,9 +34,18 @@ Progress, settings and best times are saved in the browser (`localStorage`) on y
 
 ## Install on a phone
 
-Open the hub or a game in the phone's browser and use **Share → Add to Home Screen** (iOS) or
-**⋮ → Add to Home screen** (Android). Because each game is one file, it also works when saved to the phone and
-opened from the files app — fully offline.
+Open **https://vitalii-khomenko.github.io/Games/** on the phone and install it as an app:
+
+| Device | How |
+| --- | --- |
+| Android (Chrome, Edge) | Tap **Install** on the hub (or **⋮ → Install app**) |
+| Android (Firefox, Samsung Internet) | **⋮ → Install** / **Add to Home screen** — the hub says where |
+| iPhone, iPad (Safari) | **Share → Add to Home Screen** — the hub shows the steps |
+| Desktop (Chrome, Edge) | **Install** on the hub, or the install icon in the address bar |
+
+The installed app opens full screen from its own icon, with every game inside, and works **offline**: a service
+worker keeps all pages on the device and refreshes them whenever there is a connection. Saves and settings stay on
+the device. Each game is also one file, so it still works when saved to the phone and opened from the files app.
 
 ## Repository layout
 
@@ -50,10 +59,12 @@ Games/
 │   ├── tests/              ← core.test.mjs (unit) · e2e.test.mjs (Chromium + Firefox)
 │   ├── docs/               ← screenshots
 │   └── README.md · TECHNICAL_SPECIFICATION.md · CHANGELOG.md · ROADMAP.md
+├── manifest.webmanifest · sw.js ← install as an app (built)
+├── icons/                  ← app icons (drawn by scripts/icons.mjs)
 ├── hub/                    ← sources of index.html
 ├── shared/                 ← game.css (Neon Grid) · kit.js · game.js · test-kit.mjs
 ├── templates/game-starter/ ← copied by npm run new-game
-├── scripts/                ← build · test · screenshots · new-game
+├── scripts/                ← build · test · screenshots · new-game · icons
 ├── tests/                  ← page rules for every page · hub end-to-end test
 ├── STYLE_GUIDE.md          ← design system and rules for new games
 └── AGENTS.md               ← notes for coding agents
@@ -80,7 +91,9 @@ Read [STYLE_GUIDE.md](STYLE_GUIDE.md) before changing the look or adding a game.
 ## Security and privacy
 
 Each page carries a strict Content-Security-Policy (`default-src 'none'`, hashed inline script and style,
-`connect-src 'none'`), so it cannot load or send anything. No cookies, analytics or third-party code.
+`connect-src 'none'`), so it cannot load or send anything. No cookies, analytics or third-party code. The only
+extra is for installing as an app (`manifest-src 'self'`, `worker-src 'self'`): served over https, the pages
+register a service worker that caches the site's own files — nothing else, and never from a file.
 
 ## History
 

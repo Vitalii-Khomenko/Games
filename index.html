@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="dark" data-accent="cyan">
+<html lang="en" data-theme="dark" data-accent="cyan" data-root="./">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-kRe8dmVgl9tia2IVK8xtIvIASnYo1i9WpeturJs2OOo='; worker-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-5AyMg7SwNTerfp2ROHC02mUDAzE4VrcUncfaMnwKxUQ='; worker-src 'self'">
 <meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake and solitaire. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
@@ -637,6 +637,38 @@ input[aria-invalid="true"] { border-color: var(--err); }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .card { min-height: 0; }
 }
+
+/* Install on the home screen: shown only where the browser can do it. */
+.install {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -8px 0 22px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, var(--accent-soft), transparent 70%), var(--panel);
+}
+.install[hidden] { display: none; }
+.install-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--accent-line);
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 1.4rem;
+}
+.install-text { flex: 1; min-width: 0; }
+.install-title { margin: 0 0 2px; font-weight: 700; }
+.install .helper { margin: 0; }
+.install .button { flex: none; }
+@media (max-width: 520px) {
+  .install { flex-wrap: wrap; }
+  .install .button { width: 100%; }
+}
 </style>
 </head>
 <body class="hub">
@@ -646,7 +678,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 18 games · v1.13.0</p>
+        <p class="brand-sub">Offline arcade · 18 games · v1.14.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -658,8 +690,17 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <p id="status" class="status" role="status" aria-live="polite" data-status="info">Pick a game. Everything runs in your browser — on a phone, a tablet or a desktop.</p>
 
   <section class="intro" aria-label="About">
-    <p class="intro-title"><span class="glow">Play</span> anywhere. No install, no account, no network.</p>
-    <p class="helper">Each game is one HTML file. Open it from this page, or download it and open it offline. Progress is saved in your browser.</p>
+    <p class="intro-title"><span class="glow">Play</span> anywhere. No account, no ads, no network.</p>
+    <p class="helper">Each game is one HTML file. Open it from this page, download it, or install the whole arcade on your home screen. Progress is saved in your browser.</p>
+  </section>
+
+  <section id="install" class="install" data-install aria-labelledby="installTitle" hidden>
+    <span class="install-icon" aria-hidden="true">⤓</span>
+    <div class="install-text">
+      <p id="installTitle" class="install-title">Install Games on this device</p>
+      <p id="installHelp" class="helper"></p>
+    </div>
+    <button id="installBtn" class="button primary" type="button" hidden>Install</button>
   </section>
 
   <nav class="cards" aria-label="Games">
@@ -829,12 +870,12 @@ input[aria-invalid="true"] { border-color: var(--err); }
 
   <section class="specs" aria-label="Features">
     <div class="spec"><span class="spec-icon" aria-hidden="true">▣</span><span class="spec-title">Any device</span><span class="spec-text">Touch first, keyboard ready, 320 px and up.</span></div>
-    <div class="spec"><span class="spec-icon" aria-hidden="true">⌁</span><span class="spec-title">Offline</span><span class="spec-text">No CDN, no fonts, no requests. Strict CSP.</span></div>
+    <div class="spec"><span class="spec-icon" aria-hidden="true">⌁</span><span class="spec-title">Offline</span><span class="spec-text">No CDN, no fonts, no requests. Strict CSP. Installable.</span></div>
     <div class="spec"><span class="spec-icon" aria-hidden="true">◎</span><span class="spec-title">Private</span><span class="spec-text">No ads, no analytics. Saves stay on the device.</span></div>
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.13.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.14.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
@@ -930,7 +971,54 @@ function initTheme() {
 /** Call once at the end of app.js: theme, then mark the page ready (tests wait for it). */
 function initPage() {
   initTheme();
+  initInstall();
   document.documentElement.dataset.ready = 'true';
+}
+
+/* ---------- install as an app (STYLE_GUIDE.md §8) ---------- */
+// Only where the pages are served over https (GitHub Pages) or from localhost: there the browser offers
+// "Install app" / "Add to Home Screen", and the service worker keeps every game for offline play. A page opened
+// from a file gets none of this and makes no requests.
+
+let installPrompt = null;
+
+const isServed = () => location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone);
+const isAppleMobile = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function initInstall() {
+  if (!isServed()) return;
+  const base = document.documentElement.dataset.root || './';
+  for (const [rel, href] of [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icons/apple-touch-icon.png']]) {
+    const link = document.createElement('link');
+    link.rel = rel;
+    link.href = base + href;
+    document.head.append(link);
+  }
+  navigator.serviceWorker?.register(base + 'sw.js', { scope: base }).catch(() => {
+    // Offline play is a convenience; the page works without it.
+  });
+  window.addEventListener('beforeinstallprompt', (event) => {
+    // Pages with an install button (the hub) show their own; elsewhere the browser's own prompt stays.
+    if (!document.querySelector('[data-install]')) return;
+    event.preventDefault();
+    installPrompt = event;
+    document.dispatchEvent(new CustomEvent('installable'));
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    document.dispatchEvent(new CustomEvent('installed'));
+  });
+}
+
+/** Shows the browser's install dialog (after a beforeinstallprompt); true if the app was installed. */
+async function promptInstall() {
+  const event = installPrompt;
+  installPrompt = null;
+  if (!event) return false;
+  event.prompt();
+  const choice = await event.userChoice.catch(() => null);
+  return choice?.outcome === 'accepted';
 }
 
 /* ---------- storage (private mode or blocked storage must not break a game) ---------- */
@@ -1190,7 +1278,7 @@ function downloadText(text, fileName, type = 'text/plain;charset=utf-8') {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-// Hub page: theme, and a "Saved game" chip on cards whose game has a game in progress.
+// Hub page: theme, a "Saved game" chip on cards whose game has a game in progress, and installing the app.
 
 for (const card of document.querySelectorAll('.card[data-game]')) {
   const save = storageGet('games.' + card.dataset.game + '.save', null);
@@ -1199,6 +1287,37 @@ for (const card of document.querySelectorAll('.card[data-game]')) {
     card.querySelector('.card-tags').prepend(chip);
     card.querySelector('.card-play').firstChild.textContent = 'Resume ';
   }
+}
+
+/* ---------- install on the home screen (only when served over https, and not already installed) ---------- */
+
+const installPanel = document.getElementById('install');
+const installButton = document.getElementById('installBtn');
+const installHelp = document.getElementById('installHelp');
+function offerInstall(text, withButton) {
+  installHelp.textContent = text;
+  installButton.hidden = !withButton;
+  installPanel.hidden = false;
+}
+if (isServed() && !isStandalone()) {
+  if (isAppleMobile()) offerInstall('In Safari, tap Share (the square with an arrow), then “Add to Home Screen”. Games then opens full screen and plays offline.', false);
+  document.addEventListener('installable', () => offerInstall('One tap adds Games to your home screen: full screen, every game, and it plays offline.', true));
+  // Browsers that never offer the button (Firefox, Samsung Internet…) have it in their menu.
+  setTimeout(() => {
+    if (installPanel.hidden && /android/i.test(navigator.userAgent)) {
+      offerInstall('Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”. Games then opens full screen and plays offline.', false);
+    }
+  }, 2500);
+  installButton.addEventListener('click', async () => {
+    if (await promptInstall()) {
+      installPanel.hidden = true;
+      setStatus('Installed — Games is on your home screen.', 'success');
+    } else installButton.hidden = true;
+  });
+  document.addEventListener('installed', () => {
+    installPanel.hidden = true;
+    setStatus('Installed — Games is on your home screen.', 'success');
+  });
 }
 
 initPage();

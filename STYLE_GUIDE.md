@@ -171,6 +171,13 @@ These are enforced by the build and `tests/build.test.mjs`:
 - A game may widen the CSP only for `worker-src blob:` (Chess runs its engine in a worker) or an `img-src`
   https host, declared in `game.json` and explained in its technical specification.
 - The built files in `apps/` and `index.html` are committed; `npm run verify` fails when they are stale.
+- **Install as an app.** Served over https (GitHub Pages), every page links `manifest.webmanifest` and registers
+  `sw.js`; `shared/game.js` adds both from script, only when `location.protocol` is https (or the host is
+  localhost), so a page opened from a file makes no requests. The CSP allows exactly this:
+  `manifest-src 'self'` and `worker-src 'self'`. The build writes `manifest.webmanifest` and `sw.js` (a cache of
+  every page, the manifest and the icons, named by their hash); the icons in `icons/` come from
+  `node scripts/icons.mjs` and are committed. The hub shows an Install button where the browser offers one, and
+  the Share ▸ Add to Home Screen steps on iPhone and iPad.
 
 ## 9. Adding a game
 

@@ -10,6 +10,8 @@ Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first: it is the contract for the look, th
   tests in Chromium and Firefox (missing browsers are skipped; say so in your report).
 - **English only** in UI text, code comments and docs.
 - **No dependencies, no network.** No npm packages, CDNs, web fonts or `fetch`. The CSP blocks them anyway.
+  The one exception is the generated service worker `sw.js` (install as an app): it fetches the site's own
+  files only, to keep them for offline play. Pages register it only when served over https.
 - **No `innerHTML`, `eval`, `new Function`, inline handlers or `style=""`.** Use `createNode()` / `textContent`
   and classes. Setting `element.style.*` from script is allowed (Chess drag ghost).
 - **Unique top-level names.** The build concatenates `shared/kit.js`, `shared/game.js`, `core.js` and `app.js`;
