@@ -1,8 +1,11 @@
 /* Bricks: the playing field (drawn on a canvas with colours from here), the overlay card, power-up legend. */
 .game-bricks {
   --stage-width: 520px;
-  --field-w: clamp(260px, calc((100svh - 310px) * 0.75), 480px);
+  --pad-space: 0px; /* the touch strip's height plus its gap, when it is shown */
+  --field-w: clamp(240px, calc((100svh - 310px - var(--pad-space)) * 0.75), 480px);
 }
+.game-bricks.with-pad { --pad-space: calc(var(--pad-h) + 6px); }
+.game-bricks { --pad-h: clamp(56px, 9svh, 84px); }
 .game-bricks .field {
   --field-bg: #070c16;
   --field-line: rgb(148 163 184 / 6%);
@@ -80,3 +83,40 @@
 .cap.slow { background: #a3e635; }
 .cap.life { background: #fbbf24; }
 .keys { line-height: 1.9; }
+
+/* Touch strip: a finger slides here, under the paddle, so it never covers the ball or the paddle. */
+.steer-pad {
+  position: relative;
+  height: var(--pad-h);
+  margin-top: 6px;
+  border: 1px dashed var(--accent-line);
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, transparent 0 39px, var(--grid-line) 39px 40px), var(--panel-2);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overflow: hidden;
+  cursor: ew-resize;
+}
+.steer-grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 6px;
+  background: linear-gradient(var(--accent) 0 4px, var(--accent-soft) 4px);
+  pointer-events: none;
+}
+.steer-hint {
+  position: absolute;
+  inset: auto 0 8px;
+  font: 500 0.62rem / 1 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--muted);
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.steer-pad.steering { border-style: solid; border-color: var(--accent); }
+.steer-pad.steering .steer-hint { opacity: 0; }

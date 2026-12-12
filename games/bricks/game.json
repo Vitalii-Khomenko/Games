@@ -1,10 +1,10 @@
 {
   "name": "bricks",
   "title": "Bricks",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "order": 10,
-  "summary": "The classic brick breaker: steer the paddle, keep the ball in play and break every brick. Bricks of 1–3 hits and steel, power-ups, eight levels, three lives.",
-  "tagline": "Brick breaker · 8 levels",
+  "summary": "The classic brick breaker: steer the paddle, keep the ball in play and break every brick. Bricks of 1–3 hits and steel, power-ups, eight levels plus endless random ones, three lives.",
+  "tagline": "Brick breaker · 8 + random levels",
   "glyph": "▬",
   "icon": "M12 14 H30 V24 H12 Z M34 14 H52 V24 H34 Z M56 14 H74 V24 H56 Z M78 14 H88 V24 H78 Z M12 28 H24 V38 H12 Z M28 28 H46 V38 H28 Z M50 28 H68 V38 H50 Z M72 28 H88 V38 H72 Z M44 58 A6 6 0 1 0 56 58 A6 6 0 1 0 44 58 Z M30 80 H70 V88 H30 Z",
   "accent": "rose",

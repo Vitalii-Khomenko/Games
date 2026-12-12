@@ -112,6 +112,12 @@ short synthesized sounds (no audio files). Every game has sounds for its main ac
 `SOUNDS` table in `app.js` and played through a local `sound(name)`; they are on by default and always have a
 *Sounds* switch in Options, saved in `games.<name>.settings`.
 
+**Touch strip.** When a finger steers something on the board (a paddle, a cursor), the finger must not hide
+it. Give such a game a strip under the board, inside the frame and exactly as wide as the board, where a finger
+slides to steer and taps to act (Bricks: `.steer-pad`). Show a marker on the strip for the thing it steers.
+Make the board smaller while the strip is shown so the page still fits the screen; turn it on by default for
+`(pointer: coarse)`, with a switch in Options.
+
 **Motion.** Short (≤ 250 ms), purposeful (a piece landing, a badge appearing). Everything respects
 `prefers-reduced-motion`.
 

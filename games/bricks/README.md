@@ -2,7 +2,8 @@
 
 The classic brick breaker. Steer the paddle along the bottom, keep the ball in play and break every brick.
 Bricks take one to three hits, steel never breaks, and capsules from broken bricks give power-ups. Eight
-original levels.
+original levels, or random levels made fresh for every game with no end. On a phone, steer with your thumb on
+a strip under the field, so your hand never hides the paddle.
 
 **Play:** [apps/bricks.html](../../apps/bricks.html) · part of [Games](../../README.md)
 
@@ -34,18 +35,33 @@ About one broken brick in eight drops a capsule; catch it with the paddle. (They
 ## Features
 
 - Easy (5 balls, slower ball, wider paddle), Normal, Hard (faster ball, narrower paddle).
-- Eight levels; they unlock as you clear them, and a new game can start at any unlocked level.
-- Mouse, touch (the paddle follows your finger anywhere on the field; tap to launch) and keyboard.
+- Two level sets: **Classic 8** (eight levels; they unlock as you clear them, and a new game can start at any
+  unlocked level) and **Random ∞** (see below).
+- Mouse, touch and keyboard. On a touch screen a **touch strip** sits under the field: slide a finger along it
+  to steer and tap it to launch; a marker shows where the paddle is. Your finger stays below the paddle, so it
+  never hides the ball. (Steering on the field itself still works; the strip can be switched off in Options.)
 - Ball trail and brick sparks (both optional), sounds, best score.
 - Pauses when the page is hidden; the game (bricks, score, balls) is saved and comes back paused, with the ball
   on the paddle.
+
+## Random levels
+
+Choose *Random ∞* in New game. Every game makes its own levels from a random seed, one after another, with no
+last level:
+
+- eight shapes (Blocks, Pyramid, Diamond, Scatter, Stripes, Pillars, Rings, Chevrons), always mirrored;
+- more rows, more bricks of strength 2 and 3, and more steel as you go (no steel on the first level);
+- steel blocks never touch each other, so every brick can be reached;
+- a lost game can be tried again from the same level: it is made from the same seed, so it comes back the same.
+
+Random games keep their own record: the best score and the most levels cleared in one game.
 
 ## Controls
 
 | Action | Mouse / touch | Keyboard |
 | --- | --- | --- |
-| Move the paddle | Move over the field | `←` `→` or `A` `D` |
-| Launch | Click, or tap the field | `Space` or `↑` |
+| Move the paddle | Move over the field, or slide on the touch strip | `←` `→` or `A` `D` |
+| Launch | Click, or tap the field or the strip | `Space` or `↑` |
 | Pause | Pause | `P` or `Esc` |
 
 ## More

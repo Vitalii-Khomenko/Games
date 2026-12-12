@@ -1,7 +1,7 @@
 // Bricks: drawing (canvas), timing, input and screens. The rules and physics live in core.js.
 import {
-  BALL_R, BRICK_H, FIELD_H, FIELD_W, LEVELS, LEVEL_BONUS, MODES, PADDLE_H, PADDLE_Y, POWERS, STEEL, brickRect, bricksLeft, createWorld,
-  deserialize, launch, movePaddle, nextLevel, paddleWidth, serialize, step
+  BALL_R, BRICK_H, FIELD_H, FIELD_W, LEVELS, LEVEL_BONUS, MODES, PADDLE_H, PADDLE_Y, POWERS, SETS, STEEL, brickRect, bricksLeft, createWorld,
+  deserialize, launch, levelCount, levelName, levelPlan, movePaddle, nextLevel, paddleWidth, serialize, step
 } from './core.js';
 import { randomSeed } from '../../../shared/kit.js';
 import {
@@ -16,23 +16,31 @@ const KEY_SPEED = 0.62; // paddle speed with the keyboard, units per ms
 const $ = (id) => document.getElementById(id);
 
 const storedSettings = storageGet(SETTINGS_KEY, {});
+// The touch strip under the field is on by default where the main pointer is a finger.
+const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false;
 const settings = {
-  mode: 'normal', level: 0, powerups: true, sound: true, trail: true, sparks: true,
+  mode: 'normal', set: 'classic', level: 0, powerups: true, sound: true, trail: true, sparks: true, pad: coarsePointer,
   ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {})
 };
-if (!MODES[settings.mode]) settings.mode = 'normal';
+if (!Object.hasOwn(MODES, settings.mode)) settings.mode = 'normal';
+if (!Object.hasOwn(SETS, settings.set)) settings.set = 'classic';
+if (typeof settings.pad !== 'boolean') settings.pad = coarsePointer;
 
 function readBest() {
   const raw = storageGet(BEST_KEY, {});
   const count = (value, max = Infinity) => (Number.isInteger(value) && value >= 0 && value <= max ? value : 0);
-  return { score: count(raw?.score), reached: count(raw?.reached, LEVELS.length - 1), wins: count(raw?.wins) };
+  return {
+    score: count(raw?.score), reached: count(raw?.reached, LEVELS.length - 1), wins: count(raw?.wins),
+    // The random set keeps its own record: best score and the most random levels cleared in one game.
+    random: { score: count(raw?.random?.score), level: count(raw?.random?.level) }
+  };
 }
 let best = readBest();
 if (!Number.isInteger(settings.level) || settings.level < 0 || settings.level > best.reached) settings.level = 0;
 
 const canvas = $('field');
 const ctx = canvas.getContext('2d');
-const ui = { overlay: $('overlay'), modes: $('modes'), levels: $('levels') };
+const ui = { overlay: $('overlay'), modes: $('modes'), sets: $('sets'), levels: $('levels'), pad: $('pad'), grip: $('padGrip') };
 const state = {
   world: null,
   phase: 'ready', // ready | run | paused | levelDone | over | won
@@ -40,7 +48,8 @@ const state = {
   keys: { left: false, right: false },
   sparks: [],
   trails: new Map(),
-  lastHud: ''
+  lastHud: '',
+  lastGrip: ''
 };
 let lastTime = 0;
 
@@ -224,14 +233,18 @@ function draw() {
 
 function renderHud() {
   const { world } = state;
-  const hud = [world.level, world.lives, world.score, bricksLeft(world), state.phase].join();
+  const hud = [world.set, world.level, world.lives, world.score, bricksLeft(world), state.phase, best.random.level].join();
   if (hud === state.lastHud) return;
   state.lastHud = hud;
-  $('hudLevel').textContent = world.level + 1 + '/' + LEVELS.length;
+  $('hudLevel').textContent = world.level + 1 + '/' + (world.set === 'random' ? '∞' : levelCount(world));
   $('hudLives').textContent = String(world.lives);
   $('hudScore').textContent = world.score.toLocaleString('en-US');
   $('hudBricks').textContent = String(bricksLeft(world));
-  $('record').textContent = 'Best ' + best.score.toLocaleString('en-US');
+  const random = world.set === 'random';
+  $('record').textContent = random
+    ? 'Best ' + best.random.score.toLocaleString('en-US') + ' · ' + best.random.level + ' lv'
+    : 'Best ' + best.score.toLocaleString('en-US');
+  $('record').title = random ? 'Best score and most levels cleared with random levels' : 'Best score';
   $('launchBtn').disabled = !(state.phase === 'run' && world.state === 'serve');
   $('pauseBtn').disabled = !['run', 'paused'].includes(state.phase);
   $('pauseBtn').textContent = state.phase === 'paused' ? 'Resume' : 'Pause';
@@ -253,7 +266,7 @@ function hideOverlay() {
   state.overlayAction = null;
 }
 
-const levelTitle = (level) => 'Level ' + (level + 1) + ' of ' + LEVELS.length;
+const levelTitle = (world) => (world.set === 'random' ? 'Random level ' + (world.level + 1) : 'Level ' + (world.level + 1) + ' of ' + levelCount(world));
 
 function persist() {
   if (!state.world) return;
@@ -261,15 +274,21 @@ function persist() {
   storageSet(SAVE_KEY, { version: SAVE_VERSION, active, world: serialize(state.world) });
 }
 
+/** The record the current game counts towards. */
+const record = () => (state.world.set === 'random' ? best.random : best);
+
 function noteScore() {
-  if (state.world.score > best.score) {
-    best.score = state.world.score;
+  if (state.world.score > record().score) {
+    record().score = state.world.score;
     storageSet(BEST_KEY, best);
   }
 }
 
-function newGame(level = settings.level) {
-  state.world = createWorld({ seed: randomSeed(), mode: settings.mode, powerups: settings.powerups, level });
+/** The first level of a new game: random games always start at 1. */
+const startLevel = () => (settings.set === 'random' ? 0 : settings.level);
+
+function newGame(level = startLevel(), seed = randomSeed()) {
+  state.world = createWorld({ seed, mode: settings.mode, powerups: settings.powerups, level, set: settings.set });
   state.sparks = [];
   intro();
   persist();
@@ -277,12 +296,12 @@ function newGame(level = settings.level) {
 
 function intro() {
   state.phase = 'ready';
-  const { level } = state.world;
-  showOverlay(levelTitle(level), LEVELS[level].name, bricksLeft(state.world) + ' bricks to break. ' + MODES[state.world.mode].label + ', ' +
-    state.world.lives + ' balls.', 'Start', run);
+  const { world } = state;
+  showOverlay(levelTitle(world), levelName(world), bricksLeft(world) + ' bricks to break. ' + MODES[world.mode].label + ', ' +
+    world.lives + ' balls.', 'Start', run);
   draw();
   renderHud();
-  setStatus(levelTitle(level) + ': ' + LEVELS[level].name + '. Press Start or Enter.', 'info');
+  setStatus(levelTitle(world) + ': ' + levelName(world) + '. Press Start or Enter.', 'info');
 }
 
 function run() {
@@ -291,14 +310,16 @@ function run() {
   state.phase = 'run';
   lastTime = 0;
   renderHud();
-  setStatus(state.world.state === 'serve' ? 'Steer with the mouse, a finger or ← →. Click, tap or press Space to launch.' : 'Go!', 'info');
+  setStatus(state.world.state === 'serve'
+    ? (settings.pad ? 'Slide a finger along the strip under the field to steer, tap to launch.' : 'Steer with the mouse, a finger or ← →. Click, tap or press Space to launch.')
+    : 'Go!', 'info');
 }
 
 function pause() {
   if (state.phase !== 'run') return;
   state.phase = 'paused';
   sound('pause');
-  showOverlay(levelTitle(state.world.level), 'Paused', bricksLeft(state.world) + ' bricks left, ' + state.world.lives + ' balls.', 'Resume', run);
+  showOverlay(levelTitle(state.world), 'Paused', bricksLeft(state.world) + ' bricks left, ' + state.world.lives + ' balls.', 'Resume', run);
   renderHud();
   persist();
   setStatus('Paused. Press Resume, P or Esc.', 'info');
@@ -308,23 +329,25 @@ function doLaunch() {
   if (state.phase !== 'run' || !launch(state.world)) return;
   sound('launch');
   renderHud();
-  setStatus(LEVELS[state.world.level].name + ': ' + bricksLeft(state.world) + ' bricks to go.', 'info');
+  setStatus(levelName(state.world) + ': ' + bricksLeft(state.world) + ' bricks to go.', 'info');
 }
 
 function levelCleared() {
   const { world } = state;
   noteScore();
   const next = world.level + 1;
-  if (next > best.reached) {
-    best.reached = next;
-    storageSet(BEST_KEY, best);
-    unlockLevels();
-  }
+  const random = world.set === 'random';
+  const unlocked = !random && next > best.reached;
+  if (unlocked) best.reached = next;
+  if (random && next > best.random.level) best.random.level = next;
+  storageSet(BEST_KEY, best);
+  unlockLevels();
   state.phase = 'levelDone';
   sound('level');
   vibrate([20, 40, 20]);
-  showOverlay(LEVELS[world.level].name + ' cleared', '+' + (LEVEL_BONUS * (world.level + 1)).toLocaleString('en-US') + ' bonus',
-    'Next: level ' + (next + 1) + ', ' + LEVELS[next].name + '.', 'Start level ' + (next + 1), () => {
+  const nextName = levelPlan(next, world.set, world.seed).name;
+  showOverlay(levelName(world) + ' cleared', '+' + (LEVEL_BONUS * (world.level + 1)).toLocaleString('en-US') + ' bonus',
+    'Next: level ' + (next + 1) + ', ' + nextName + '.', 'Start level ' + (next + 1), () => {
       nextLevel(state.world);
       state.sparks = [];
       persist();
@@ -332,7 +355,8 @@ function levelCleared() {
     });
   renderHud();
   persist();
-  setStatus('Level ' + next + ' cleared! Level ' + (next + 1) + ' is unlocked.', 'success');
+  setStatus(random ? 'Random level ' + next + ' cleared! Next: ' + nextName + '.'
+    : 'Level ' + next + ' cleared! Level ' + (next + 1) + (unlocked ? ' is unlocked.' : ' is next.'), 'success');
 }
 
 function won() {
@@ -343,7 +367,7 @@ function won() {
   storageSet(BEST_KEY, best);
   sound('win');
   vibrate([30, 60, 30, 60, 60]);
-  showOverlay('All ' + LEVELS.length + ' levels cleared', 'You win!', 'Score ' + world.score.toLocaleString('en-US') + ' with ' + world.lives + ' balls to spare.', 'Play again', () => {
+  showOverlay('All ' + levelCount(world) + ' levels cleared', 'You win!', 'Score ' + world.score.toLocaleString('en-US') + ' with ' + world.lives + ' balls to spare.', 'Play again', () => {
     newGame(0);
   });
   renderHud();
@@ -354,14 +378,15 @@ function won() {
 function gameOver() {
   const { world } = state;
   state.phase = 'over';
-  const record = world.score > best.score;
+  const isRecord = world.score > record().score;
   noteScore();
   sound('over');
   vibrate([60, 40, 60]);
-  const level = world.level;
-  showOverlay(levelTitle(level) + ' · ' + bricksLeft(world) + ' bricks left', 'Game over',
-    'Score ' + world.score.toLocaleString('en-US') + (record ? ' — a new best!' : '.'), 'Try level ' + (level + 1) + ' again', () => {
-      newGame(level);
+  const { level, seed, set } = world;
+  showOverlay(levelTitle(world) + ' · ' + bricksLeft(world) + ' bricks left', 'Game over',
+    'Score ' + world.score.toLocaleString('en-US') + (isRecord ? ' — a new best!' : '.'), 'Try level ' + (level + 1) + ' again', () => {
+      // A random level comes back the same: it is made from the seed.
+      newGame(level, set === 'random' ? seed : randomSeed());
       run();
     });
   renderHud();
@@ -450,39 +475,69 @@ function frame(time) {
   draw();
   renderHud();
   canvas.dataset.paddle = String(Math.round(state.world.paddle.x)); // for tests
+  renderGrip();
+}
+
+/** The marker on the touch strip shows where the paddle is. */
+function renderGrip() {
+  if (ui.pad.hidden) return;
+  const w = paddleWidth(state.world);
+  const grip = ((state.world.paddle.x - w / 2) / FIELD_W * 100).toFixed(2) + ',' + (w / FIELD_W * 100).toFixed(2);
+  if (grip === state.lastGrip) return;
+  state.lastGrip = grip;
+  const [left, width] = grip.split(',');
+  ui.grip.style.left = left + '%';
+  ui.grip.style.width = width + '%';
 }
 
 /* ---------- input ---------- */
 
+/** The field x under the pointer. The touch strip is exactly as wide as the field, so x maps straight down. */
 function fieldX(event) {
   const rect = canvas.getBoundingClientRect();
   return ((event.clientX - rect.left) / rect.width) * FIELD_W;
 }
 
+/**
+ * Steering on the field and on the touch strip under it: the mouse steers by moving and launches on press;
+ * a finger steers by sliding and launches with a tap (a touch that did not move).
+ */
 const touch = { id: -1, x: 0, y: 0 };
-canvas.addEventListener('pointerdown', (event) => {
-  if (state.phase !== 'run') return;
-  movePaddle(state.world, fieldX(event));
-  if (event.pointerType === 'mouse') {
-    doLaunch();
-    return;
-  }
-  Object.assign(touch, { id: event.pointerId, x: event.clientX, y: event.clientY });
-  canvas.setPointerCapture?.(event.pointerId);
-});
-canvas.addEventListener('pointermove', (event) => {
-  if (state.phase !== 'run') return;
-  if (event.pointerType === 'mouse' || event.pointerId === touch.id) movePaddle(state.world, fieldX(event));
-});
-canvas.addEventListener('pointerup', (event) => {
-  if (event.pointerId !== touch.id) return;
-  touch.id = -1;
-  // A tap (not a steering drag) launches.
-  if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 12) doLaunch();
-});
-canvas.addEventListener('pointercancel', () => {
-  touch.id = -1;
-});
+function bindSteering(element) {
+  element.addEventListener('pointerdown', (event) => {
+    if (state.phase !== 'run') return;
+    movePaddle(state.world, fieldX(event));
+    if (event.pointerType === 'mouse') {
+      doLaunch();
+      return;
+    }
+    Object.assign(touch, { id: event.pointerId, x: event.clientX, y: event.clientY });
+    try {
+      element.setPointerCapture(event.pointerId); // keep steering when the finger slides off the strip
+    } catch {
+      // Synthetic pointers cannot be captured; steering still works while the finger stays on.
+    }
+    element.classList.add('steering');
+  });
+  element.addEventListener('pointermove', (event) => {
+    if (state.phase !== 'run') return;
+    if (event.pointerType === 'mouse' || event.pointerId === touch.id) movePaddle(state.world, fieldX(event));
+  });
+  element.addEventListener('pointerup', (event) => {
+    if (event.pointerId !== touch.id) return;
+    touch.id = -1;
+    element.classList.remove('steering');
+    // A tap (not a steering drag) launches.
+    if (Math.hypot(event.clientX - touch.x, event.clientY - touch.y) < 12) doLaunch();
+  });
+  element.addEventListener('pointercancel', () => {
+    touch.id = -1;
+    element.classList.remove('steering');
+  });
+  element.addEventListener('contextmenu', (event) => event.preventDefault()); // a long press must not open a menu
+}
+bindSteering(canvas);
+bindSteering(ui.pad);
 
 const KEYS = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' };
 document.addEventListener('keydown', (event) => {
@@ -530,7 +585,7 @@ async function requestNew() {
     if (!ok) return;
     noteScore();
   }
-  newGame(settings.level);
+  newGame();
 }
 $('newBtn').addEventListener('click', requestNew);
 
@@ -539,6 +594,8 @@ function saveSettings() {
 }
 
 function unlockLevels() {
+  const random = settings.set === 'random';
+  ui.levels.hidden = random;
   for (const button of ui.levels.querySelectorAll('[role="radio"]')) {
     const level = Number(button.dataset.value);
     button.disabled = level > best.reached;
@@ -546,7 +603,9 @@ function unlockLevels() {
   }
   const mode = MODES[settings.mode];
   $('modeHelper').textContent = mode.label + ': ' + mode.lives + ' balls' + (mode.speed < 1 ? ', a slower ball and a wider paddle' : mode.speed > 1 ? ', a faster ball and a narrower paddle' : '') +
-    '. Start at level ' + (settings.level + 1) + ' (' + LEVELS[settings.level].name + ')' + (best.reached < LEVELS.length - 1 ? '; clear a level to unlock the next.' : '.');
+    (random
+      ? '. Random: every game makes new levels, one after another with no end; they get harder as you go.'
+      : '. Start at level ' + (settings.level + 1) + ' (' + LEVELS[settings.level].name + ')' + (best.reached < LEVELS.length - 1 ? '; clear a level to unlock the next.' : '.'));
 }
 
 /** A change starts a new game at once if nothing is in play yet. */
@@ -554,13 +613,15 @@ function choose(key, value, label) {
   settings[key] = value;
   saveSettings();
   unlockLevels();
-  if (['ready', 'over', 'won'].includes(state.phase)) newGame(settings.level);
+  if (['ready', 'over', 'won'].includes(state.phase)) newGame();
   else setStatus(label + ' from the next game. Press New game to start it.', 'info');
 }
 
 setSegmented(ui.modes, settings.mode);
+setSegmented(ui.sets, settings.set);
 setSegmented(ui.levels, String(settings.level));
 bindSegmented(ui.modes, (value) => choose('mode', value, MODES[value].label));
+bindSegmented(ui.sets, (value) => choose('set', value, SETS[value].label + ' levels'));
 bindSegmented(ui.levels, (value) => choose('level', Number(value), 'Level ' + (Number(value) + 1)));
 $('optPowerups').checked = settings.powerups;
 $('optPowerups').addEventListener('change', (event) => choose('powerups', event.target.checked, event.target.checked ? 'Power-ups' : 'No power-ups'));
@@ -571,6 +632,21 @@ for (const [id, key] of [['optSound', 'sound'], ['optTrail', 'trail'], ['optSpar
     saveSettings();
   });
 }
+
+/** Shows or hides the touch strip; the field gets smaller to make room for it, so everything still fits. */
+function applyPad() {
+  ui.pad.hidden = !settings.pad;
+  document.body.classList.toggle('with-pad', settings.pad);
+  state.lastGrip = '';
+}
+$('optPad').checked = settings.pad;
+$('optPad').addEventListener('change', (event) => {
+  settings.pad = event.target.checked;
+  saveSettings();
+  applyPad();
+  setStatus(settings.pad ? 'Touch strip on: slide a finger under the field to steer, so it never hides the paddle.' : 'Touch strip off: steer on the field itself.', 'info');
+});
+applyPad();
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();

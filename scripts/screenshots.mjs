@@ -164,7 +164,7 @@ function bricksSave() {
   return { version: 1, active: true, world: bricksSerialize(world) };
 }
 
-/** name → { save: [key, value] to load before the shot, run: expression after load, wait: ms } */
+/** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
   chess: {
@@ -189,6 +189,7 @@ const SCENES = {
   bricks: {
     save: ['games.bricks.save', bricksSave()],
     run: '(() => { document.getElementById("overlayBtn").click(); document.body.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true })); return true; })()',
+    mobileStorage: [['games.bricks.settings', { pad: true }]], // the phone shot shows the touch strip under the field
     wait: 650
   },
   orbs: { save: ['games.orbs.save', orbsSave()], run: '(() => { document.querySelector(\'#board .orb[data-cell="27"]\').click(); return true; })()' },
@@ -212,7 +213,7 @@ async function shoot(name) {
       await browser.setViewport(width, height, width < 600 ? 2 : 1);
       // Storage is set on a loaded page, then the page is opened again to read it.
       await browser.open(appUrl(name));
-      const storage = [['games.theme', theme], ...(scene.save ? [scene.save] : [])];
+      const storage = [['games.theme', theme], ...(scene.save ? [scene.save] : []), ...(label === 'mobile' ? scene.mobileStorage ?? [] : [])];
       await browser.eval('(() => { localStorage.clear(); ' + storage.map(([key, value]) =>
         'localStorage.setItem(' + JSON.stringify(key) + ', ' + JSON.stringify(JSON.stringify(value)) + ');').join(' ') +
         // Freeze storage, so the page cannot save its own state over the scene while it unloads.

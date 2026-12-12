@@ -1,5 +1,6 @@
 // Bricks: pure rules and physics for the brick breaker. Field, paddle, balls, bricks, power-ups, levels.
 // Units are field units (the field is 480 × 640) and milliseconds. No DOM; unit-tested in tests/core.test.mjs.
+import { createRng, randomInt } from '../../../shared/kit.js';
 
 export const FIELD_W = 480;
 export const FIELD_H = 640;
@@ -46,10 +47,105 @@ const LEVEL_SPEED = (level) => 0.34 + level * 0.022; // units per ms
 const MAX_SPEED = 0.62;
 export const LEVEL_BONUS = 500;
 
-/** The brick strengths of a level's layout, row by row: 0 empty, 1–3, STEEL. */
-export function layout(level) {
-  return LEVELS[level].rows.flatMap((row) => [...row].map((ch) => (ch === '#' ? STEEL : ch === '.' ? 0 : Number(ch))));
+/** Level sets: the eight original layouts, or layouts generated from the game's seed (practically endless). */
+export const SETS = {
+  classic: { label: 'Classic', levels: LEVELS.length },
+  random: { label: 'Random', levels: 999 }
+};
+
+/* ---------- random levels ---------- */
+
+/** Shapes of the generator, each a rule on the left half (c 0 = the wall side, 5 = next to the centre). */
+const SHAPES = {
+  Blocks: ({ rows, rng }) => {
+    const gap = rows > 5 ? 1 + randomInt(rng, rows - 2) : -1;
+    return (r) => r !== gap;
+  },
+  Pyramid: ({ rows, rng }) => {
+    const down = rng() < 0.5;
+    return (r, c) => 5 - c <= (down ? rows - 1 - r : r);
+  },
+  Diamond: ({ rows }) => (r, c) => Math.abs(r - (rows - 1) / 2) + (5 - c) * 0.8 <= rows / 2,
+  Scatter: ({ rng, hard }) => {
+    const density = 0.5 + 0.25 * hard;
+    const cells = Array.from({ length: 10 * 6 }, () => rng() < density);
+    return (r, c) => cells[r * 6 + c];
+  },
+  Stripes: ({ rng }) => {
+    const phase = randomInt(rng, 2);
+    return (r) => r % 2 === phase;
+  },
+  Pillars: ({ rng }) => {
+    const phase = randomInt(rng, 2);
+    return (r, c) => c % 2 === phase;
+  },
+  Rings: ({ rows }) => (r, c) => Math.min(r, rows - 1 - r, c) % 2 === 0,
+  Chevrons: ({ rng }) => {
+    const phase = randomInt(rng, 3);
+    return (r, c) => (r + c + phase) % 3 !== 0;
+  }
+};
+export const SHAPE_NAMES = Object.keys(SHAPES);
+const MIN_BRICKS = 16;
+
+/**
+ * A generated layout for `level` of the random set: the same seed and level always give the same layout.
+ * Mirror-symmetric, 5–9 rows; stronger bricks and some steel as the levels go on. Steel blocks never touch
+ * each other (not even at a corner), so they can never close a brick in. Returns { name, rows } like LEVELS.
+ */
+export function randomLevel(seed, level) {
+  const rng = createRng((seed ^ Math.imul(level + 1, 0x9e3779b1)) >>> 0);
+  const hard = Math.min(1, level / 12);
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const name = SHAPE_NAMES[randomInt(rng, SHAPE_NAMES.length)];
+    const rows = 5 + randomInt(rng, 3) + Math.min(2, Math.floor(level / 4));
+    const rule = SHAPES[name]({ rows, rng, hard });
+    const grid = Array.from({ length: rows }, () => new Array(COLS).fill(0));
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < COLS / 2; c += 1) {
+        if (!rule(r, c)) continue;
+        let hp = 1;
+        if (rng() < 0.15 + 0.45 * hard) hp = rng() < 0.15 + 0.4 * hard ? 3 : 2;
+        grid[r][c] = hp;
+        grid[r][COLS - 1 - c] = hp;
+      }
+    }
+    if (level > 0) {
+      let pairs = 1 + Math.floor(3 * hard);
+      const free = (r, c) => {
+        for (let dr = -1; dr <= 1; dr += 1) for (let dc = -1; dc <= 1; dc += 1) if (grid[r + dr]?.[c + dc] === STEEL) return false;
+        return true;
+      };
+      for (let tries = 0; pairs > 0 && tries < 40; tries += 1) {
+        const r = randomInt(rng, rows);
+        const c = randomInt(rng, COLS / 2 - 1); // never the centre column: its mirror would touch it
+        if (rng() < 0.6 - 0.3 * hard || !free(r, c) || !free(r, COLS - 1 - c)) continue;
+        grid[r][c] = STEEL;
+        grid[r][COLS - 1 - c] = STEEL;
+        pairs -= 1;
+      }
+    }
+    const rowsText = grid.map((row) => row.map((hp) => (hp === STEEL ? '#' : hp ? String(hp) : '.')).join(''));
+    if (rowsText.join('').replace(/[.#]/g, '').length >= MIN_BRICKS) return { name, rows: rowsText };
+  }
+  return { name: 'Blocks', rows: ['............', '111111111111', '111111111111', '111111111111', '111111111111'] };
 }
+
+/** The plan ({ name, rows }) of a level of a set. */
+export function levelPlan(level, set = 'classic', seed = 0) {
+  return set === 'random' ? randomLevel(seed, level) : LEVELS[level];
+}
+
+/** The brick strengths of a level's layout, row by row: 0 empty, 1–3, STEEL. */
+export function layout(level, set = 'classic', seed = 0) {
+  return levelPlan(level, set, seed).rows.flatMap((row) => [...row].map((ch) => (ch === '#' ? STEEL : ch === '.' ? 0 : Number(ch))));
+}
+
+/** The name of the world's current level. */
+export const levelName = (world) => levelPlan(world.level, world.set, world.seed).name;
+
+/** How many levels the world's set has. */
+export const levelCount = (world) => SETS[world.set].levels;
 
 export const brickRect = (index) => {
   const row = Math.floor(index / COLS);
@@ -73,9 +169,10 @@ export function dropAt(seed, level, index) {
 
 /* ---------- a world ---------- */
 
-export function createWorld({ seed = 1, mode = 'normal', powerups = true, level = 0 } = {}) {
+export function createWorld({ seed = 1, mode = 'normal', powerups = true, level = 0, set = 'classic' } = {}) {
   const world = {
     seed: seed >>> 0,
+    set: Object.hasOwn(SETS, set) ? set : 'classic',
     mode,
     powerups,
     level,
@@ -95,7 +192,7 @@ export function createWorld({ seed = 1, mode = 'normal', powerups = true, level 
 
 export function loadLevel(world, level) {
   world.level = level;
-  world.bricks = Int8Array.from(layout(level));
+  world.bricks = Int8Array.from(layout(level, world.set, world.seed));
   world.kinds = Int8Array.from(world.bricks); // starting strength of each brick, for points
   world.drops = [];
   world.effects = { wide: 0, slow: 0 };
@@ -287,7 +384,7 @@ function hitBrick(world, index, events) {
     world.score += LEVEL_BONUS * (world.level + 1);
     world.balls = [];
     world.drops = [];
-    if (world.level === LEVELS.length - 1) {
+    if (world.level === levelCount(world) - 1) {
       world.state = 'won';
       events.push({ type: 'won' });
     } else {
@@ -341,6 +438,7 @@ export function nextLevel(world) {
 export function serialize(world) {
   return {
     seed: world.seed,
+    set: world.set,
     mode: world.mode,
     powerups: world.powerups,
     level: world.level,
@@ -353,16 +451,17 @@ export function serialize(world) {
 
 export function deserialize(data) {
   if (!data || typeof data !== 'object') return null;
-  const { seed, mode, powerups, level, bricks, lives, score, state } = data;
+  const { seed, mode, powerups, level, bricks, lives, score, state, set = 'classic' } = data; // saves from 1.0 have no set
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff || !MODES[mode] || typeof powerups !== 'boolean') return null;
-  if (!Number.isInteger(level) || level < 0 || level >= LEVELS.length || !Number.isInteger(lives) || lives < 1 || lives > 9) return null;
+  if (!Object.hasOwn(SETS, set)) return null;
+  if (!Number.isInteger(level) || level < 0 || level >= SETS[set].levels || !Number.isInteger(lives) || lives < 1 || lives > 9) return null;
   if (!Number.isInteger(score) || score < 0 || (state !== 'serve' && state !== 'levelDone')) return null;
-  const original = layout(level);
+  const original = layout(level, set, seed);
   if (typeof bricks !== 'string' || bricks.length !== original.length) return null;
   const hp = [...bricks].map((ch) => (ch === '#' ? STEEL : Number(ch)));
   // Steel stays where the layout has it; other bricks can only have lost strength.
   if (hp.some((value, i) => (original[i] === STEEL ? value !== STEEL : !(value >= 0 && value <= original[i])))) return null;
-  const world = createWorld({ seed, mode, powerups, level });
+  const world = createWorld({ seed, mode, powerups, level, set });
   world.bricks = Int8Array.from(hp);
   world.lives = lives;
   world.score = score;

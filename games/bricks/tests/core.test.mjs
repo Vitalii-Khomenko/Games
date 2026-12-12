@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createRng } from '../../../shared/kit.js';
 import {
-  BALL_R, COLS, FIELD_W, LEVELS, MAX_BOUNCE, PADDLE_Y, STEEL, applyPower, brickRect, bricksLeft, createWorld, deserialize, dropAt, launch,
-  layout, movePaddle, nextLevel, paddleWidth, serialize, step
+  BALL_R, COLS, FIELD_W, LEVELS, MAX_BOUNCE, PADDLE_Y, SETS, SHAPE_NAMES, STEEL, applyPower, brickRect, bricksLeft, createWorld, deserialize,
+  dropAt, launch, layout, levelCount, levelName, movePaddle, nextLevel, paddleWidth, randomLevel, serialize, step
 } from '../src/core.js';
 
 /** Runs the world for `ms` in 16 ms frames and collects the events. */
@@ -167,4 +168,108 @@ test('save and restore between serves', () => {
   assert.equal(deserialize({ ...data, bricks: '3' + data.bricks.slice(1) }), null, 'stronger than the layout');
   assert.equal(deserialize({ ...data, lives: 0 }), null);
   assert.equal(deserialize({ ...data, level: 8 }), null);
+});
+
+/* ---------- random levels ---------- */
+
+test('random levels: twelve mirrored columns, 5–9 rows, enough bricks, the same for the same seed', () => {
+  const shapes = new Set();
+  for (let seed = 1; seed <= 40; seed += 1) {
+    for (let level = 0; level < 30; level += 1) {
+      const plan = randomLevel(seed * 7919, level);
+      const where = 'seed ' + seed + ', level ' + level;
+      shapes.add(plan.name);
+      assert.ok(SHAPE_NAMES.includes(plan.name), where);
+      assert.ok(plan.rows.length >= 5 && plan.rows.length <= 9, where);
+      for (const row of plan.rows) {
+        assert.match(row, /^[.123#]{12}$/, where);
+        assert.equal(row, [...row].reverse().join(''), 'mirrored: ' + where);
+      }
+      assert.ok(plan.rows.join('').replace(/[.#]/g, '').length >= 16, 'at least 16 bricks: ' + where);
+      if (level === 0) assert.ok(!plan.rows.join('').includes('#'), 'no steel on the first level');
+      assert.deepEqual(randomLevel(seed * 7919, level), plan, 'deterministic');
+    }
+  }
+  assert.equal(shapes.size, SHAPE_NAMES.length, 'every shape turns up');
+  assert.notDeepEqual(randomLevel(1, 3).rows, randomLevel(2, 3).rows);
+});
+
+test('random levels: steel blocks never touch, so they cannot close a brick in', () => {
+  for (let seed = 1; seed <= 60; seed += 1) {
+    for (let level = 1; level < 40; level += 1) {
+      const rows = randomLevel(seed, level).rows;
+      rows.forEach((row, r) => [...row].forEach((ch, c) => {
+        if (ch !== '#') return;
+        for (let dr = -1; dr <= 1; dr += 1) {
+          for (let dc = -1; dc <= 1; dc += 1) {
+            if ((dr || dc) && rows[r + dr]?.[c + dc] === '#') assert.fail('steel touches steel: seed ' + seed + ', level ' + level);
+          }
+        }
+      }));
+    }
+  }
+});
+
+test('random levels get harder: more strong bricks and steel later on', () => {
+  const strength = (level) => {
+    let strong = 0;
+    for (let seed = 1; seed <= 50; seed += 1) strong += layout(level, 'random', seed).filter((hp) => hp >= 2 || hp === STEEL).length;
+    return strong;
+  };
+  assert.ok(strength(12) > strength(0) * 2, strength(0) + ' → ' + strength(12));
+});
+
+test('a random game: levels come from the seed, go past eight and do not end at the eighth', () => {
+  const world = createWorld({ seed: 31, set: 'random', level: LEVELS.length - 1 });
+  assert.equal(world.set, 'random');
+  assert.equal(levelCount(world), SETS.random.levels);
+  assert.deepEqual(Array.from(world.bricks), layout(LEVELS.length - 1, 'random', 31));
+  assert.equal(levelName(world), randomLevel(31, LEVELS.length - 1).name);
+  world.bricks = world.bricks.map((hp) => (hp > 0 ? 0 : hp));
+  const index = world.bricks.findIndex((hp, i) => i < COLS && hp !== STEEL);
+  world.bricks[index] = 1;
+  const rect = brickRect(index);
+  world.state = 'play';
+  world.balls = [{ x: rect.x + rect.w / 2, y: rect.y + rect.h + 4, vx: 0, vy: -0.3, stuck: false, offset: 0 }];
+  run(world, 200);
+  assert.equal(world.state, 'levelDone', 'not won: the random set goes on');
+  assert.ok(nextLevel(world));
+  assert.equal(world.level, LEVELS.length);
+  assert.deepEqual(Array.from(world.bricks), layout(LEVELS.length, 'random', 31));
+  assert.equal(createWorld({ seed: 1, set: 'nonsense' }).set, 'classic');
+});
+
+test('random levels can be cleared by a good player', () => {
+  for (let seed = 1; seed <= 4; seed += 1) {
+    for (const level of [0, 3, 6, 10]) {
+      const world = createWorld({ seed: seed * 101, set: 'random', level, powerups: false });
+      launch(world);
+      // A good paddle: always under the lowest ball, aiming somewhere new after every hit.
+      const rng = createRng(seed + level);
+      let aim = 0.3;
+      for (let t = 0; t < 600000 && world.state === 'play'; t += 16) {
+        const low = world.balls.reduce((a, b) => (b.y > a.y ? b : a));
+        movePaddle(world, low.x - aim * (paddleWidth(world) / 2));
+        if (step(world, 16).some((e) => e.type === 'paddle')) aim = (rng() * 2 - 1) * 0.8;
+      }
+      assert.equal(world.state, 'levelDone', 'seed ' + seed * 101 + ', level ' + level + ': ' + bricksLeft(world) + ' bricks left');
+    }
+  }
+});
+
+test('save and restore a random game; saves without a set are classic', () => {
+  const world = createWorld({ seed: 77, set: 'random', level: 20 });
+  world.bricks[world.bricks.findIndex((hp) => hp > 1)] -= 1;
+  world.score = 4321;
+  const data = JSON.parse(JSON.stringify(serialize(world)));
+  assert.equal(data.set, 'random');
+  const back = deserialize(data);
+  assert.equal(back.set, 'random');
+  assert.deepEqual(serialize(back), serialize(world));
+  assert.equal(deserialize({ ...data, set: 'classic' }), null, 'level 21 is not a classic level');
+  assert.equal(deserialize({ ...data, set: 'toString' }), null);
+  assert.equal(deserialize({ ...data, seed: 78 }), null, 'another seed is another layout');
+  const classic = serialize(createWorld({ seed: 5, level: 2 }));
+  delete classic.set; // a save from version 1.0
+  assert.equal(deserialize(classic).set, 'classic');
 });
