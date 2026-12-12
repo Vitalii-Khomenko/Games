@@ -1,0 +1,98 @@
+/* Nonogram: the clue grid. --n is the puzzle size, --clue the width of the row clues in cells. */
+.game-nonogram { --stage-width: 600px; }
+
+.board-frame { padding: 8px; display: grid; justify-items: center; }
+.ng-board {
+  --n: 10;
+  --clue: 3;
+  display: grid;
+  grid-template-columns: calc(100% * var(--clue) / (var(--n) + var(--clue))) repeat(var(--n), minmax(0, 1fr));
+  width: min(100%, max(300px, calc(100svh - 300px)));
+  container-type: inline-size;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  --cell: calc(100cqi / (var(--n) + var(--clue)));
+}
+.ng-corner { border-right: 2px solid var(--border-strong); border-bottom: 2px solid var(--border-strong); }
+.ng-clue {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--cell) * 0.18);
+  padding: 2px calc(var(--cell) * 0.2);
+  min-width: 0;
+  font: 700 calc(var(--cell) * 0.42) / 1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  border-right: 2px solid var(--border-strong);
+  transition: color 0.15s, background-color 0.15s;
+}
+.ng-clue.col {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: calc(var(--cell) * 0.2) 0;
+  border-right: 0;
+  border-bottom: 2px solid var(--border-strong);
+}
+.ng-clue.peer { background: var(--accent-soft); color: var(--accent); }
+.ng-clue.done { color: var(--muted); opacity: 0.55; }
+.ng-clue.done.peer { opacity: 0.8; }
+
+.ng-cell {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+  border: 0;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+  cursor: pointer;
+  transition: background-color 0.1s;
+}
+.ng-cell.edge-r { border-right: 2px solid var(--border-strong); }
+.ng-cell.edge-b { border-bottom: 2px solid var(--border-strong); }
+.ng-cell.peer { background: color-mix(in srgb, var(--accent) 7%, var(--panel-2)); }
+.ng-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 1; }
+.ng-cell[data-mark="1"] { background: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 15%, transparent); }
+.ng-cell[data-mark="2"]::before, .ng-cell[data-mark="2"]::after {
+  content: "";
+  position: absolute;
+  inset: 50% 22%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 1px;
+  background: var(--muted);
+  transform: rotate(45deg);
+}
+.ng-cell[data-mark="2"]::after { transform: rotate(-45deg); }
+.ng-cell.wrong { background: color-mix(in srgb, var(--err) 30%, var(--panel-2)); }
+.ng-cell.wrong[data-mark="2"]::before, .ng-cell.wrong[data-mark="2"]::after { background: var(--err); }
+.ng-cell.hinted { outline: 2px solid var(--ok); outline-offset: -2px; z-index: 1; }
+
+/* Solved: the picture alone. */
+.ng-board.solved .ng-cell[data-mark="2"]::before, .ng-board.solved .ng-cell[data-mark="2"]::after { display: none; }
+.ng-board.solved .ng-cell { cursor: default; background: var(--panel-2); }
+.ng-board.solved .ng-cell[data-mark="1"] { background: var(--accent); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+.ng-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.ng-tools [role="radio"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ng-swatch { width: 14px; height: 14px; border-radius: 3px; position: relative; flex: none; }
+.ng-swatch.fill { background: var(--accent); }
+.ng-swatch.cross { border: 1px solid var(--border-strong); }
+.ng-swatch.cross::before, .ng-swatch.cross::after { content: ""; position: absolute; inset: 50% 1px auto; height: 2px; margin-top: -1px; background: var(--muted); transform: rotate(45deg); }
+.ng-swatch.cross::after { transform: rotate(-45deg); }
+
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }
+
+@media (max-width: 560px) {
+  .board-frame { padding: 4px; }
+  .ng-board { width: 100%; }
+  .ng-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ng-tools { grid-column: 1 / -1; }
+}

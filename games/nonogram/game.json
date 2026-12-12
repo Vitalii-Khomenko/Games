@@ -1,0 +1,12 @@
+{
+  "name": "nonogram",
+  "title": "Nonogram",
+  "version": "1.0.0",
+  "order": 12,
+  "summary": "Fill the grid so every row and column shows its runs of cells, and a hidden picture appears. New pictures every time, from 5×5 to 12×12, always solvable line by line without guessing.",
+  "tagline": "Picture logic",
+  "glyph": "▦",
+  "icon": "M10 10 H30 V30 H10 Z M36 10 H56 V30 H36 Z M36 36 H56 V56 H36 Z M62 36 H82 V56 H62 Z M10 62 H30 V82 H10 Z M36 62 H56 V82 H36 Z M62 62 H82 V82 H62 Z M62 10 H66 V14 H62 Z M10 36 H14 V40 H10 Z",
+  "accent": "emerald",
+  "tags": ["Puzzle", "Logic", "1 player"]
+}

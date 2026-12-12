@@ -23,6 +23,7 @@ import { generatePuzzle as sudokuPuzzle } from '../games/sudoku/src/core.js';
 import {
   createGame as minesGame, hint as minesHint, reveal as minesReveal, serialize as minesSerialize, toggleFlag as minesFlag
 } from '../games/mines/src/core.js';
+import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -187,6 +188,13 @@ function minesSave() {
   return { version: 1, active: true, game: minesSerialize(game), elapsed: 74000, hints: 0, assisted: false, undo: null };
 }
 
+function nonogramSave() {
+  const puzzle = nonogramPuzzle('hard', 3141);
+  // The top six rows done (fills and crosses), a few fills below.
+  const marks = puzzle.solution.map((cell, index) => (index < 60 ? (cell ? 1 : 2) : cell && index % 3 === 0 ? 1 : 0));
+  return { version: 1, active: true, level: 'hard', seed: 3141, marks: marks.join(''), elapsed: 151000, hints: 0, solved: false };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -219,6 +227,7 @@ const SCENES = {
   blockfall: { save: ['games.blockfall.save', blockfallSave()], run: '(() => { document.getElementById("overlayBtn").click(); return true; })()', wait: 250 },
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   mines: { save: ['games.mines.save', minesSave()] },
+  nonogram: { save: ['games.nonogram.save', nonogramSave()] },
   crossnumber: { save: ['games.crossnumber.save', crossnumberSave()], run: '(() => { document.querySelector("#board .cell.open").click(); return true; })()' }
 };
 
