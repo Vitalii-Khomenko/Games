@@ -21,6 +21,17 @@ Read [STYLE_GUIDE.md](STYLE_GUIDE.md) first: it is the contract for the look, th
 - **Synthetic data only** in tests and screenshots: the repository is public.
 - **Versioning.** Semantic versions in `game.json`; every user-visible change gets a `CHANGELOG.md` entry.
 
+## Git and CI
+
+- **Commit straight to `main`.** No feature branches and no pull requests unless the owner asks for one.
+  Push `main`, then follow the run to the end: `gh run watch <id> --exit-status`.
+- **CI is green and silent.** A run must pass with no warnings or annotations. When GitHub warns (for
+  example about an action on an old Node.js runtime), update the action to its current major version in
+  `.github/workflows/check.yml` in the same change, and add it to `NODE24_MAJOR` in `tests/build.test.mjs`
+  if it is new. Pin actions to a major version (`@v7`), never to `@main`.
+- **Local first.** Run `npm run check` (or `node scripts/build.mjs && node scripts/test.mjs` where npm is not
+  installed) before you push; CI runs the same steps.
+
 ## Where things are
 
 | Task | Files |

@@ -54,3 +54,19 @@ test('manifests: unique order and names, accents from the palette', async () => 
   assert.equal(new Set(manifests.map((m) => m.order)).size, manifests.length, 'unique "order"');
   for (const manifest of manifests) assert.ok(ACCENTS[manifest.accent]);
 });
+
+// CI must run without warnings (AGENTS.md "Git and CI"). GitHub flags actions that still run on Node 20;
+// these are the first major versions of the actions we use that run on Node 24.
+const NODE24_MAJOR = { 'actions/checkout': 5, 'actions/setup-node': 5, 'browser-actions/setup-firefox': 1 };
+
+test('CI workflow: every action is pinned to a major version that runs on Node 24', async () => {
+  const workflow = await readFile(new URL('../.github/workflows/check.yml', import.meta.url), 'utf8');
+  const uses = [...workflow.matchAll(/uses:\s*([\w.-]+\/[\w.-]+)@(\S+)/g)].map(([, action, ref]) => ({ action, ref }));
+  assert.ok(uses.length, 'the workflow uses actions');
+  for (const { action, ref } of uses) {
+    const major = Number(ref.match(/^v(\d+)$/)?.[1]);
+    assert.ok(Number.isInteger(major), action + '@' + ref + ': pin a major version, like @v7');
+    assert.ok(action in NODE24_MAJOR, action + ': a new action; add its first Node 24 major version to NODE24_MAJOR');
+    assert.ok(major >= NODE24_MAJOR[action], action + '@' + ref + ' runs on Node 20: use @v' + NODE24_MAJOR[action] + ' or newer');
+  }
+});
