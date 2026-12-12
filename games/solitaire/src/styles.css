@@ -53,6 +53,7 @@
 }
 .slot svg { width: 46%; height: 46%; fill: currentColor; }
 .slot.stock { cursor: pointer; padding: 0; background: transparent; font-weight: 700; }
+.slot.pile { padding: 0; background: transparent; font: inherit; font-size: calc(var(--cw) * 0.4); }
 .slot.target { border-style: solid; border-color: var(--accent); background: var(--accent-soft); }
 
 .card {
@@ -137,6 +138,8 @@
 }
 .card.down > * { display: none; }
 .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.card.picked { box-shadow: 0 0 0 4px var(--accent), 0 0 22px 4px var(--accent); }
+.slot.pile:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 .card.hint { box-shadow: 0 0 0 3px var(--ok), 0 0 16px var(--ok); }
 .card.dragging { transition: none; box-shadow: 0 10px 24px rgb(0 0 0 / 35%); cursor: grabbing; }
 .card.shake { animation: sol-shake 0.28s; }

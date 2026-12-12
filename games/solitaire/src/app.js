@@ -16,9 +16,9 @@ const BEST_KEY = 'games.solitaire.best';
 const $ = (id) => document.getElementById(id);
 
 const storedSettings = storageGet(SETTINGS_KEY, {});
-const settings = { draw: 1, auto: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
+const settings = { draw: 1, assist: true, auto: true, sound: true, ...(storedSettings && typeof storedSettings === 'object' ? storedSettings : {}) };
 if (settings.draw !== 1 && settings.draw !== 3) settings.draw = 1;
-for (const key of ['auto', 'sound']) if (typeof settings[key] !== 'boolean') settings[key] = true;
+for (const key of ['assist', 'auto', 'sound']) if (typeof settings[key] !== 'boolean') settings[key] = true;
 const saveSettings = () => storageSet(SETTINGS_KEY, settings);
 
 function readBest() {
@@ -108,13 +108,22 @@ for (let card = 0; card < 52; card += 1) {
 const stockSlot = createNode('button', 'slot stock');
 stockSlot.type = 'button';
 stockSlot.setAttribute('aria-label', 'Stock');
-const foundationSlots = [0, 1, 2, 3].map((suit) => {
-  const slot = createNode('div', 'slot');
+// Foundations and columns are buttons too: with help off, a picked card goes to the one pressed next.
+const pileSlot = (label, pile, index) => {
+  const slot = createNode('button', 'slot pile');
+  slot.type = 'button';
+  slot.setAttribute('aria-label', label);
+  slot.dataset.pile = pile;
+  slot.dataset.index = String(index);
+  return slot;
+};
+const foundationSlots = SUITS.map((name, suit) => {
+  const slot = pileSlot(name[0].toUpperCase() + name.slice(1) + ' foundation', 'foundation', suit);
   slot.append(suitIcon(suit));
   return slot;
 });
 const wasteSlot = createNode('div', 'slot');
-const columnSlots = [0, 1, 2, 3, 4, 5, 6].map(() => createNode('div', 'slot'));
+const columnSlots = [0, 1, 2, 3, 4, 5, 6].map((col) => pileSlot('Column ' + (col + 1), 'tableau', col));
 table.append(stockSlot, wasteSlot, ...foundationSlots, ...columnSlots, ...cardEls);
 
 /* ---------- layout ---------- */
@@ -197,6 +206,11 @@ function render() {
   $('undoBtn').disabled = !game.history.length || game.won;
   $('hintBtn').disabled = game.won;
   $('finishBtn').disabled = !canFinish(state);
+  $('hintBtn').hidden = !settings.assist;
+  $('finishBtn').hidden = !settings.assist;
+  $('optAuto').disabled = !settings.assist;
+  for (const slot of [...foundationSlots, ...columnSlots]) slot.tabIndex = settings.assist ? -1 : 0;
+  for (const [card, el] of cardEls.entries()) el.classList.toggle('picked', Boolean(picked?.cards.includes(card)));
   $('record').textContent = best.won + ' won';
   const mode = best['draw' + state.draw];
   $('drawHelper').textContent = 'Draw ' + state.draw + (state.draw === 1 ? ': one card at a time, easier.' : ': three at a time, only the top one playable — harder.') +
@@ -210,6 +224,7 @@ function apply(next, effect) {
   if (!next) return false;
   clearTimeout(autoTimer);
   clearHint();
+  picked = null;
   game.history.push(game.state);
   if (game.history.length > 300) game.history.shift();
   const turned = next.hidden.some((h, col) => h < game.state.hidden[col]);
@@ -233,6 +248,7 @@ function after() {
     won();
     return;
   }
+  if (!settings.assist) return;
   if (settings.auto) {
     const next = safeHome(game.state);
     if (next) {
@@ -281,14 +297,66 @@ function shake(cards) {
   }
 }
 
+/** The pile a card lies in, as a place to put cards: a foundation or a column (any card of it), else null. */
+function pileOf(card) {
+  const { state } = game;
+  for (let s = 0; s < 4; s += 1) if (state.foundations[s].includes(card)) return { pile: 'foundation', index: s };
+  for (let col = 0; col < 7; col += 1) if (state.tableau[col].includes(card)) return { pile: 'tableau', index: col };
+  return null;
+}
+
+/* With help off (classic play) a tap only picks a card up; the next tap on a pile puts it there. */
+let picked = null; // { from, cards }
+
+function unpick() {
+  if (!picked) return;
+  picked = null;
+  render();
+}
+
+/** Put the picked cards on a pile; a miss puts them back. */
+function putDown(to) {
+  const current = picked;
+  picked = null;
+  const next = to && move(game.state, current.from, to);
+  if (next) {
+    apply(next, to.pile === 'foundation' ? 'home' : 'place');
+    return;
+  }
+  if (to && !(to.pile === current.from.pile && to.index === current.from.index)) {
+    sound('nope');
+    shake(current.cards);
+    setStatus(cardName(current.cards[0]) + ' does not go there.', 'warning');
+  } else setStatus('Put back.', 'info');
+  render();
+}
+
+function pick(card) {
+  if (picked) {
+    putDown(picked.cards.includes(card) ? null : pileOf(card));
+    return;
+  }
+  const from = locate(card);
+  if (!from) return;
+  picked = { from, cards: lifted(game.state, from) };
+  sound('flip');
+  setStatus(cardName(card) + (picked.cards.length > 1 ? ' (with ' + (picked.cards.length - 1) + ' more)' : '') + ' picked up — tap where it goes.', 'info');
+  render();
+}
+
 function tap(card) {
   if (game.won || dialogOpen()) return;
   const from = locate(card);
-  if (!from) return;
-  if (from.pile === 'stock') {
+  if (from?.pile === 'stock') {
+    unpick();
     draw();
     return;
   }
+  if (!settings.assist) {
+    pick(card);
+    return;
+  }
+  if (!from) return;
   const to = bestTarget(game.state, from);
   if (!to) {
     sound('nope');
@@ -311,7 +379,12 @@ table.addEventListener('pointerdown', (event) => {
     stockPress = event.pointerId;
     return;
   }
-  if (!el) return;
+  if (!el) {
+    const slot = event.target.closest('.slot.pile');
+    if (picked && slot) putDown({ pile: slot.dataset.pile, index: Number(slot.dataset.index) });
+    else unpick();
+    return;
+  }
   const card = Number(el.dataset.card);
   const from = locate(card);
   if (!from) return;
@@ -332,6 +405,7 @@ table.addEventListener('pointermove', (event) => {
   if (!drag.moved) {
     drag.moved = true;
     clearTimeout(autoTimer);
+    if (picked) unpick();
     drag.cards.forEach((card, k) => {
       cardEls[card].classList.add('dragging');
       cardEls[card].style.zIndex = String(1000 + k);
@@ -393,8 +467,10 @@ table.addEventListener('pointercancel', (event) => {
 table.addEventListener('click', (event) => {
   if (event.detail !== 0) return;
   const el = event.target.closest('.card');
+  const slot = event.target.closest('.slot.pile');
   if (el) tap(Number(el.dataset.card));
   else if (event.target.closest('.stock')) draw();
+  else if (slot && picked) putDown({ pile: slot.dataset.pile, index: Number(slot.dataset.index) });
 });
 
 /* ---------- hint, undo, finish ---------- */
@@ -406,7 +482,7 @@ function clearHint() {
 }
 
 function hint() {
-  if (game.won) return;
+  if (game.won || !settings.assist) return;
   clearHint();
   const found = findHint(game.state);
   game.hints += 1;
@@ -433,6 +509,7 @@ function undo() {
   if (!game.history.length || game.won) return;
   clearTimeout(autoTimer);
   clearHint();
+  picked = null;
   game.state = game.history.pop();
   sound('place');
   render();
@@ -441,7 +518,7 @@ function undo() {
 }
 
 function finish() {
-  if (!canFinish(game.state)) return;
+  if (!settings.assist || !canFinish(game.state)) return;
   game.history.push(game.state);
   const stepHome = () => {
     const next = finishStep(game.state);
@@ -535,7 +612,10 @@ document.addEventListener('keydown', (event) => {
     return;
   }
   if (event.target.closest?.('.segmented, input')) return;
-  if (event.key === 'd' || event.key === 'D') draw();
+  if (event.key === 'Escape' && picked) {
+    unpick();
+    setStatus('Put back.', 'info');
+  } else if (event.key === 'd' || event.key === 'D') draw();
   else if (event.key === 'h' || event.key === 'H') hint();
   else if (event.key === 'n' || event.key === 'N') requestNew();
   else return;
@@ -550,12 +630,22 @@ bindSegmented($('draws'), (value) => {
   saveSettings();
   requestNew();
 });
-for (const [id, key] of [['optAuto', 'auto'], ['optSound', 'sound']]) {
+for (const [id, key] of [['optAssist', 'assist'], ['optAuto', 'auto'], ['optSound', 'sound']]) {
   $(id).checked = settings[key];
   $(id).addEventListener('change', (event) => {
     settings[key] = event.target.checked;
     saveSettings();
-    if (key === 'auto' && settings.auto && game.state && !game.won) after();
+    if (key === 'assist') {
+      clearTimeout(autoTimer);
+      clearHint();
+      picked = null;
+      setStatus(settings.assist ? 'Help on: a tap sends a card where it fits; Hint and Finish are back.'
+        : 'Classic play: tap a card to pick it up, then tap where it goes. No hints, nothing moves by itself.', 'info');
+    }
+    if (game.state && !game.won) {
+      if ((key === 'auto' || key === 'assist') && settings.assist) after();
+      else render();
+    }
   });
 }
 new ResizeObserver(() => {

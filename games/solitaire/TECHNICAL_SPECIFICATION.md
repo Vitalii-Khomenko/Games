@@ -11,7 +11,7 @@
 | `src/template.html` | HUD, table, actions, panels |
 | `src/styles.css` | Felt, slots, card faces and backs (CSS only), hint and drag states |
 | `tests/core.test.mjs` | Deal, drawing and recycling, building rules, runs, foundations, tap targets, hints, safe moves, finish, saves |
-| `tests/e2e.test.mjs` | Real browsers: deal, stock, tap, a refused tap, drag, undo, hint, Finish to a win, Draw 3 |
+| `tests/e2e.test.mjs` | Real browsers: deal, stock, tap, a refused tap, drag, undo, hint, help off (pick and put), Finish to a win, Draw 3 |
 
 ## Model
 
@@ -36,6 +36,16 @@ diamond, and a club from three circles and a stem. Card backs are CSS gradients.
 (`--cw`, `--ch`); cards are placed with `--x` / `--y` and glide between piles with a CSS transition. Columns
 squeeze their face-up step when they would run past the screen.
 
+## Help on and off
+
+- **Help on** (`settings.assist`, the default): a tap moves a card to its `bestTarget`; safe cards go home by
+  themselves when `auto` is on; Hint and Finish are there.
+- **Help off** (classic play): a tap picks a card up (`picked = { from, cards }`, marked `.picked`) and the next tap
+  on a card or an empty slot puts it on that pile with `move`; a wrong pile shakes and puts it back, as do a second
+  tap on the same card and `Esc`. `after()` does nothing more than render and save; Hint, Finish and the auto switch
+  are hidden or disabled, and `H` does nothing. Foundation and column slots are buttons (`.slot.pile`,
+  `data-pile`, `data-index`) in the tab order only while help is off. A drag works the same either way.
+
 ## Court-card pictures
 
 - `assets/{jack,queen,king}-{spades,hearts,diamonds,clubs}.webp`, 240 × 320, about 13 KB each. The build embeds
@@ -52,7 +62,7 @@ squeeze their face-up step when they would run past the screen.
 | Key | Content |
 | --- | --- |
 | `games.solitaire.save` | `{ version: 1, active, seed, state, hints, elapsed, won }` (checked: every card once, foundations in order) |
-| `games.solitaire.settings` | `{ draw, auto, sound }` |
+| `games.solitaire.settings` | `{ draw, assist, auto, sound }` |
 | `games.solitaire.best` | `{ played, won, draw1: { time, moves, score }, draw3: { … } }` |
 
 ## Tests

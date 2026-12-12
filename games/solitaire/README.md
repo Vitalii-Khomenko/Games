@@ -24,6 +24,7 @@ SVG suit shapes — and the jacks, queens and kings carry twelve original portra
 | --- | --- |
 | **Court cards** | Twelve original portraits, one style for the deck: red suits in crimson and gold, black suits in ink, slate and cyan |
 | **Tap or drag** | A tap sends a card where it fits (its foundation first); or drag it to the pile you want |
+| **Help off** | Classic play: a tap picks a card up, a second tap puts it down; no auto-moves, no Hint or Finish |
 | **Draw 1 / Draw 3** | Easier or harder; records kept for each |
 | **Safe cards home** | Aces, twos, and cards no other card can still need go home by themselves (can be off) |
 | **Finish** | With everything face up, one tap plays the rest home |
@@ -36,7 +37,7 @@ SVG suit shapes — and the jacks, queens and kings carry twelve original portra
 
 | Action | Touch / mouse | Keyboard |
 | --- | --- | --- |
-| Move a card | Tap it, or drag it | `Tab` to it, `Enter` |
+| Move a card | Tap it, or drag it (help off: tap it, then tap the pile) | `Tab` to it, `Enter` (help off: `Enter`, `Tab` to the pile, `Enter`; `Esc` puts it back) |
 | Turn the stock | Tap the stock | `D` |
 | Hint · undo · new deal | Hint · Undo · New deal | `H` · `Ctrl`+`Z` · `N` |
 

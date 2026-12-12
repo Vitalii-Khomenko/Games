@@ -87,6 +87,40 @@ runE2e('solitaire: deal, draw, tap, drag, undo, hint, finish', async (t, browser
     assert.match(await browser.eval(text('status')), /A of diamonds home/);
   });
 
+  await t.test('help off: a tap picks a card up, a second tap puts it down, nothing moves by itself', async () => {
+    await load(browser, table({ tableau: [[c(10, 0)], [c(9, 1)], [c(1, 2)], [], [], [], []] }));
+    await browser.eval(click('#optAssist'));
+    assert.equal(await browser.eval('document.getElementById("hintBtn").hidden && document.getElementById("finishBtn").hidden'), true, 'no Hint, no Finish');
+    assert.equal(await browser.eval('document.getElementById("optAuto").disabled'), true);
+    const picked = (card) => browser.eval('document.querySelector(' + JSON.stringify(cardEl(card)) + ').classList.contains("picked")');
+
+    await browser.eval(up(c(9, 1)));
+    assert.equal(await picked(c(9, 1)), true, 'the 9 is picked up');
+    assert.deepEqual(await browser.eval(saved + '.state.tableau[1]'), [c(9, 1)], 'a tap alone moves nothing');
+    await browser.eval(up(c(10, 0)));
+    assert.deepEqual(await browser.eval(saved + '.state.tableau[0]'), [c(10, 0), c(9, 1)], 'the second tap puts it on the 10');
+    assert.equal(await picked(c(9, 1)), false);
+    assert.deepEqual(await browser.eval(saved + '.state.foundations[2]'), [], 'the ace does not go home by itself');
+
+    // The ace to its empty foundation: pick it, then press the foundation's spot.
+    await browser.eval(up(c(1, 2)));
+    await browser.eval('(() => { const el = document.querySelector("#table .slot.pile[data-pile=foundation][data-index=\'2\']"); const r = el.getBoundingClientRect(); ' +
+      'for (const type of ["pointerdown", "pointerup"]) el.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 4, clientX: r.left + 5, clientY: r.top + 5 })); return true; })()');
+    assert.deepEqual(await browser.eval(saved + '.state.foundations[2]'), [c(1, 2)]);
+
+    // A wrong pile puts the card back with a warning; Esc puts a picked card back.
+    await browser.eval(up(c(9, 1)));
+    await browser.eval(up(c(9, 1)));
+    assert.equal(await picked(c(9, 1)), false, 'a second tap on the same card puts it back');
+    await browser.eval(up(c(9, 1)));
+    await browser.eval('(() => { document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); return true; })()');
+    assert.equal(await picked(c(9, 1)), false);
+    assert.deepEqual(await browser.eval(saved + '.state.tableau[0]'), [c(10, 0), c(9, 1)]);
+
+    await browser.eval(click('#optAssist'));
+    assert.equal(await browser.eval('document.getElementById("hintBtn").hidden'), false, 'help is back');
+  });
+
   await t.test('Finish plays the last cards home and wins', async () => {
     const tableau = [0, 1, 2, 3].map((s) => Array.from({ length: 13 }, (_, i) => c(13 - i, s)));
     await load(browser, { draw: 1, stock: [], waste: [], foundations: [[], [], [], []], tableau: [...tableau, [], [], []], hidden: [0, 0, 0, 0, 0, 0, 0], score: 40, moves: 90, passes: 0 });

@@ -1,5 +1,12 @@
 # Changelog — Solitaire
 
+## 1.2.0 — 2026-12-12
+
+- Help can be switched off (Options → Help) for classic play: a tap only picks a card (or a run) up and a second
+  tap on a pile puts it down; nothing goes home by itself; Hint and Finish are hidden. Drag works as before; `Esc`
+  or a second tap on the same card puts a picked card back. Empty columns and foundations are now buttons, so the
+  keyboard can put a card there too. Help stays on by default.
+
 ## 1.1.0 — 2026-12-12
 
 - Court cards have pictures: twelve original portraits (jack, queen and king of each suit) fill the card, with the
