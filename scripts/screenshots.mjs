@@ -29,6 +29,7 @@ import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
 import { deal as freecellDeal, move as freecellMove, solve as freecellSolve } from '../games/freecell/src/core.js';
 import { deal as spiderDeal, dealRow as spiderDealRow, findHint as spiderHint, move as spiderMove } from '../games/spider/src/core.js';
+import { autoTurn as coloniesAuto, endTurn as coloniesEnd, newGame as coloniesGame } from '../games/colonies/src/core.js';
 import { actorOf as durakActor, chooseAction as durakChoose, newGame as durakGame, play as durakPlay } from '../games/durak/src/core.js';
 import {
   deal as mahjongDeal, findHint as mahjongHint, layoutById as mahjongLayout, takePair as mahjongPair, toTray as mahjongTray, LAYOUTS as MAHJONG_LAYOUTS
@@ -272,6 +273,20 @@ function durakSave() {
   throw new Error('no Durak scene found');
 }
 
+/** A Colonies game some turns in, played by the computer for you: a few colonies, a rival in sight. */
+function coloniesSave() {
+  for (let seed = 3; seed < 60; seed += 1) {
+    let state = coloniesGame({ size: 'small', seed });
+    for (let turn = 0; turn < 38 && !state.over; turn += 1) state = coloniesEnd(coloniesAuto(state, 0));
+    const mine = state.colonies.filter((c) => c.owner === 0).length;
+    const theirs = state.colonies.filter((c) => c.owner === 1).length;
+    if (!state.over && mine >= 3 && theirs >= 2 && state.units.some((u) => u.owner === 0 && u.type === 'tank')) {
+      return { version: 1, active: true, counted: true, state };
+    }
+  }
+  throw new Error('no Colonies scene found');
+}
+
 /** A mahjong board part-cleared by following hints, with one tile parked in the tray. */
 function mahjongSave(layout, pairs) {
   let state = mahjongDeal(layout, 2026);
@@ -326,6 +341,7 @@ const SCENES = {
   freecell: { save: ['games.freecell.save', freecellSave()], wait: 900 },
   spider: { save: ['games.spider.save', spiderSave()], wait: 900 },
   durak: { save: ['games.durak.save', durakSave()], wait: 900 },
+  colonies: { save: ['games.colonies.save', coloniesSave()], wait: 900 },
   mahjong: {
     save: ['games.mahjong.save', mahjongSave('turtle', 14)],
     mobileStorage: [['games.mahjong.save', mahjongSave('pyramid', 5)]], // a phone shows a smaller layout at its best

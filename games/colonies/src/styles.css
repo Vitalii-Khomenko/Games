@@ -1,0 +1,132 @@
+/* Colonies: the hex map (terrain colours, territories, fog, marks, units), the selection panel, research and the
+   factions list. */
+.game-colonies {
+  --stage-width: 820px;
+  --team-0: #38bdf8;
+  --team-1: #f87171;
+  --team-2: #4ade80;
+  --team-3: #fbbf24;
+  --wild: #c084fc;
+}
+
+/* ---------- map ---------- */
+
+.map-frame { position: relative; padding: 0; overflow: hidden; }
+.map-scroll {
+  max-height: min(72vh, 640px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #070b12;
+  border-radius: inherit;
+  touch-action: pan-x pan-y;
+}
+.map { display: block; user-select: none; -webkit-user-select: none; }
+.zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 2; }
+.zoom .button { min-width: 38px; background: color-mix(in srgb, var(--panel) 88%, transparent); }
+
+.hex { stroke: rgb(0 0 0 / 22%); stroke-width: 0.6; cursor: pointer; }
+.map.grid .hex { stroke: rgb(255 255 255 / 22%); stroke-width: 0.8; }
+.hex.unknown { fill: #0b1019; stroke: #0b1019; }
+.hex.t-p { fill: #5f8a52; }
+.hex.t-d { fill: #b49a6a; }
+.hex.t-f { fill: #3f6b5d; }
+.hex.t-h { fill: #8a7a5c; }
+.hex.t-m { fill: #6b6873; }
+.hex.t-w { fill: #2f6f9c; }
+.hex.t-c { fill: #7c6f86; }
+.layer-deco, .layer-claims, .layer-borders, .layer-marks, .layer-places, .layer-units, .layer-fog, .layer-top { pointer-events: none; }
+
+.sprite { image-rendering: auto; }
+.glyph circle { fill: rgb(15 23 42 / 55%); stroke: rgb(255 255 255 / 45%); stroke-width: 0.8; }
+.glyph text { fill: #f8fafc; font: 700 11px var(--mono); text-anchor: middle; }
+
+.claim { fill: none; }
+.claim[class*="team-"] { fill: var(--team); opacity: 0.16; }
+.border { fill: none; stroke: var(--team); stroke-width: 2.2; stroke-linecap: round; opacity: 0.95; }
+.team-0 { --team: var(--team-0); }
+.team-1 { --team: var(--team-1); }
+.team-2 { --team: var(--team-2); }
+.team-3 { --team: var(--team-3); }
+.wild { --team: var(--wild); }
+
+.fog { fill: #05080e; opacity: 0.45; }
+.fog.clear, .fog.hidden { opacity: 0; }
+
+.reach { fill: rgb(255 255 255 / 16%); stroke: rgb(255 255 255 / 55%); stroke-width: 1; stroke-dasharray: 3 2; }
+.reach.last { fill: rgb(255 255 255 / 8%); }
+.target { fill: rgb(248 113 113 / 22%); stroke: #f87171; stroke-width: 2; }
+.target.aimed { fill: rgb(248 113 113 / 42%); stroke-width: 3; animation: col-aim 0.8s ease-in-out infinite alternate; }
+.selected { fill: none; stroke: #f8fafc; stroke-width: 2; filter: drop-shadow(0 0 3px rgb(255 255 255 / 80%)); }
+@keyframes col-aim { to { stroke-width: 1.4; } }
+
+.place .base { fill: var(--team); opacity: 0.35; stroke: var(--team); stroke-width: 1.2; }
+.place .label rect { fill: rgb(8 12 20 / 82%); stroke: var(--team); stroke-width: 0.8; }
+.place .label text { fill: #f8fafc; font: 600 7.6px var(--sans); text-anchor: middle; }
+
+.unit .ring { fill: var(--team); opacity: 0.55; stroke: var(--team); stroke-width: 1.4; }
+.unit.ready .ring { opacity: 0.9; animation: col-ready 1.2s ease-in-out infinite alternate; }
+.unit.chosen .ring { opacity: 1; stroke: #fff; }
+.unit .hp-back { fill: rgb(0 0 0 / 65%); }
+.unit .hp { fill: #4ade80; }
+.unit .hp.low { fill: #f87171; }
+.unit .flag { fill: #f8fafc; font-size: 8px; text-anchor: middle; paint-order: stroke; stroke: rgb(0 0 0 / 70%); stroke-width: 2; }
+.unit .flag.vet { fill: #fbbf24; }
+@keyframes col-ready { to { opacity: 0.45; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .unit.ready .ring, .target.aimed { animation: none; }
+}
+
+/* ---------- selection panel ---------- */
+
+.info { min-height: 112px; gap: 10px; }
+.info-head { display: flex; align-items: center; gap: 12px; }
+.info-art { flex: none; width: 52px; height: 52px; border-radius: 10px; background: color-mix(in srgb, var(--text) 8%, transparent); display: grid; place-items: center; }
+.info-art svg { width: 48px; height: 48px; }
+.info-title { display: flex; flex-direction: column; min-width: 0; }
+.info-title h3 { margin: 0; font-size: 1rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+.stat { display: flex; flex-direction: column; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.stat-label { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.stat b { font-size: 0.9rem; font-weight: 600; }
+.info-actions .button { flex: 1 1 auto; }
+.helper.warn { color: var(--warn); }
+.helper.aim { color: var(--err); }
+.focus { margin: 0; }
+
+.build-list, .tech-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.button.build {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0 8px;
+  min-height: 46px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.button.build b { font-weight: 600; }
+.button.build .cost { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.button.build .detail { grid-column: 1 / -1; font-size: 0.72rem; color: var(--muted); white-space: normal; }
+.button.build[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.button.build[aria-pressed="true"] b { color: var(--accent); }
+
+/* ---------- research, factions, log ---------- */
+
+.research { display: flex; flex-direction: column; gap: 8px; }
+.tech-list { grid-template-columns: 1fr; }
+.research-bar { width: 100%; height: 8px; accent-color: var(--accent); }
+.known { font-size: 0.78rem; }
+
+.factions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.faction { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; }
+.faction .helper { margin-left: auto; font-size: 0.76rem; }
+.faction.gone { opacity: 0.5; text-decoration: line-through; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; background: var(--team); box-shadow: 0 0 6px var(--team); }
+.log { list-style: none; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--muted); max-height: 200px; overflow: auto; }
+.log .when { font-family: var(--mono); font-size: 0.66rem; color: var(--accent); }
+
+#levels { margin-top: 8px; }
+.rules { margin: 0; padding-left: 20px; color: var(--muted); font-size: 0.86rem; }
+.rules li + li { margin-top: 4px; }
+.rules b { color: var(--text); }
+.keys { line-height: 1.9; }

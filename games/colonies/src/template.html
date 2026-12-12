@@ -1,0 +1,102 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Landing…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Planet">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudTurn">1</span><span class="hud-label">Turn</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScience">+0</span><span class="hud-label">Science</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudColonies">1</span><span class="hud-label">Colonies</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudScore">0</span><span class="hud-label">Score</span></div>
+      </div>
+
+      <div class="frame map-frame">
+        <div id="mapScroll" class="map-scroll">
+          <svg id="map" class="map" role="application" aria-label="Hex map of the planet" focusable="false"></svg>
+        </div>
+        <div class="zoom" role="group" aria-label="Zoom">
+          <button id="zoomOut" class="button small" type="button" aria-label="Zoom out">−</button>
+          <button id="zoomIn" class="button small" type="button" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+
+      <section id="info" class="panel info" aria-live="polite" aria-label="Selection"></section>
+
+      <div class="actions grid-3" role="toolbar" aria-label="Turn">
+        <button id="nextBtn" class="button" type="button">Next unit</button>
+        <button id="endBtn" class="button primary" type="button">End turn</button>
+        <button id="newBtn" class="button" type="button">New game</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepResearch">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepResearch">Research</h2>
+          <span id="techCount" class="chip push" title="Technologies known"></span>
+        </header>
+        <div id="research" class="research"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="stepFactions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepFactions">Factions</h2>
+        </header>
+        <ul id="factions" class="factions"></ul>
+        <ol id="log" class="log" aria-label="Recent events"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepNew">New game</h2>
+          <span id="record" class="chip push" title="Games won"></span>
+        </header>
+        <div id="sizes" class="segmented" role="radiogroup" aria-label="Map">
+          <button type="button" role="radio" aria-checked="true" data-value="small">Small · 2</button>
+          <button type="button" role="radio" aria-checked="false" data-value="medium">Medium · 3</button>
+          <button type="button" role="radio" aria-checked="false" data-value="large">Large · 4</button>
+        </div>
+        <div id="levels" class="segmented" role="radiogroup" aria-label="Rivals">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">Easy</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal">Normal</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">Hard</button>
+        </div>
+        <p id="newHelper" class="helper"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">04</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Ask before ending a turn with idle units<input id="optConfirm" type="checkbox" checked></label>
+        <label class="switch">Grid lines<input id="optGrid" type="checkbox"></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">05</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Your expedition has landed. <b>Scouts</b> explore — ruins hold research, ore, maps or a lost crew. Beware the native <b>xeno beasts</b> and their nests.</li>
+          <li>Colonies grow on <b>food</b>, build with <b>ore</b> and research with <b>science</b>. A colony works its best tiles; set its focus to steer it. At size 3 it claims a wider ring of land.</li>
+          <li>A colony of size 2 or more can build a <b>colonist</b>: found a new colony at least three tiles from any other.</li>
+          <li><b>Engineers</b> build farms, mines and crystal extractors on your land. Tanks, walkers and the Uplink need an extractor on a crystal field.</li>
+          <li>Each colony supports two units, plus one per person; every unit over that costs a point of ore a turn.</li>
+          <li>Combat: attack and defence, health, terrain, fortifying and colony walls all count; the preview shows the likely result. Artillery shoots from two tiles away and is not hit back. Moving next to an enemy ends the move.</li>
+          <li>Win by taking every rival colony, or by completing the <b>Uplink</b> after Quantum link. If no one has by the last turn, the best score wins.</li>
+        </ul>
+        <p class="helper keys">Tap a unit, then a lit tile to move or a marked enemy to attack (tap it twice). Keyboard: <kbd>N</kbd> next unit, <kbd>F</kbd> fortify or skip, <kbd>B</kbd> found a colony, <kbd>E</kbd> end turn, <kbd>Esc</kbd> deselect, <kbd>+</kbd> <kbd>−</kbd> zoom.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

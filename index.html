@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-vL6KnpF/yk720RRNcx2EOpc+PWbJ2z9Mryb/POrwk5Q='; worker-src 'self'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire, freecell, spider, durak and mahjong. One HTML file each, any device, no ads, no tracking.">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire, freecell, spider, durak, mahjong and a turn-based strategy game, colonies. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -679,7 +679,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 22 games · v1.18.0</p>
+        <p class="brand-sub">Offline arcade · 23 games · v1.19.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -903,6 +903,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">vs computer</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/colonies.html" data-accent="emerald" data-game="colonies">
+  <span class="card-index">23</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 6 L88 28 V72 L50 94 L12 72 V28 Z M50 24 C40 24 32 32 32 44 V64 H68 V44 C68 32 60 24 50 24 Z M40 64 V52 H60 V64 Z"/></svg></span>
+  <span class="card-title">Colonies</span>
+  <span class="card-tagline">Explore, expand, exploit, conquer</span>
+  <span class="card-summary">A small turn-based strategy game on an alien planet: explore a hex map, found colonies, mine ore and crystals, research thirteen technologies and build an army — then conquer your rivals or finish the Uplink first. Three map sizes, up to three computer factions.</span>
+  <span class="card-tags"><span class="chip">Strategy</span><span class="chip">Turn-based</span><span class="chip">vs computer</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -912,7 +921,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.18.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.19.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

@@ -1,0 +1,12 @@
+{
+  "name": "colonies",
+  "title": "Colonies",
+  "version": "1.0.0",
+  "order": 23,
+  "summary": "A small turn-based strategy game on an alien planet: explore a hex map, found colonies, mine ore and crystals, research thirteen technologies and build an army — then conquer your rivals or finish the Uplink first. Three map sizes, up to three computer factions.",
+  "tagline": "Explore, expand, exploit, conquer",
+  "glyph": "⬢",
+  "icon": "M50 6 L88 28 V72 L50 94 L12 72 V28 Z M50 24 C40 24 32 32 32 44 V64 H68 V44 C68 32 60 24 50 24 Z M40 64 V52 H60 V64 Z",
+  "accent": "emerald",
+  "tags": ["Strategy", "Turn-based", "vs computer"]
+}
