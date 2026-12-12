@@ -29,6 +29,7 @@ import { generatePuzzle as kakuroPuzzle } from '../games/kakuro/src/core.js';
 import { deal as solitaireDeal, drawCards as solitaireDraw, findHint as solitaireHint, move as solitaireMove } from '../games/solitaire/src/core.js';
 import { deal as freecellDeal, move as freecellMove, solve as freecellSolve } from '../games/freecell/src/core.js';
 import { deal as spiderDeal, dealRow as spiderDealRow, findHint as spiderHint, move as spiderMove } from '../games/spider/src/core.js';
+import { actorOf as durakActor, chooseAction as durakChoose, newGame as durakGame, play as durakPlay } from '../games/durak/src/core.js';
 import {
   deal as mahjongDeal, findHint as mahjongHint, layoutById as mahjongLayout, takePair as mahjongPair, toTray as mahjongTray, LAYOUTS as MAHJONG_LAYOUTS
 } from '../games/mahjong/src/core.js';
@@ -255,6 +256,22 @@ function spiderSave() {
   return { version: 1, active: true, seed: 2026, state, hints: 0, elapsed: 534000, won: false };
 }
 
+/** A Durak game of three, played by the computer for all seats until you defend against a few cards. */
+function durakSave() {
+  const rng = createRng(5);
+  for (let seed = 1; seed < 200; seed += 1) {
+    let state = durakGame({ players: 3, seed, transfer: false });
+    for (let k = 0; k < 120 && !state.over; k += 1) {
+      const actor = durakActor(state);
+      if (actor.player === 0 && actor.role === 'defend' && state.table.length >= 2 && state.table.some((p) => p.d !== null) && state.deck.length < 16) {
+        return { version: 1, active: true, level: 'normal', counted: true, state };
+      }
+      state = durakPlay(state, durakChoose(state, 'normal', rng));
+    }
+  }
+  throw new Error('no Durak scene found');
+}
+
 /** A mahjong board part-cleared by following hints, with one tile parked in the tray. */
 function mahjongSave(layout, pairs) {
   let state = mahjongDeal(layout, 2026);
@@ -308,6 +325,7 @@ const SCENES = {
   solitaire: { save: ['games.solitaire.save', solitaireSave()], wait: 900 },
   freecell: { save: ['games.freecell.save', freecellSave()], wait: 900 },
   spider: { save: ['games.spider.save', spiderSave()], wait: 900 },
+  durak: { save: ['games.durak.save', durakSave()], wait: 900 },
   mahjong: {
     save: ['games.mahjong.save', mahjongSave('turtle', 14)],
     mobileStorage: [['games.mahjong.save', mahjongSave('pyramid', 5)]], // a phone shows a smaller layout at its best

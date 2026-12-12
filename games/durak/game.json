@@ -1,0 +1,13 @@
+{
+  "name": "durak",
+  "title": "Durak",
+  "version": "1.0.0",
+  "order": 22,
+  "summary": "The card game of Russia: beat what you are attacked with or take it, and do not be the last one holding cards. Two to four players, throw-in or transfer rules, three levels of computer players.",
+  "tagline": "Don't be the fool",
+  "glyph": "♥",
+  "icon": "M50 90 C22 66 6 50 6 31 C6 17 17 7 30 7 C40 7 47 13 50 21 C53 13 60 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 90 Z M50 66 L36 44 L50 30 L64 44 Z",
+  "accent": "red",
+  "kits": ["cards"],
+  "tags": ["Cards", "Classic", "vs computer"]
+}

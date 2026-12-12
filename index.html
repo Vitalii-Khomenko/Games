@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; script-src 'sha256-peoS0G6Ek8hEZQQePk+I0eWU/JisHi/r2Pxd6UE5Mro='; style-src 'sha256-vL6KnpF/yk720RRNcx2EOpc+PWbJ2z9Mryb/POrwk5Q='; worker-src 'self'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire, freecell, spider and mahjong. One HTML file each, any device, no ads, no tracking.">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle, lights out, kakuro, snake, solitaire, freecell, spider, durak and mahjong. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -679,7 +679,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 21 games · v1.17.0</p>
+        <p class="brand-sub">Offline arcade · 22 games · v1.18.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -894,6 +894,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/durak.html" data-accent="red" data-game="durak">
+  <span class="card-index">22</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 90 C22 66 6 50 6 31 C6 17 17 7 30 7 C40 7 47 13 50 21 C53 13 60 7 70 7 C83 7 94 17 94 31 C94 50 78 66 50 90 Z M50 66 L36 44 L50 30 L64 44 Z"/></svg></span>
+  <span class="card-title">Durak</span>
+  <span class="card-tagline">Don't be the fool</span>
+  <span class="card-summary">The card game of Russia: beat what you are attacked with or take it, and do not be the last one holding cards. Two to four players, throw-in or transfer rules, three levels of computer players.</span>
+  <span class="card-tags"><span class="chip">Cards</span><span class="chip">Classic</span><span class="chip">vs computer</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -903,7 +912,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.17.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.18.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.
