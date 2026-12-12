@@ -1,8 +1,8 @@
 {
   "name": "index",
   "title": "Games",
-  "version": "1.9.0",
-  "summary": "Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles and the fifteen puzzle. One HTML file each, any device, no ads, no tracking.",
+  "version": "1.10.0",
+  "summary": "Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle and lights out. One HTML file each, any device, no ads, no tracking.",
   "tagline": "Offline arcade",
   "glyph": "◈",
   "accent": "cyan"

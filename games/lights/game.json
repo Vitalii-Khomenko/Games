@@ -1,0 +1,12 @@
+{
+  "name": "lights",
+  "title": "Lights",
+  "version": "1.0.0",
+  "order": 15,
+  "summary": "Switch every light off. A press flips a light and its neighbours, in a plus or a cross. 4×4 to 7×7, a par from an exact solver, stars, hints.",
+  "tagline": "Lights-out puzzle",
+  "glyph": "✦",
+  "icon": "M50 8 A14 14 0 1 1 49.99 8 Z M50 64 A14 14 0 1 1 49.99 64 Z M22 36 A14 14 0 1 1 21.99 36 Z M78 36 A14 14 0 1 1 77.99 36 Z M50 40 A10 10 0 1 1 49.99 40 Z",
+  "accent": "yellow",
+  "tags": ["Puzzle", "Logic", "1 player"]
+}

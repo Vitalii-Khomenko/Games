@@ -25,6 +25,7 @@ runs on a phone, a tablet or a desktop: no install, no account, no network, no t
 | <img src="games/nonogram/docs/screenshot-mobile.png" width="120" alt="Nonogram on a phone"> | **[Nonogram](games/nonogram)** v1.0 | Fill the grid so each row and column shows its runs of cells, and a picture appears. New pictures every time, 5×5 to 12×12, solvable line by line; drag strokes, crosses, hints. | [apps/nonogram.html](apps/nonogram.html) |
 | <img src="games/merge/docs/screenshot-mobile.png" width="120" alt="Merge on a phone"> | **[Merge](games/merge)** v1.0 | Slide all the tiles at once; equal tiles merge into their sum. Reach the goal tile, then play on for a record. 3×3, 4×4 and 5×5, swipes, two undos per game. | [apps/merge.html](apps/merge.html) |
 | <img src="games/fifteen/docs/screenshot-mobile.png" width="120" alt="Fifteen on a phone"> | **[Fifteen](games/fifteen)** v1.0 | The sliding-tile puzzle: put the tiles back in order. 3×3, 4×4 and 5×5, multi-slide taps, every shuffle solvable, tiles coloured by their home row. | [apps/fifteen.html](apps/fifteen.html) |
+| <img src="games/lights/docs/screenshot-mobile.png" width="120" alt="Lights on a phone"> | **[Lights](games/lights)** v1.0 | Switch every light off; a press flips a light and its neighbours in a plus or a cross. 4×4 to 7×7, par from an exact solver, stars, hints. | [apps/lights.html](apps/lights.html) |
 
 Progress, settings and best times are saved in the browser (`localStorage`) on your device.
 

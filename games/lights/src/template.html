@@ -1,0 +1,72 @@
+<div class="shell">
+  __TOPBAR__
+
+  <p id="status" class="status" role="status" aria-live="polite" data-status="info">Wiring the lights…</p>
+
+  <main class="layout">
+    <section class="stage" aria-label="Puzzle">
+      <div class="hud">
+        <div class="hud-item key"><span class="hud-value" id="hudMoves">0</span><span class="hud-label">Moves</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudPar">0</span><span class="hud-label">Par</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudLit">0</span><span class="hud-label">Lit</span></div>
+        <div class="hud-item"><span class="hud-value" id="hudTime">0:00</span><span class="hud-label">Time</span></div>
+      </div>
+
+      <div class="frame board-frame">
+        <div id="board" class="lt-board" role="group" aria-label="Lights"></div>
+      </div>
+
+      <div class="actions grid-4" role="toolbar" aria-label="Actions">
+        <button id="undoBtn" class="button" type="button">Undo</button>
+        <button id="hintBtn" class="button" type="button">Hint</button>
+        <button id="restartBtn" class="button" type="button">Restart</button>
+        <button id="newBtn" class="button primary" type="button">New</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel" aria-labelledby="stepNew">
+        <header class="panel-head">
+          <span class="step">01</span>
+          <h2 id="stepNew">New board</h2>
+          <span id="record" class="chip push" title="Boards solved at par"></span>
+        </header>
+        <div id="sizes" class="segmented" role="radiogroup" aria-label="Size">
+          <button type="button" role="radio" aria-checked="false" data-value="easy">4×4</button>
+          <button type="button" role="radio" aria-checked="true" data-value="medium">5×5</button>
+          <button type="button" role="radio" aria-checked="false" data-value="hard">6×6</button>
+          <button type="button" role="radio" aria-checked="false" data-value="expert">7×7</button>
+        </div>
+        <div id="patterns" class="segmented" role="radiogroup" aria-label="Pattern">
+          <button type="button" role="radio" aria-checked="true" data-value="plus"><span class="lt-pattern plus" aria-hidden="true"></span>Plus</button>
+          <button type="button" role="radio" aria-checked="false" data-value="cross"><span class="lt-pattern cross" aria-hidden="true"></span>Cross</button>
+        </div>
+        <p id="patternHelper" class="helper"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="stepOptions">
+        <header class="panel-head">
+          <span class="step">02</span>
+          <h2 id="stepOptions">Options</h2>
+        </header>
+        <label class="switch">Show what a press flips<input id="optPreview" type="checkbox" checked></label>
+        <label class="switch">Sounds<input id="optSound" type="checkbox" checked></label>
+      </section>
+
+      <section class="panel" aria-labelledby="stepRules">
+        <header class="panel-head">
+          <span class="step">03</span>
+          <h2 id="stepRules">How to play</h2>
+        </header>
+        <ul class="rules">
+          <li>Switch every light off. Pressing a light flips it and its neighbours: the four beside it (<b>Plus</b>) or the four at its corners (<b>Cross</b>).</li>
+          <li>Pressing the same light twice undoes it, and the order of presses does not matter.</li>
+          <li><b>Par</b> is the fewest presses that solve the board. Solve it in par for three stars. A <b>Hint</b> shows a light from a shortest solution.</li>
+        </ul>
+        <p class="helper keys">Keyboard: arrows move, <kbd>Space</kbd> or <kbd>Enter</kbd> press, <kbd>H</kbd> hint, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>N</kbd> new board.</p>
+      </section>
+    </aside>
+  </main>
+
+  __FOOTER__
+</div>

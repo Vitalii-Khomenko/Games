@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; connect-src 'none'; default-src 'none'; form-action 'none'; img-src 'self' data: blob:; object-src 'none'; script-src 'sha256-RgTXvYJx4zf0eit0t5+aOG/o8EyIy0Jp/dABRBE5SC4='; style-src 'sha256-PWuHlDDB+IMq5lY7MO9vZsJRGQ5Xt6z5nr7RdqHkDyo='; worker-src 'none'">
-<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles and the fifteen puzzle. One HTML file each, any device, no ads, no tracking.">
+<meta name="description" content="Offline browser games: chess against an engine, chess clock, sudoku, crossnumber, sea battle, dots, checkers, falling blocks, orbs, bricks, mines, nonograms, merging tiles, the fifteen puzzle and lights out. One HTML file each, any device, no ads, no tracking.">
 <meta name="theme-color" content="#05070d">
 <meta name="color-scheme" content="dark light">
 <meta name="mobile-web-app-capable" content="yes">
@@ -644,7 +644,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
       <span class="brand-mark" aria-hidden="true">◈</span>
       <div>
         <h1>Games</h1>
-        <p class="brand-sub">Offline arcade · 14 games · v1.9.0</p>
+        <p class="brand-sub">Offline arcade · 15 games · v1.10.0</p>
       </div>
     </div>
     <div class="topbar-right">
@@ -787,6 +787,15 @@ input[aria-invalid="true"] { border-color: var(--err); }
   <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Classic</span><span class="chip">1 player</span></span>
   <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
 </a>
+<a class="card" href="apps/lights.html" data-accent="yellow" data-game="lights">
+  <span class="card-index">15</span>
+  <span class="card-glyph" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><path d="M50 8 A14 14 0 1 1 49.99 8 Z M50 64 A14 14 0 1 1 49.99 64 Z M22 36 A14 14 0 1 1 21.99 36 Z M78 36 A14 14 0 1 1 77.99 36 Z M50 40 A10 10 0 1 1 49.99 40 Z"/></svg></span>
+  <span class="card-title">Lights</span>
+  <span class="card-tagline">Lights-out puzzle</span>
+  <span class="card-summary">Switch every light off. A press flips a light and its neighbours, in a plus or a cross. 4×4 to 7×7, a par from an exact solver, stars, hints.</span>
+  <span class="card-tags"><span class="chip">Puzzle</span><span class="chip">Logic</span><span class="chip">1 player</span></span>
+  <span class="card-foot"><span class="card-version">v1.0.0</span><span class="card-play">Play <span aria-hidden="true">▸</span></span></span>
+</a>
   </nav>
 
   <section class="specs" aria-label="Features">
@@ -796,7 +805,7 @@ input[aria-invalid="true"] { border-color: var(--err); }
     <div class="spec"><span class="spec-icon" aria-hidden="true">◇</span><span class="spec-title">Open source</span><span class="spec-text">MIT. One style guide for every game.</span></div>
   </section>
 
-  <footer class="footer"><span>games · hub v1.9.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
+  <footer class="footer"><span>games · hub v1.10.0</span><span>Offline · no ads · no tracking</span><span>by Vitalii Khomenko</span></footer>
 </div>
 <script>// Pure helpers shared by every game (STYLE_GUIDE.md §10). No DOM: core.js files import from here and
 // run in Node tests. The build places this file first in every page script, so these names are reserved.

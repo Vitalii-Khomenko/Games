@@ -24,6 +24,7 @@ import {
   createGame as minesGame, hint as minesHint, reveal as minesReveal, serialize as minesSerialize, toggleFlag as minesFlag
 } from '../games/mines/src/core.js';
 import { generatePuzzle as nonogramPuzzle } from '../games/nonogram/src/core.js';
+import { generate as lightsBoard, press as lightsPress, solve as lightsSolve } from '../games/lights/src/core.js';
 import { createRng } from '../shared/kit.js';
 import { CHROME, appUrl, launchChromium, sleep, tap } from '../shared/test-kit.mjs';
 import { listGames, root } from './build.mjs';
@@ -195,6 +196,14 @@ function nonogramSave() {
   return { version: 1, active: true, level: 'hard', seed: 3141, marks: marks.join(''), elapsed: 151000, hints: 0, solved: false };
 }
 
+function lightsSave() {
+  const start = lightsBoard('medium', 'plus', 5050);
+  // Two presses of a shortest solution already made.
+  const history = lightsSolve(5, 'plus', start).map((v, i) => (v ? i : -1)).filter((i) => i >= 0).slice(0, 2);
+  const lights = history.reduce((board, index) => lightsPress(5, 'plus', board, index), start);
+  return { version: 1, active: true, level: 'medium', pattern: 'plus', seed: 5050, start, lights, history, hints: 0, elapsed: 41000, solved: false };
+}
+
 /** name → { save: [key, value] to load before the shot, mobileStorage: more [key, value]s for the phone shot, run: expression after load, wait: ms } */
 const SCENES = {
   index: {},
@@ -228,6 +237,7 @@ const SCENES = {
   'sea-battle': { save: ['games.sea-battle.save', seaBattleSave()] },
   mines: { save: ['games.mines.save', minesSave()] },
   nonogram: { save: ['games.nonogram.save', nonogramSave()] },
+  lights: { save: ['games.lights.save', lightsSave()] },
   fifteen: {
     save: ['games.fifteen.save', {
       version: 1, active: true, size: 'classic', seed: 1515, moves: 64, elapsed: 83000, solved: false,
